@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Date, Integer, String, Float, Text, DateTime, ForeignKey, Enum
+from sqlalchemy import Column, ColumnOperators, Date, Integer, String, Float, Text, DateTime, ForeignKey, Enum
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from database import Base
@@ -66,12 +66,15 @@ class TransactionLedger(Base):
  
     ledger_id = Column(Integer, primary_key=True, index=True)
     proposal_id = Column(Integer, ForeignKey("proposals.proposal_id"), nullable=False)
-    user_id = Column(Integer, ForeignKey("users.user_id"), nullable=False)
-    transaction_type = Column(String, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.user_id"), nullable=True)
+    donor_name = Column(String, nullable=True)
+    donor_contact = Column(String, nullable=True)
+    payment_method = Column(String, nullable=True) # QRIS / VA / TRANSFER
+    transaction_type = Column(String, nullable=False) # INFLOW / OUTFLOW
     amount = Column(Float, nullable=False)
-    description = Column(String, nullable=True)
+    donor_message = Column(String, nullable=True)
     receipt_photo_url = Column(String, nullable=True)
-    receipt_hash = Column(String, nullable=False)
+    receipt_hash = Column(String, nullable=True)
     previous_hash = Column(String, nullable=False)
     current_hash = Column(String, nullable=False)
     timestamp = Column(DateTime, server_default=func.now())

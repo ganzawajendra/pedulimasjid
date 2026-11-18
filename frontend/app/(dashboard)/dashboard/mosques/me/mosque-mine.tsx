@@ -108,7 +108,7 @@ export default function MosqueMineView({ user, mosque, campaigns, allCampaigns }
                     <BadgeCheck className="w-4 h-4 text-blue-600 shrink-0" />
                   </div>
                   <p className="text-xs text-neutral-500">
-                    Ketua Takmir {mosque?.mosque_name}
+                    Pengurus {mosque?.mosque_name}
                   </p>
                 </div>
               </div>

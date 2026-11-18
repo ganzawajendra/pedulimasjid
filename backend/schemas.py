@@ -99,16 +99,19 @@ class LedgerCreate(BaseModel):
     proposal_id: int
     transaction_type: TransactionType
     amount: float
-    description: str
+    donor_message: str
     receipt_photo_url: Optional[str] = None  # Ditambahkan untuk pencatatan pengeluaran takmir
 
 class LedgerResponse(BaseModel):
     ledger_id: int
     proposal_id: int
-    user_id: int
+    user_id: Optional[int] = None
+    donor_name: Optional[str] = None
+    donor_contact: Optional[str] = None
+    payment_method: Optional[str] = None
     transaction_type: str
     amount: float
-    description: Optional[str] = None
+    donor_message: Optional[str] = None
     receipt_photo_url: Optional[str] = None
     receipt_hash: Optional[str] = None  # Opsional karena donasi masuk tidak punya nota
     previous_hash: str
@@ -116,3 +119,12 @@ class LedgerResponse(BaseModel):
     timestamp: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+class DonationCreate(BaseModel):
+    proposal_id: int
+    amount: float
+    donor_name: str
+    is_anonymous: bool = False
+    donor_contact: Optional[str] = None
+    donor_message: Optional[str] = None
+    payment_method:str

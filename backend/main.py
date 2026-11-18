@@ -1,4 +1,5 @@
-from datetime import date, timedelta, datetime
+from datetime import date, timedelta, datetime, timezone
+import hashlib
 from typing import List
  
 from fastapi import FastAPI, Depends, HTTPException, status
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 import models
 import schemas
 from database import engine, get_db
-from security import create_access_token, get_current_user, hash_password, require_takmir, verify_password
+from security import create_access_token, get_current_user, hash_file_bytes, hash_password, require_takmir, verify_password
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -250,6 +251,53 @@ def get_my_transaction_ledger(current_user: models.User = Depends(get_current_us
         .all()
     )
     return ledger_entries
+
+@app.post("/api/v1/transaction/donate", tags=["Transaction"], response_model=schemas.LedgerResponse, status_code= 201)
+def create_donation(data: schemas.DonationCreate, db: Session = Depends(get_db)):
+    proposal = db.query(models.Proposal).filter(models.Proposal.proposal_id == data.proposal_id).first()
+    if not proposal:
+        raise HTTPException(status_code=404, detail="Kampanye tidak ditemukan")
+    if proposal.status != models.ProposalStatus.ACTIVE:
+        raise HTTPException(status_code=400, detail="Kampanye sudah tidak aktif")
+    if data.amount < 10000:
+        raise HTTPException(status_code=400, detail="Minimal donasi Rp 10.000")
+    
+    last_tx = (
+        db.query(models.TransactionLedger)
+        .order_by(models.TransactionLedger.ledger_id.desc())
+        .first()
+    )
+    prev_hash = last_tx.current_hash if last_tx else "0" * 64
+    next_index = (last_tx.ledger_id + 1) if last_tx else 1
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    final_donor_name = "Hamba Allah" if data.is_anonymous else data.donor_name
+
+    raw_payload = f"{next_index} | {now_iso} | DONATION | {data.amount} | NO_RECEIPT | {prev_hash}"
+    current_hash = hashlib.sha256(raw_payload.encode("utf-8")).hexdigest()
+
+    new_ledger = models.TransactionLedger(
+        proposal_id=data.proposal_id,
+        user_id=None, 
+        donor_name=final_donor_name,
+        donor_contact=data.donor_contact,
+        payment_method=data.payment_method,
+        transaction_type="DONATION",
+        amount=data.amount,
+        donor_message=data.donor_message,
+        receipt_hash="NO_RECEIPT",
+        previous_hash=prev_hash,
+        current_hash=current_hash,
+    )
+    db.add(new_ledger)
+
+    proposal.collected_amount = (proposal.collected_amount or 0.0) + data.amount
+    if proposal.collected_amount >= proposal.target_amount:
+        proposal.status = models.ProposalStatus.FUNDED
+
+    db.commit()
+    db.refresh(new_ledger)
+    return new_ledger
 
 # Auth
 @app.post("/api/v1/auth/register", tags = ["Auth"], response_model = schemas.UserResponse, status_code = 201)

@@ -1,22 +1,38 @@
 "use server";
-import { redirect } from "next/navigation";
-import { apiFetch, ApiError } from "@/lib/api";
+import { revalidatePath } from "next/cache";
+import { apiFetch } from "@/lib/api";
 
-export async function donateAction(campaignId: number, _p: { error: string } | null, formData: FormData) {
-  let ref: number;
+export type DonateInput = {
+  proposal_id: number;
+  amount: number;
+  donor_name: string;
+  is_anonymous: boolean;
+  donor_contact?: string | null;
+  donor_message?: string | null;
+  payment_method: string;
+};
+
+export type DonateResult =
+  | { ok: true; data: any }
+  | { ok: false; error: string };
+
+export async function createDonationAction(
+  data: DonateInput
+): Promise<DonateResult> {
   try {
-    const r = await apiFetch<{ ledger_id: number }>(`/campaigns/${campaignId}/donations`, {
+    const res = await apiFetch<any>("/transaction/donate", {
       method: "POST",
+      json: data,
       auth: false,
-      json: {
-        amount: Number(formData.get("amount")),
-        donor_name: String(formData.get("donor_name") || "") || null,
-      },
     });
-    ref = r.ledger_id;
-  } catch (e) {
-    if (e instanceof ApiError) return { error: e.message };
-    throw e;
+    revalidatePath(`/campaigns/${data.proposal_id}`);
+    return { ok: true, data: res };
+  } catch (error: any) {
+    const msg = error?.detail
+      ? typeof error.detail === "string"
+        ? error.detail
+        : error.message
+      : error?.message || "Gagal memproses donasi";
+    return { ok: false, error: msg };
   }
-  redirect(`/campaigns/${campaignId}/donate/success?ref=${ref}`);
 }

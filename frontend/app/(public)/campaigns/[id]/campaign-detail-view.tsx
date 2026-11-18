@@ -353,7 +353,7 @@ export default function CampaignDetailView({ params, campaign }: { params: { id:
                   <BadgeCheck className="w-4 h-4 text-blue-600 shrink-0" />
                 </div>
                 <p className="text-xs text-neutral-500">
-                  Ketua Takmir {campaign.mosque?.mosque_name}
+                  Pengurus {campaign.mosque?.mosque_name}
                 </p>
               </div>
             </div>
