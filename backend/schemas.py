@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from datetime import date, datetime
-from typing import Optional, Literal
+from typing import List, Optional, Literal
 
 # ==========================================
 # 1. USER & AUTH SCHEMAS
@@ -66,7 +66,14 @@ ProposalStatusType = Literal["pending", "active", "rejected", "funded"]
 class ProposalBase(BaseModel):
     title: str
     description: str = Field(max_length=5000, min_length=10)
-    target_amount: float
+    target_amount: int
+
+class ProposalPhotoResponse(BaseModel):
+    photo_id: int
+    p_rusak: float
+ 
+    class Config:
+        from_attributes = True
 
 class ProposalCreate(ProposalBase):
     damage_photo_url: Optional[str] = None
@@ -78,16 +85,15 @@ class ProposalCreate(ProposalBase):
 class ProposalResponse(ProposalBase):
     proposal_id: int
     mosque_id: int
-    collected_amount: float
-    damage_photo_url: Optional[str] = None
-    cnn_label: Optional[str] = None
-    cnn_confidence: Optional[float] = None
-    end_date: Optional[date] = None
-    status: ProposalStatusType
-    mosque: Optional[MosqueResponse] = None
+    collected_amount: int
+    p_rusak_mean: Optional[float] = None
+    rejection_reason: Optional[str] = None
+    status: str
     created_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
+    photos: List[ProposalPhotoResponse] = []
+ 
+    class Config:
+        from_attributes = True
 
 
 # ==========================================
@@ -98,7 +104,7 @@ TransactionType = Literal["DONATION", "EXPENSE", "IN", "OUT"]
 class LedgerCreate(BaseModel):
     proposal_id: int
     transaction_type: TransactionType
-    amount: float
+    amount: int
     donor_message: str
     receipt_photo_url: Optional[str] = None  # Ditambahkan untuk pencatatan pengeluaran takmir
 
@@ -110,7 +116,7 @@ class LedgerResponse(BaseModel):
     donor_contact: Optional[str] = None
     payment_method: Optional[str] = None
     transaction_type: str
-    amount: float
+    amount: int
     donor_message: Optional[str] = None
     receipt_photo_url: Optional[str] = None
     receipt_hash: Optional[str] = None  # Opsional karena donasi masuk tidak punya nota

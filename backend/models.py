@@ -48,18 +48,32 @@ class Proposal(Base):
     mosque_id = Column(Integer, ForeignKey("mosques.mosque_id"), nullable=False)
     title = Column(String, nullable=False)
     description = Column(Text, nullable=False)
-    target_amount = Column(Float, nullable=False)
-    collected_amount = Column(Float, default=0, nullable=False)
-    damage_photo_url = Column(String, nullable=True)
-    cnn_label = Column(String, nullable=True)
-    cnn_confidence = Column(Float, nullable=True)
-    end_date = Column(Date, nullable=False)
-    status = Column(Enum(ProposalStatus, values_callable=lambda e: [m.value for m in e]), default=ProposalStatus.PENDING, nullable=False)
-    created_at = Column(DateTime, server_default=func.now())
+    target_amount = Column(Integer, nullable=False)
+    collected_amount = Column(Integer, default=0, nullable=False)
+    p_rusak_mean = Column(Float, nullable=True)
+    threshold = Column(Float, nullable=True)
+    model_version = Column(String, nullable=True)
+    rejection_reason = Column(String, nullable=True)
  
+    status = Column(
+        Enum(ProposalStatus, values_callable=lambda e: [m.value for m in e]),
+        default=ProposalStatus.PENDING,
+        nullable=False,
+    )
+    created_at = Column(DateTime, server_default=func.now())
     mosque = relationship("Mosque", back_populates="proposals")
+    photos = relationship("ProposalPhoto", back_populates="proposal", cascade="all, delete-orphan")
     ledger_entries = relationship("TransactionLedger", back_populates="proposal")
 
+class ProposalPhoto(Base):
+    __tablename__ = "proposal_photos"
+ 
+    photo_id = Column(Integer, primary_key=True, index=True)
+    proposal_id = Column(Integer, ForeignKey("proposals.proposal_id"), nullable=False)
+    url = Column(String, nullable=False)
+    p_rusak = Column(Float, nullable=False)
+ 
+    proposal = relationship("Proposal", back_populates="photos")
 
 class TransactionLedger(Base):
     __tablename__ = "transaction_ledger"
@@ -71,7 +85,7 @@ class TransactionLedger(Base):
     donor_contact = Column(String, nullable=True)
     payment_method = Column(String, nullable=True) # QRIS / VA / TRANSFER
     transaction_type = Column(String, nullable=False) # INFLOW / OUTFLOW
-    amount = Column(Float, nullable=False)
+    amount = Column(Integer, nullable=False)
     donor_message = Column(String, nullable=True)
     receipt_photo_url = Column(String, nullable=True)
     receipt_hash = Column(String, nullable=True)

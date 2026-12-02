@@ -12,6 +12,13 @@ import schemas
 from database import engine, get_db
 from security import create_access_token, get_current_user, hash_file_bytes, hash_password, require_takmir, verify_password
 
+from typing import List
+from fastapi import File, Form, UploadFile
+ 
+import ml_service
+import photo_service
+from models import ProposalStatus
+
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
@@ -19,6 +26,8 @@ app = FastAPI(
     description="Backend API untuk Verifikasi CNN dan Cryptographic Hash Chain",
     version="1.0.0"
 )
+
+ml_service.warmup()
 
 # Konfigurasi CORS agar frontend Next.js dapat berkomunikasi
 origins = [
@@ -145,50 +154,56 @@ def get_campaign_by_id(campaign_id: int, db: Session = Depends(get_db)):
     return campaign
 
 @app.post("/api/v1/campaigns", tags=["Campaign"], response_model=schemas.ProposalResponse, status_code=201,)
-def create_campaign(data: schemas.ProposalCreate, current_user: models.User = Depends(require_takmir), db: Session = Depends(get_db)):
-    """Takmir membuat campaign untuk masjidnya (versi tanpa foto/ML)"""
+def create_campaign(title: str = Form(...), description: str = Form(...), target_amount: int = Form(..., gt=0), mosque_id: int = Form(...), photos: List[UploadFile] = File(...), current_user: models.User = Depends(require_takmir), db: Session = Depends(get_db),):
+    """Takmir mengajukan campaign dengan 3-5 foto close-up kerusakan.
+    Status ditetapkan otomatis oleh model (tanpa admin)."""
+    # 1. masjid harus milik takmir yang login
     mosque = (
         db.query(models.Mosque)
-        .filter(models.Mosque.takmir_id == current_user.user_id)
+        .filter(
+            models.Mosque.mosque_id == mosque_id,
+            models.Mosque.takmir_id == current_user.user_id,
+        )
         .first()
     )
     if not mosque:
         raise HTTPException(status_code=404, detail="Masjid tidak ditemukan")
-    
-    active_campaign = (
-        db.query(models.Proposal)
-        .filter(
-            models.Proposal.mosque_id == mosque.mosque_id,
-            models.Proposal.status == models.ProposalStatus.ACTIVE
+ 
+    # 2. validasi + simpan foto (400 kalau tidak valid)
+    paths = photo_service.simpan_foto(photos)
+ 
+    # 3. jalankan model; kalau gagal, hapus foto agar tidak menumpuk
+    try:
+        hasil = ml_service.analisis(paths)
+    except Exception:
+        photo_service.hapus_foto(paths)
+        raise HTTPException(
+            status_code=422,
+            detail="Foto tidak dapat diproses. Pastikan file adalah foto yang valid.",
         )
-        .first()
-    )
-    
-    if active_campaign:
-        raise HTTPException(status_code = 400, detail = "Masjid ini sudah punya campaign aktif")
-
-    if data.cnn_confidence is not None:
-        if data.cnn_confidence >= 50.0:
-            status = models.ProposalStatus.ACTIVE
-        else:
-            status = models.ProposalStatus.REJECTED
-    else:
-        status = models.ProposalStatus.PENDING
-
-    proposal_data = data.model_dump()
-    proposal_data.pop("status", None)
-
+ 
+    aktif = hasil["status"] == "AKTIF"
+ 
+    # 4. simpan proposal + foto + jejak audit model
     proposal = models.Proposal(
-        **proposal_data,
+        mosque_id=mosque_id,
+        title=title,
+        description=description,
+        target_amount=target_amount,
         collected_amount=0,
-        # end_date = datetime.now() + timedelta(days= data.end_date),
-        mosque_id = mosque.mosque_id,
-        status = status
+        p_rusak_mean=hasil["p_rusak"],
+        threshold=hasil["threshold"],
+        model_version=hasil["model_version"],
+        rejection_reason=None if aktif else hasil["alasan"],
+        status=ProposalStatus.ACTIVE if aktif else ProposalStatus.REJECTED,
     )
+    for path, p in zip(paths, hasil["per_foto"]):
+        proposal.photos.append(models.ProposalPhoto(url=path, p_rusak=p))
+ 
     db.add(proposal)
     db.commit()
     db.refresh(proposal)
-    return proposal
+    return proposal   # kalau REJECTED, frontend menampilkan rejection_reason
 
 @app.patch("/api/v1/campaigns/{campaign_id}/end", tags=["Campaign"], response_model=schemas.ProposalResponse)
 def end_campaign(proposal_id: int, current_user: models.User = Depends(require_takmir), db: Session = Depends(get_db)):
