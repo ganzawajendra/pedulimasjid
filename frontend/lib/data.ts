@@ -81,6 +81,38 @@ export type PublicLedgerEntry = {
   current_hash: string;
   /** Waktu UTC tanpa zona dari backend; pakai parseApiDate(). */
   timestamp: string;
+  /** null = blok lama (hash tidak dapat dihitung ulang); 2 = lihat blockPayload() */
+  hash_version: number | null;
+};
+
+export type BlockVerificationStatus =
+  | "VALID"
+  | "LEGACY"
+  | "HASH_MISMATCH"
+  | "PREV_LINK_BROKEN"
+  | "NEXT_LINK_BROKEN";
+
+export type BlockVerification = {
+  ledger_id: number;
+  status: BlockVerificationStatus;
+  reason: string;
+  hash_version: number | null;
+  payload: string | null;
+  stored_hash: string;
+  recomputed_hash: string | null;
+  expected_previous_hash: string | null;
+  next_block_previous_hash: string | null;
+};
+
+export type LedgerVerification = {
+  campaign_id: number;
+  is_valid: boolean;
+  total_blocks: number;
+  verified_blocks: number;
+  legacy_blocks: number;
+  checked_at: string;
+  message: string;
+  blocks: BlockVerification[];
 };
 
 export const getMe = cache(() => apiFetch<Me>("/auth/me"))
