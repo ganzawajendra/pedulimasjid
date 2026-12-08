@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
-from app.core.database import Base, engine
+from app.core.database import Base, add_missing_columns, engine
 from app.core.error_handlers import register_error_handlers
 from app.ml import get_classifier
 
@@ -27,6 +27,7 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    add_missing_columns({"transaction_ledger": {"hash_version": "INTEGER"}})
     if settings.ml_preload:
         get_classifier().warmup()  # muat Model A + B sekali saat startup
     yield

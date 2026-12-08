@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -37,8 +37,35 @@ class PublicLedgerResponse(BaseModel):
     previous_hash: str
     current_hash: str
     timestamp: datetime
+    hash_version: Optional[int] = None  # None = blok lama, hash tidak dapat dihitung ulang
 
     model_config = ConfigDict(from_attributes=True)
+
+
+BlockStatus = Literal["VALID", "LEGACY", "HASH_MISMATCH", "PREV_LINK_BROKEN", "NEXT_LINK_BROKEN"]
+
+
+class BlockVerification(BaseModel):
+    ledger_id: int
+    status: BlockStatus
+    reason: str
+    hash_version: Optional[int] = None
+    payload: Optional[str] = None  # teks persis yang di-hash (hanya blok versi baru)
+    stored_hash: str
+    recomputed_hash: Optional[str] = None
+    expected_previous_hash: Optional[str] = None  # current_hash blok global sebelumnya
+    next_block_previous_hash: Optional[str] = None  # previous_hash blok global sesudahnya
+
+
+class LedgerVerificationResponse(BaseModel):
+    campaign_id: int
+    is_valid: bool  # False bila ada blok HASH_MISMATCH / *_LINK_BROKEN
+    total_blocks: int
+    verified_blocks: int  # hash dihitung ulang dan cocok
+    legacy_blocks: int  # hanya tautan yang diperiksa
+    checked_at: datetime
+    message: str
+    blocks: List[BlockVerification]
 
 
 class DonationCreate(BaseModel):

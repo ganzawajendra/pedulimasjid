@@ -95,6 +95,15 @@ Kampanye yang ditolak model **tetap 201** dengan `status: "rejected"`. Tampilkan
 | `PATCH /campaigns/{id}/end` | diperbaiki: id dibaca dari path |
 | `GET /transactions/ledger` | khusus takmir, transaksi dari semua masjidnya |
 | `GET /campaigns/{id}/ledger` | **baru**, publik tanpa login: mutasi kas (DONATION/EXPENSE) satu kampanye `active` / `funded`, urut blok terlama → terbaru; tanpa `donor_contact` dan `user_id`; kampanye lain 404 `CAMPAIGN_NOT_FOUND` |
+| `GET /campaigns/{id}/ledger/verify` | **baru**, publik: menghitung ulang hash tiap blok kampanye dan memeriksa tautannya ke blok global sebelum & sesudahnya. Status per blok: `VALID`, `LEGACY` (blok lama, hash tidak dapat dihitung ulang), `HASH_MISMATCH`, `PREV_LINK_BROKEN`, `NEXT_LINK_BROKEN`. Kampanye tidak publik 404 `CAMPAIGN_NOT_FOUND` |
+
+Hash blok baru (`hash_version = 2`) dihitung dari kolom yang tersimpan, sehingga dapat dihitung ulang oleh siapa pun:
+
+```
+current_hash = SHA-256("v2|ledger_id|YYYY-MM-DDTHH:MM:SS.ffffffZ|proposal_id|transaction_type|amount|receipt_hash|previous_hash")
+```
+
+Waktu adalah kolom `timestamp` (UTC) yang kini diisi backend dengan waktu yang persis ikut di-hash. Respons ledger publik menambah field `hash_version` (`null` untuk blok lama). Kolom `hash_version` ditambahkan otomatis ke DB yang sudah ada saat startup.
 | `POST /transaction/donate` | `amount` integer; kampanye tidak publik 404, sudah selesai 409, < 10.000 400 |
 | `GET /uploads/...` | baru: menyajikan foto kampanye |
 

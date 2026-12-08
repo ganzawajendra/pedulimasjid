@@ -4,6 +4,8 @@ from datetime import timedelta
 from app.core.clock import today_wib
 from app.core.database import SessionLocal
 from app.modules.campaign.models import Proposal
+from app.modules.transaction.hash_chain import block_payload, sha256_hex
+from app.modules.transaction.models import TransactionLedger
 from tests.conftest import campaign_files, campaign_form
 
 
@@ -164,4 +166,97 @@ def test_public_campaign_ledger(client, takmir, mosque_id, fake_clf):
     rejected = new_campaign(client, takmir, mosque_id)
     for pid in (rejected["proposal_id"], 9999):
         r = client.get(f"/api/v1/campaigns/{pid}/ledger")
+        assert r.status_code == 404 and err(r) == "CAMPAIGN_NOT_FOUND"
+
+
+# ------------------------------------------------------------ ledger verify
+def tamper(ledger_id, **changes):
+    """Ubah baris ledger langsung di DB, seolah-olah oleh pihak yang punya akses database."""
+    db = SessionLocal()
+    row = db.get(TransactionLedger, ledger_id)
+    for k, v in changes.items():
+        setattr(row, k, v(row) if callable(v) else v)
+    db.commit()
+    db.close()
+
+
+def verify(client, pid):
+    r = client.get(f"/api/v1/campaigns/{pid}/ledger/verify")
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def statuses(result):
+    return {b["ledger_id"]: b["status"] for b in result["blocks"]}
+
+
+def test_ledger_hash_recomputable_and_valid(client, takmir, mosque_id):
+    c = new_campaign(client, takmir, mosque_id)
+    other = new_campaign(client, takmir, mosque_id)
+    client.post("/api/v1/transaction/donate", json=donation(c["proposal_id"]))
+    client.post("/api/v1/transaction/donate", json=donation(other["proposal_id"]))
+    client.post("/api/v1/transaction/donate", json=donation(c["proposal_id"], amount=20_000))
+
+    res = verify(client, c["proposal_id"])
+    assert res["is_valid"] and res["total_blocks"] == 2 and res["verified_blocks"] == 2
+    assert statuses(res) == {1: "VALID", 3: "VALID"}
+
+    # Hash dapat dihitung ulang dari data publik saja (seperti yang dilakukan auditor)
+    row = client.get(f"/api/v1/campaigns/{c['proposal_id']}/ledger").json()[1]
+    db = SessionLocal()
+    stored = db.get(TransactionLedger, row["ledger_id"])
+    payload = block_payload(
+        index=row["ledger_id"], timestamp=stored.timestamp, proposal_id=row["proposal_id"],
+        transaction_type=row["transaction_type"], amount=row["amount"],
+        receipt_hash=row["receipt_hash"], previous_hash=row["previous_hash"],
+    )
+    db.close()
+    assert row["hash_version"] == 2 and sha256_hex(payload) == row["current_hash"]
+    assert res["blocks"][1]["payload"] == payload
+
+
+def test_ledger_verify_detects_tampering(client, takmir, mosque_id):
+    c = new_campaign(client, takmir, mosque_id)
+    for _ in range(3):
+        client.post("/api/v1/transaction/donate", json=donation(c["proposal_id"]))
+    pid = c["proposal_id"]
+
+    # 1) Nominal diubah tanpa menghitung ulang hash
+    tamper(2, amount=5_000_000)
+    res = verify(client, pid)
+    assert not res["is_valid"] and statuses(res) == {1: "VALID", 2: "HASH_MISMATCH", 3: "VALID"}
+
+    # 2) Nominal diubah DAN hash dihitung ulang: ketahuan dari blok sesudahnya
+    def rehash(row):
+        return sha256_hex(block_payload(
+            index=row.ledger_id, timestamp=row.timestamp, proposal_id=row.proposal_id,
+            transaction_type=row.transaction_type, amount=row.amount,
+            receipt_hash=row.receipt_hash, previous_hash=row.previous_hash,
+        ))
+    tamper(2, current_hash=rehash)
+    res = verify(client, pid)
+    assert statuses(res)[2] == "NEXT_LINK_BROKEN" and statuses(res)[3] == "PREV_LINK_BROKEN"
+
+    # 3) Blok dihapus: blok sesudahnya kehilangan pendahulu
+    db = SessionLocal()
+    db.delete(db.get(TransactionLedger, 2))
+    db.commit()
+    db.close()
+    res = verify(client, pid)
+    assert statuses(res) == {1: "VALID", 3: "PREV_LINK_BROKEN"}
+
+
+def test_ledger_verify_legacy_block_and_404(client, takmir, mosque_id, fake_clf):
+    c = new_campaign(client, takmir, mosque_id)
+    client.post("/api/v1/transaction/donate", json=donation(c["proposal_id"]))
+    client.post("/api/v1/transaction/donate", json=donation(c["proposal_id"]))
+    tamper(1, hash_version=None)  # blok yang dibuat sebelum versi hash baru
+    res = verify(client, c["proposal_id"])
+    assert res["is_valid"] and res["legacy_blocks"] == 1 and statuses(res) == {1: "LEGACY", 2: "VALID"}
+    assert res["blocks"][0]["payload"] is None
+
+    fake_clf.p_mosque = 0.1
+    rejected = new_campaign(client, takmir, mosque_id)
+    for pid in (rejected["proposal_id"], 9999):
+        r = client.get(f"/api/v1/campaigns/{pid}/ledger/verify")
         assert r.status_code == 404 and err(r) == "CAMPAIGN_NOT_FOUND"
