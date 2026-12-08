@@ -19,17 +19,35 @@ import {
   Check,
   ChevronRight,
 } from "lucide-react";
-import type { Campaign } from "@/lib/data";
-import { damagePhotos, formatPercent } from "@/lib/campaign-ui";
+import type { Campaign, PublicLedgerEntry } from "@/lib/data";
+import {
+  damagePhotos,
+  formatDateTimeWIB,
+  formatPercent,
+  isInflow,
+  ledgerSummary,
+  ledgerTitle,
+} from "@/lib/campaign-ui";
 import CampaignGallery from "@/components/campaign-gallery";
 
 
-export default function CampaignDetailView({ params, campaign }: { params: { id: string }, campaign: Campaign }) {
+export default function CampaignDetailView({
+  params,
+  campaign,
+  ledger,
+}: {
+  params: { id: string };
+  campaign: Campaign;
+  ledger: PublicLedgerEntry[];
+}) {
   const campaignId = params.id;
 
   const [copied, setCopied] = useState(false);
 
   const dmgPhotos = damagePhotos(campaign);
+  const { donations } = ledgerSummary(ledger);
+  // 3 mutasi terbaru (ledger dari backend urut terlama -> terbaru)
+  const recentLedger = ledger.slice(-3).reverse();
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -195,45 +213,42 @@ export default function CampaignDetailView({ params, campaign }: { params: { id:
             </p>
 
             <div className="space-y-2.5">
-              {/* Item Transaksi Masuk */}
-              <div className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 bg-neutral-50/60 text-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-green-100 text-green-700 flex items-center justify-center shrink-0">
-                    <TrendingUp className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-900">
-                      Donasi Masuk (#TX-8821)
-                    </p>
-                    <p className="text-[11px] text-neutral-500">
-                      20 Mei 2024 • Donatur Hamba Allah
-                    </p>
-                  </div>
-                </div>
-                <span className="font-semibold text-green-600 text-sm">
-                  +Rp 500.000
-                </span>
-              </div>
-
-              {/* Item Transaksi Keluar */}
-              <div className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 bg-neutral-50/60 text-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0">
-                    <TrendingDown className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-900">
-                      Belanja Awal Semen & Terpal Penutup
-                    </p>
-                    <p className="text-[11px] text-neutral-500">
-                      18 Mei 2024 • Nota Terlampir (#BK-003)
-                    </p>
-                  </div>
-                </div>
-                <span className="font-semibold text-neutral-900 text-sm">
-                  -Rp 1.250.000
-                </span>
-              </div>
+              {recentLedger.length === 0 ? (
+                <p className="text-xs text-neutral-400 text-center py-4 border border-dashed border-neutral-200 rounded-xl">
+                  Belum ada mutasi kas. Jadilah donatur pertama kampanye ini.
+                </p>
+              ) : (
+                recentLedger.map((tx) => {
+                  const inflow = isInflow(tx);
+                  return (
+                    <div
+                      key={tx.ledger_id}
+                      className="flex items-center justify-between gap-3 p-3 rounded-xl border border-neutral-200 bg-neutral-50/60 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                            inflow ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                          {inflow ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-neutral-900 truncate">{ledgerTitle(tx)}</p>
+                          <p className="text-[11px] text-neutral-500">
+                            {formatDateTimeWIB(tx.timestamp)} • Blok #{String(tx.ledger_id).padStart(3, "0")}
+                            {!inflow && tx.receipt_photo_url ? " • Nota terlampir" : ""}
+                          </p>
+                        </div>
+                      </div>
+                      <span className={`font-semibold text-sm shrink-0 ${inflow ? "text-green-600" : "text-neutral-900"}`}>
+                        {inflow ? "+" : "-"}
+                        {formatRupiah(tx.amount)}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
             </div>
 
             <div className="pt-2 flex justify-end">
@@ -241,7 +256,7 @@ export default function CampaignDetailView({ params, campaign }: { params: { id:
                 href={`/audit/${campaignId}`}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-900 hover:text-neutral-600 transition-colors"
               >
-                <span>Lihat seluruh Nota Belanja & Audit Mutasi</span>
+                <span>Lihat seluruh Nota Belanja & Audit Mutasi Kas</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -285,7 +300,7 @@ export default function CampaignDetailView({ params, campaign }: { params: { id:
 
               <div className="flex justify-between items-center text-xs text-neutral-600 pt-1">
                 <span>
-                  <strong>142(contoh)</strong> Donatur
+                  <strong>{donations}</strong> Donasi
                 </span>
                 <span>
                   {daysLeft > 0 ? `Sisa ${daysLeft} hari lagi`: "Kampanye telah berakhir"}

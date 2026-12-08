@@ -66,6 +66,23 @@ export type TransactionLedger = {
   timestamp: string;
 };
 
+/** Mutasi kas publik satu kampanye (GET /campaigns/{id}/ledger). Tanpa kontak donatur. */
+export type PublicLedgerEntry = {
+  ledger_id: number;
+  proposal_id: number;
+  transaction_type: "DONATION" | "EXPENSE" | string;
+  amount: number;
+  donor_name: string | null;
+  donor_message: string | null;
+  payment_method: string | null;
+  receipt_photo_url: string | null;
+  receipt_hash: string | null;
+  previous_hash: string;
+  current_hash: string;
+  /** Waktu UTC tanpa zona dari backend; pakai parseApiDate(). */
+  timestamp: string;
+};
+
 export const getMe = cache(() => apiFetch<Me>("/auth/me"))
 
 export const getMyMosque = cache(async (): Promise<Mosque[]> => {
@@ -115,6 +132,17 @@ export const getMyTransactionLedger = cache(async (): Promise<TransactionLedger[
   } catch (err) {
     console.warn("[getMyTransactionLedger] Tidak ada transaksi / error:", err);
     return [];
+  }
+})
+
+/** Mutasi kas publik kampanye. null bila kampanye tidak publik / tidak ada. */
+export const getCampaignLedger = cache(async (id: string): Promise<PublicLedgerEntry[] | null> => {
+  try {
+    const res = await apiFetch<PublicLedgerEntry[]>(`/campaigns/${encodeURIComponent(id)}/ledger`);
+    return Array.isArray(res) ? res : [];
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
   }
 })
 
