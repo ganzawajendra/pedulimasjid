@@ -1,6 +1,6 @@
 import "server-only"
 import {cache} from "react"
-import { apiFetch, ApiError } from "./api"
+import { apiFetch } from "./api"
 
 export type Me = {
   user_id: number;
@@ -23,18 +23,35 @@ export interface Mosque extends MosqueSimple {
   takmir?: Me;
 }
 
+export type CampaignStatus = "pending" | "active" | "rejected" | "funded";
+
+export type CampaignPhoto = {
+  photo_id: number;
+  /** context = foto bangunan masjid (Model A), damage = close-up kerusakan (Model B) */
+  kind: "context" | "damage";
+  /** Path relatif backend, mis. /uploads/campaign_photos/xxx.jpg. Pakai photoUrl(). */
+  url: string;
+  /** P(Rusak) dari Model B; null untuk foto konteks atau bila Model B tidak dijalankan */
+  p_rusak: number | null;
+};
+
 export type Campaign = {
   proposal_id: number;
+  mosque_id: number;
   title: string;
   description: string;
   target_amount: number;
-  end_date: string;
-  cnn_confidence: number;
   collected_amount: number;
-  status: string;
+  end_date: string;
+  status: CampaignStatus;
   created_at: string;
-  mosque?: Mosque;
-  damage_photo_url?: string;
+  mosque?: Mosque | null;
+  // Hasil ML
+  p_masjid: number | null;
+  p_rusak_mean: number | null;
+  rejected_by: "model_a" | "model_b" | null;
+  rejection_reason: string | null;
+  photos: CampaignPhoto[];
 };
 
 export type TransactionLedger = {

@@ -1,5 +1,5 @@
 "use server"
-import { apiFetch } from "@/lib/api";
+import { apiFetch, errorMessage } from "@/lib/api";
 
 export async function endCampaignAction(proposal_id: number){
     try {
@@ -7,7 +7,7 @@ export async function endCampaignAction(proposal_id: number){
             method: "PATCH"
         })
         return {success: true, data: res}
-    } catch (error: any) {
-        return {success: false, error: error.message}
+    } catch (error) {
+        return {success: false, error: errorMessage(error)}
     }
 }

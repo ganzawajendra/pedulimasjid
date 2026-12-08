@@ -5,17 +5,41 @@ import { redirect } from "next/navigation"
 const API = process.env.API_URL!
 if (!API) throw new Error("API_URL is not defined")
 
+export type FieldError = { field: string; message: string }
+
+/**
+ * Error dari backend. Backend selalu membalas:
+ *   { "error": { "code": "KODE", "message": "Pesan untuk pengguna", "fields"?: [...] } }
+ * `message` aman ditampilkan langsung ke pengguna; `code` dipakai untuk logika.
+ */
 export class ApiError extends Error {
-    constructor(public status: number, public detail: unknown, message: string){
+    constructor(
+        public status: number,
+        public code: string,
+        message: string,
+        public fields: FieldError[] = [],
+    ){
         super(message)
+        this.name = "ApiError"
     }
 }
 
-function detailToMessage(detail: unknown): string{
-    if(detail === null || detail === undefined) return "Terjadi kesalahan, coba lagi."
-    if(typeof detail === "string") return detail
-    if(Array.isArray(detail)) return detail.map((d) => d?.msg).filter(Boolean).join(", ")
-    return "Terjadi kesalahan, coba lagi."
+const DEFAULT_MESSAGE = "Terjadi kesalahan, coba lagi."
+
+function parseError(status: number, data: unknown, statusText: string): ApiError {
+    const err = (data as { error?: { code?: unknown; message?: unknown; fields?: unknown } } | null)?.error
+    if (err && typeof err.message === "string") {
+        const fields = Array.isArray(err.fields) ? (err.fields as FieldError[]) : []
+        return new ApiError(status, typeof err.code === "string" ? err.code : "UNKNOWN", err.message, fields)
+    }
+    // Bukan format backend (mis. proxy/jaringan): pakai pesan umum.
+    return new ApiError(status, "UNKNOWN", statusText || DEFAULT_MESSAGE)
+}
+
+/** Ubah error apa pun menjadi pesan yang aman untuk ditampilkan. */
+export function errorMessage(e: unknown, fallback = DEFAULT_MESSAGE): string {
+    if (e instanceof ApiError) return e.message
+    return fallback
 }
 
 type Opts = Omit<RequestInit, "body" | "headers"> & {
@@ -53,14 +77,7 @@ export async function apiFetch<T = unknown>(path: string, opts: Opts = {}): Prom
   if (!res.ok) {
     const data = await res.json().catch(() => null);
     console.error(`[API ERROR] ${init.method || "GET"} ${path} -> ${res.status}:`, data);
-    const detailMsg = detailToMessage(data?.detail);
-    const finalMsg = detailMsg !== "Terjadi kesalahan, coba lagi."
-      ? detailMsg
-      : (data?.message ||
-         (data !== null && typeof data === "string" ? data : null) ||
-         res.statusText ||
-         "Terjadi kesalahan, coba lagi.");
-    throw new ApiError(res.status, data?.detail, `[HTTP ${res.status} on ${path}]: ${finalMsg}`);
+    throw parseError(res.status, data, res.statusText);
   }
   return res.status === 204 ? (null as T) : ((await res.json()) as T);
 }
