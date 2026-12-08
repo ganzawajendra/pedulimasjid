@@ -144,3 +144,24 @@ def test_donation_to_rejected_or_missing_404(client, takmir, mosque_id, fake_clf
     c = new_campaign(client, takmir, mosque_id)
     assert client.post("/api/v1/transaction/donate", json=donation(c["proposal_id"])).status_code == 404
     assert client.post("/api/v1/transaction/donate", json=donation(9999)).status_code == 404
+
+
+def test_public_campaign_ledger(client, takmir, mosque_id, fake_clf):
+    c = new_campaign(client, takmir, mosque_id)
+    other = new_campaign(client, takmir, mosque_id)
+    client.post("/api/v1/transaction/donate", json=donation(c["proposal_id"], donor_contact="08123"))
+    client.post("/api/v1/transaction/donate", json=donation(other["proposal_id"]))
+    client.post("/api/v1/transaction/donate", json=donation(c["proposal_id"], amount=20_000, is_anonymous=True))
+
+    r = client.get(f"/api/v1/campaigns/{c['proposal_id']}/ledger")  # tanpa login
+    assert r.status_code == 200
+    rows = r.json()
+    assert [x["amount"] for x in rows] == [50_000, 20_000]  # hanya kampanye ini, urut lama -> baru
+    assert rows[1]["donor_name"] == "Hamba Allah"
+    assert all("donor_contact" not in x and "user_id" not in x for x in rows)  # data pribadi tidak bocor
+
+    fake_clf.p_mosque = 0.1
+    rejected = new_campaign(client, takmir, mosque_id)
+    for pid in (rejected["proposal_id"], 9999):
+        r = client.get(f"/api/v1/campaigns/{pid}/ledger")
+        assert r.status_code == 404 and err(r) == "CAMPAIGN_NOT_FOUND"

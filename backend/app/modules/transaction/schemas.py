@@ -23,6 +23,24 @@ class LedgerResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PublicLedgerResponse(BaseModel):
+    """Mutasi kas untuk publik: tanpa kontak donatur dan user_id (data pribadi)."""
+    ledger_id: int
+    proposal_id: int
+    transaction_type: str  # DONATION / EXPENSE
+    amount: int
+    donor_name: Optional[str] = None
+    donor_message: Optional[str] = None
+    payment_method: Optional[str] = None
+    receipt_photo_url: Optional[str] = None
+    receipt_hash: Optional[str] = None
+    previous_hash: str
+    current_hash: str
+    timestamp: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class DonationCreate(BaseModel):
     proposal_id: int
     amount: int  # rupiah, minimal Rp 10.000 (dicek di service -> 400)

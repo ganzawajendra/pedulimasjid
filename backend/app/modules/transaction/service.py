@@ -12,6 +12,8 @@ from app.modules.transaction.schemas import DonationCreate
 
 MIN_DONATION = 10_000
 ANONYMOUS_NAME = "Hamba Allah"
+# Sama dengan kampanye yang tampil di endpoint publik kampanye
+PUBLIC_STATUSES = (ProposalStatus.ACTIVE, ProposalStatus.FUNDED)
 
 
 class TransactionService:
@@ -20,6 +22,12 @@ class TransactionService:
 
     def list_for_takmir(self, takmir: User) -> List[TransactionLedger]:
         return self.ledger.list_for_takmir(takmir.user_id)
+
+    def list_public_for_campaign(self, proposal_id: int) -> List[TransactionLedger]:
+        """Mutasi kas (donasi masuk & pengeluaran) kampanye yang tampil publik."""
+        if not self.ledger.proposal_exists_with_status(proposal_id, PUBLIC_STATUSES):
+            raise NotFoundError("Kampanye tidak ditemukan.", code="CAMPAIGN_NOT_FOUND")
+        return self.ledger.list_for_proposal(proposal_id)
 
     def donate(self, data: DonationCreate) -> TransactionLedger:
         proposal = self.ledger.get_proposal_for_update(data.proposal_id)

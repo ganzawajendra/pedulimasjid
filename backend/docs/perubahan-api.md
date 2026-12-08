@@ -94,6 +94,7 @@ Kampanye yang ditolak model **tetap 201** dengan `status: "rejected"`. Tampilkan
 | `GET /campaigns/mine/{id}` | diperbaiki (sebelumnya selalu 422) |
 | `PATCH /campaigns/{id}/end` | diperbaiki: id dibaca dari path |
 | `GET /transactions/ledger` | khusus takmir, transaksi dari semua masjidnya |
+| `GET /campaigns/{id}/ledger` | **baru**, publik tanpa login: mutasi kas (DONATION/EXPENSE) satu kampanye `active` / `funded`, urut blok terlama → terbaru; tanpa `donor_contact` dan `user_id`; kampanye lain 404 `CAMPAIGN_NOT_FOUND` |
 | `POST /transaction/donate` | `amount` integer; kampanye tidak publik 404, sudah selesai 409, < 10.000 400 |
 | `GET /uploads/...` | baru: menyajikan foto kampanye |
 

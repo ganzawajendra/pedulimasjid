@@ -1,8 +1,8 @@
-from typing import List, Optional
+from typing import List, Optional, Sequence
 
 from sqlalchemy.orm import Session
 
-from app.modules.campaign.models import Proposal
+from app.modules.campaign.models import Proposal, ProposalStatus
 from app.modules.mosque.models import Mosque
 from app.modules.transaction.models import TransactionLedger
 
@@ -22,6 +22,22 @@ class LedgerRepository:
             .filter(Mosque.takmir_id == takmir_id)
             .order_by(TransactionLedger.ledger_id)
             .all()
+        )
+
+    def list_for_proposal(self, proposal_id: int) -> List[TransactionLedger]:
+        return (
+            self.db.query(TransactionLedger)
+            .filter(TransactionLedger.proposal_id == proposal_id)
+            .order_by(TransactionLedger.ledger_id)
+            .all()
+        )
+
+    def proposal_exists_with_status(self, proposal_id: int, statuses: Sequence[ProposalStatus]) -> bool:
+        return (
+            self.db.query(Proposal.proposal_id)
+            .filter(Proposal.proposal_id == proposal_id, Proposal.status.in_(statuses))
+            .first()
+            is not None
         )
 
     def get_proposal_for_update(self, proposal_id: int) -> Optional[Proposal]:
