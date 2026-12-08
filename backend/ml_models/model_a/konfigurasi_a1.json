@@ -1,0 +1,17 @@
+{
+  "model": "model_a1.keras",
+  "threshold": 0.8897128701210022,
+  "target_precision": 0.95,
+  "img_size": [
+    224,
+    224
+  ],
+  "max_side": 512,
+  "kelas": [
+    "bukan_masjid",
+    "masjid"
+  ],
+  "pesan": {
+    "bukan_masjid": "Foto konteks tidak dikenali sebagai masjid. Ambil foto bangunan masjid secara utuh dari jarak yang lebih jauh."
+  }
+}
