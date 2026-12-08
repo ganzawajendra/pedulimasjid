@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Optional
 
 from PIL import Image
 
@@ -51,15 +51,24 @@ def validate_image(photo: RawPhoto) -> str:
 
 
 class PhotoStorage:
-    def __init__(self, root: Path | None = None):
+    def __init__(self, root: Path | None = None, subdir: str = SUBDIR):
         self.root = Path(root or settings.upload_dir)
-        (self.root / SUBDIR).mkdir(parents=True, exist_ok=True)
+        self.subdir = subdir
+        (self.root / subdir).mkdir(parents=True, exist_ok=True)
 
     def save(self, data: bytes, ext: str) -> str:
         """Simpan dengan nama acak, kembalikan URL publik."""
         name = f"{uuid.uuid4().hex}{ext}"
-        (self.root / SUBDIR / name).write_bytes(data)
-        return f"{PUBLIC_PREFIX}/{SUBDIR}/{name}"
+        (self.root / self.subdir / name).write_bytes(data)
+        return f"{PUBLIC_PREFIX}/{self.subdir}/{name}"
+
+    def read(self, url: str) -> Optional[bytes]:
+        """Isi file dari URL publik; None bila tidak ada atau di luar folder upload."""
+        rel = url.removeprefix(PUBLIC_PREFIX + "/")
+        path = (self.root / rel).resolve()
+        if not path.is_relative_to(self.root.resolve()) or not path.is_file():
+            return None
+        return path.read_bytes()
 
     def delete(self, urls: Iterable[str]) -> None:
         for url in urls:

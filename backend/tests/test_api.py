@@ -6,7 +6,9 @@ from app.core.database import SessionLocal
 from app.modules.campaign.models import Proposal
 from app.modules.transaction.hash_chain import block_payload, sha256_hex
 from app.modules.transaction.models import TransactionLedger
-from tests.conftest import campaign_files, campaign_form
+import hashlib
+
+from tests.conftest import UPLOAD_ROOT, campaign_files, campaign_form, make_image
 
 
 def err(r):
@@ -260,3 +262,85 @@ def test_ledger_verify_legacy_block_and_404(client, takmir, mosque_id, fake_clf)
     for pid in (rejected["proposal_id"], 9999):
         r = client.get(f"/api/v1/campaigns/{pid}/ledger/verify")
         assert r.status_code == 404 and err(r) == "CAMPAIGN_NOT_FOUND"
+
+
+# ------------------------------------------------------------- withdrawal
+def withdraw(client, headers, pid, amount=20_000, receipt=True, description="Beli 10 sak semen", data_bytes=None):
+    files = {"receipt": ("nota.jpg", data_bytes or make_image(), "image/jpeg")} if receipt else None
+    return client.post(
+        f"/api/v1/campaigns/{pid}/expenses",
+        data={"description": description, "amount": str(amount)},
+        files=files,
+        headers=headers,
+    )
+
+
+def test_withdrawal_locks_receipt_into_chain(client, takmir, mosque_id):
+    c = new_campaign(client, takmir, mosque_id)
+    pid = c["proposal_id"]
+    client.post("/api/v1/transaction/donate", json=donation(pid, amount=50_000))
+    nota = make_image(size=(80, 60))
+
+    r = withdraw(client, takmir, pid, amount=20_000, data_bytes=nota)
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["transaction_type"] == "EXPENSE" and body["amount"] == 20_000
+    assert body["receipt_hash"] == hashlib.sha256(nota).hexdigest()  # r_N = SHA-256 file nota
+    assert body["receipt_photo_url"].startswith("/uploads/receipts/")
+
+    rows = client.get(f"/api/v1/campaigns/{pid}/ledger").json()
+    assert [x["transaction_type"] for x in rows] == ["DONATION", "EXPENSE"]
+    assert rows[1]["donor_message"] == "Beli 10 sak semen"
+    res = verify(client, pid)
+    assert res["is_valid"] and statuses(res) == {1: "VALID", 2: "VALID"}
+
+    # saldo tinggal 30.000
+    r = withdraw(client, takmir, pid, amount=30_001)
+    assert r.status_code == 400 and err(r) == "INSUFFICIENT_BALANCE"
+    assert withdraw(client, takmir, pid, amount=30_000).status_code == 201
+
+
+def test_withdrawal_validation(client, takmir, other_takmir, donatur, mosque_id, fake_clf):
+    c = new_campaign(client, takmir, mosque_id)
+    pid = c["proposal_id"]
+    client.post("/api/v1/transaction/donate", json=donation(pid, amount=100_000))
+    receipt_files = lambda: len(list((UPLOAD_ROOT / "receipts").glob("*")))  # noqa: E731
+    before = receipt_files()
+
+    r = withdraw(client, takmir, pid, receipt=False)
+    assert r.status_code == 422 and err(r) == "RECEIPT_REQUIRED"
+    r = withdraw(client, takmir, pid, data_bytes=b"bukan gambar")
+    assert r.status_code == 422 and err(r) == "PHOTO_INVALID"
+    r = withdraw(client, takmir, pid, amount=5_000)
+    assert r.status_code == 400 and err(r) == "WITHDRAWAL_BELOW_MINIMUM"
+    assert withdraw(client, other_takmir, pid).status_code == 404  # bukan pemilik
+    assert withdraw(client, donatur, pid).status_code == 403
+    assert withdraw(client, {}, pid).status_code == 401
+
+    fake_clf.p_mosque = 0.1
+    rejected = new_campaign(client, takmir, mosque_id)
+    r = withdraw(client, takmir, rejected["proposal_id"])
+    assert r.status_code == 409 and err(r) == "CAMPAIGN_NOT_ELIGIBLE"
+    assert receipt_files() == before  # pencairan yang ditolak tidak meninggalkan file nota
+
+
+def test_verify_detects_receipt_tampering(client, takmir, mosque_id):
+    c = new_campaign(client, takmir, mosque_id)
+    pid = c["proposal_id"]
+    client.post("/api/v1/transaction/donate", json=donation(pid, amount=100_000))
+    e1 = withdraw(client, takmir, pid).json()
+    e2 = withdraw(client, takmir, pid).json()
+    client.post("/api/v1/transaction/donate", json=donation(pid))
+
+    # file nota diganti foto lain
+    path1 = UPLOAD_ROOT / e1["receipt_photo_url"].removeprefix("/uploads/")
+    path1.write_bytes(make_image(size=(10, 10)))
+    # file nota dihapus
+    (UPLOAD_ROOT / e2["receipt_photo_url"].removeprefix("/uploads/")).unlink()
+    res = verify(client, pid)
+    assert not res["is_valid"]
+    assert statuses(res) == {1: "VALID", 2: "RECEIPT_MISMATCH", 3: "RECEIPT_MISSING", 4: "VALID"}
+
+    # receipt_hash di DB disesuaikan dengan file palsu: hash blok tidak lagi cocok
+    tamper(2, receipt_hash=hashlib.sha256(path1.read_bytes()).hexdigest())
+    assert statuses(verify(client, pid))[2] == "HASH_MISMATCH"

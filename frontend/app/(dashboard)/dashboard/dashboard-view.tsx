@@ -20,6 +20,7 @@ import {
   Pause,
 } from "lucide-react";
 import type {Me, Mosque, Campaign, TransactionLedger} from "@/lib/data"
+import { ledgerTitle } from "@/lib/campaign-ui"
 import CampaignStatusBadge from "@/components/campaign-status-badge";
 
 function formatTimestamp(tsString?: string) {
@@ -456,7 +457,7 @@ export default function DashboardView({
                           <td className="py-3.5 px-4">
                             <div className="space-y-0.5">
                               <span className="font-semibold text-neutral-900 block line-clamp-1">
-                                {tx.description || "-"}
+                                {ledgerTitle(tx)}
                               </span>
                               <span className="text-[10px] font-mono text-neutral-400">
                                 Blok #{String(tx.ledger_id).padStart(3, "0")}

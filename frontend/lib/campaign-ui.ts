@@ -117,8 +117,19 @@ export function blockPayload(e: PublicLedgerEntry): string | null {
 }
 
 /** SHA-256 hex di browser (Web Crypto). Null bila tidak tersedia (mis. bukan HTTPS). */
-export async function sha256Hex(text: string): Promise<string | null> {
+export async function sha256Hex(data: string | ArrayBuffer): Promise<string | null> {
   if (typeof crypto === "undefined" || !crypto.subtle) return null;
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
+  const buf = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Saldo kas per kampanye dari ledger: DONATION menambah, EXPENSE mengurangi. */
+export function balanceByCampaign(entries: Pick<PublicLedgerEntry, "proposal_id" | "transaction_type" | "amount">[]) {
+  const out = new Map<number, number>();
+  for (const e of entries) {
+    const sign = isInflow(e) ? 1 : -1;
+    out.set(e.proposal_id, (out.get(e.proposal_id) ?? 0) + sign * e.amount);
+  }
+  return out;
 }

@@ -42,7 +42,15 @@ class PublicLedgerResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-BlockStatus = Literal["VALID", "LEGACY", "HASH_MISMATCH", "PREV_LINK_BROKEN", "NEXT_LINK_BROKEN"]
+BlockStatus = Literal[
+    "VALID",
+    "LEGACY",
+    "HASH_MISMATCH",
+    "PREV_LINK_BROKEN",
+    "NEXT_LINK_BROKEN",
+    "RECEIPT_MISMATCH",
+    "RECEIPT_MISSING",
+]
 
 
 class BlockVerification(BaseModel):

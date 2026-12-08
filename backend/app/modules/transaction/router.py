@@ -1,6 +1,6 @@
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -13,13 +13,20 @@ from app.modules.transaction.schemas import (
     LedgerVerificationResponse,
     PublicLedgerResponse,
 )
-from app.modules.transaction.service import TransactionService
+from app.modules.campaign.photo_storage import MAX_BYTES, PhotoStorage, RawPhoto
+from app.modules.transaction.service import RECEIPT_SUBDIR, NewWithdrawal, TransactionService
 
 router = APIRouter(tags=["Transaction"])
 
 
-def get_transaction_service(db: Session = Depends(get_db)) -> TransactionService:
-    return TransactionService(LedgerRepository(db))
+def get_receipt_storage() -> PhotoStorage:
+    return PhotoStorage(subdir=RECEIPT_SUBDIR)
+
+
+def get_transaction_service(
+    db: Session = Depends(get_db), receipts: PhotoStorage = Depends(get_receipt_storage)
+) -> TransactionService:
+    return TransactionService(LedgerRepository(db), receipts)
 
 
 @router.get("/transactions/ledger", response_model=List[LedgerResponse])
@@ -41,6 +48,25 @@ def get_campaign_ledger(campaign_id: int, service: TransactionService = Depends(
 def verify_campaign_ledger(campaign_id: int, service: TransactionService = Depends(get_transaction_service)):
     """Hitung ulang hash blok kampanye dan periksa tautan rantainya. 404 bila kampanye tidak publik."""
     return service.verify_public_campaign(campaign_id)
+
+
+@router.post("/campaigns/{campaign_id}/expenses", response_model=LedgerResponse, status_code=201)
+def create_withdrawal(
+    campaign_id: int,
+    description: str = Form(..., min_length=3, max_length=300, description="Uraian belanja"),
+    amount: int = Form(..., gt=0),
+    receipt: UploadFile | None = File(None, description="Foto nota belanja (JPG/PNG, maks. 10 MB)"),
+    current_user: User = Depends(require_takmir),
+    service: TransactionService = Depends(get_transaction_service),
+):
+    """Pencairan kas oleh takmir pemilik kampanye. Nota di-hash dan dikunci ke rantai."""
+    raw = None
+    if receipt is not None:
+        data = receipt.file.read(MAX_BYTES + 1)
+        if receipt.filename or data:
+            raw = RawPhoto(filename=receipt.filename or "nota", data=data)
+    entry = service.withdraw(current_user, campaign_id, NewWithdrawal(description.strip(), amount, raw))
+    return LedgerResponse.model_validate(entry)
 
 
 @router.post("/transaction/donate", response_model=LedgerResponse, status_code=201)

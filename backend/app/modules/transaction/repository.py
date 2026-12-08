@@ -1,5 +1,6 @@
 from typing import Dict, Iterable, List, Optional, Sequence
 
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 from app.modules.campaign.models import Proposal, ProposalStatus
@@ -46,6 +47,24 @@ class LedgerRepository:
             .first()
             is not None
         )
+
+    def get_owned_proposal(self, proposal_id: int, takmir_id: int) -> Optional[Proposal]:
+        return (
+            self.db.query(Proposal)
+            .join(Mosque, Proposal.mosque_id == Mosque.mosque_id)
+            .filter(Proposal.proposal_id == proposal_id, Mosque.takmir_id == takmir_id)
+            .first()
+        )
+
+    def balance(self, proposal_id: int) -> int:
+        """Saldo kas kampanye = total DONATION - total EXPENSE."""
+        signed = case((TransactionLedger.transaction_type == "EXPENSE", -TransactionLedger.amount), else_=TransactionLedger.amount)
+        total = (
+            self.db.query(func.coalesce(func.sum(signed), 0))
+            .filter(TransactionLedger.proposal_id == proposal_id)
+            .scalar()
+        )
+        return int(total or 0)
 
     def get_proposal_for_update(self, proposal_id: int) -> Optional[Proposal]:
         return self.db.get(Proposal, proposal_id)

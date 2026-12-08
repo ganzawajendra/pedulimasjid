@@ -95,7 +95,8 @@ Kampanye yang ditolak model **tetap 201** dengan `status: "rejected"`. Tampilkan
 | `PATCH /campaigns/{id}/end` | diperbaiki: id dibaca dari path |
 | `GET /transactions/ledger` | khusus takmir, transaksi dari semua masjidnya |
 | `GET /campaigns/{id}/ledger` | **baru**, publik tanpa login: mutasi kas (DONATION/EXPENSE) satu kampanye `active` / `funded`, urut blok terlama → terbaru; tanpa `donor_contact` dan `user_id`; kampanye lain 404 `CAMPAIGN_NOT_FOUND` |
-| `GET /campaigns/{id}/ledger/verify` | **baru**, publik: menghitung ulang hash tiap blok kampanye dan memeriksa tautannya ke blok global sebelum & sesudahnya. Status per blok: `VALID`, `LEGACY` (blok lama, hash tidak dapat dihitung ulang), `HASH_MISMATCH`, `PREV_LINK_BROKEN`, `NEXT_LINK_BROKEN`. Kampanye tidak publik 404 `CAMPAIGN_NOT_FOUND` |
+| `POST /campaigns/{id}/expenses` | **baru**, khusus takmir pemilik kampanye `active` / `funded`: pencairan kas, multipart `description` (3–300 karakter), `amount` (min. Rp 10.000, maks. saldo kampanye), `receipt` (foto nota JPG/PNG, maks. 10 MB). SHA-256 file nota disimpan sebagai `receipt_hash` (r_N) dan blok `EXPENSE` masuk rantai. Error: 400 `WITHDRAWAL_BELOW_MINIMUM` / `INSUFFICIENT_BALANCE`, 404 `CAMPAIGN_NOT_FOUND`, 409 `CAMPAIGN_NOT_ELIGIBLE`, 422 `RECEIPT_REQUIRED` / `PHOTO_INVALID` |
+| `GET /campaigns/{id}/ledger/verify` | **baru**, publik: menghitung ulang hash tiap blok kampanye dan memeriksa tautannya ke blok global sebelum & sesudahnya. Status per blok: `VALID`, `LEGACY` (blok lama, hash tidak dapat dihitung ulang), `HASH_MISMATCH`, `PREV_LINK_BROKEN`, `NEXT_LINK_BROKEN`, `RECEIPT_MISMATCH` (file nota diganti), `RECEIPT_MISSING` (file nota hilang). Kampanye tidak publik 404 `CAMPAIGN_NOT_FOUND` |
 
 Hash blok baru (`hash_version = 2`) dihitung dari kolom yang tersimpan, sehingga dapat dihitung ulang oleh siapa pun:
 
