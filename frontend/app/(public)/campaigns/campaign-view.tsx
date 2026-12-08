@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import CampaignCard from "@/components/campaign-card";
+import { coverPhoto, formatPercent } from "@/lib/campaign-ui";
 import { Campaign } from "@/lib/data";
 
 export default function CampaignView({ activeCampaign }: { activeCampaign: Campaign[] }) {
@@ -102,13 +103,13 @@ export default function CampaignView({ activeCampaign }: { activeCampaign: Campa
             title={campaign.title}
             location={campaign.mosque?.city || "Lokasi tidak tersedia"}
             badgeText={
-              campaign.cnn_confidence
-                ? `${(campaign.cnn_confidence > 1 ? campaign.cnn_confidence : campaign.cnn_confidence * 100).toFixed(0)}% AI`
+              campaign.p_rusak_mean != null
+                ? `Terverifikasi AI: rusak ${formatPercent(campaign.p_rusak_mean, 0)}`
                 : "Terverifikasi"
             }
             collectedAmount={campaign.collected_amount}
             targetAmount={campaign.target_amount}
-            imageSrc={campaign.damage_photo_url || "/placeholder-mosque.jpg"}
+            imageSrc={coverPhoto(campaign)}
           />
         )))}
       </div>

@@ -1,6 +1,6 @@
 import "server-only"
 import {cache} from "react"
-import { apiFetch } from "./api"
+import { ApiError, apiFetch } from "./api"
 
 export type Me = {
   user_id: number;
@@ -95,6 +95,16 @@ export const getAllMyCampaigns = cache(async (): Promise<Campaign[]> => {
   } catch (err) {
     console.warn("[getAllMyCampaigns] Tidak ada campaign / error:", err);
     return [];
+  }
+})
+
+/** Kampanye milik takmir apa pun statusnya (termasuk ditolak). null bila tidak ada / bukan miliknya. */
+export const getMyCampaignById = cache(async (id: string): Promise<Campaign | null> => {
+  try {
+    return await apiFetch<Campaign>(`/campaigns/mine/${encodeURIComponent(id)}`);
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 403)) return null;
+    throw err;
   }
 })
 

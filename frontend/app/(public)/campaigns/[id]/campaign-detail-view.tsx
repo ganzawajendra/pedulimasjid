@@ -1,12 +1,10 @@
 "use client";
 
 import { use, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   MapPin,
   Calendar,
-  CheckCircle2,
   Cpu,
   ShieldCheck,
   Share2,
@@ -21,20 +19,17 @@ import {
   Check,
   ChevronRight,
 } from "lucide-react";
-import { Campaign } from "@/lib/data";
+import type { Campaign } from "@/lib/data";
+import { damagePhotos, formatPercent } from "@/lib/campaign-ui";
+import CampaignGallery from "@/components/campaign-gallery";
 
 
 export default function CampaignDetailView({ params, campaign }: { params: { id: string }, campaign: Campaign }) {
   const campaignId = params.id;
 
   const [copied, setCopied] = useState(false);
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  const images = [
-    "/bg-masjid.jpg",
-    "/bg-masjid.jpeg",
-    "/bg-masjid.jpg",
-  ];
+  const dmgPhotos = damagePhotos(campaign);
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -107,22 +102,8 @@ export default function CampaignDetailView({ params, campaign }: { params: { id:
             </div>
           </div>
 
-          {/* B. Media Showcase (16:9 Aspect Ratio) */}
-          <div className="space-y-3">
-            <div className="relative aspect-video w-full rounded overflow-hidden border border-neutral-200 bg-neutral-900 shadow-sm">
-              <Image
-                src={campaign?.damage_photo_url}
-                alt="Foto Utama Kondisi Fisik Bangunan Masjid"
-                fill
-                priority
-                className="object-cover object-center transition-all duration-300"
-              />
-              <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/20">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
-                <span>Bukti Citra Lapangan Asli</span>
-              </div>
-            </div>
-          </div>
+          {/* B. Media Showcase */}
+          <CampaignGallery photos={campaign?.photos ?? []} />
 
           {/* C. Card Spesial: Verifikasi AI (Computer Vision) */}
           <div className="bg-gradient-to-br from-neutral-900 to-neutral-800 text-white rounded p-6 border border-neutral-700 shadow-sm space-y-4">
@@ -135,6 +116,9 @@ export default function CampaignDetailView({ params, campaign }: { params: { id:
                   <h3 className="font-semibold text-sm">
                     Laporan Verifikasi Computer Vision
                   </h3>
+                  <p className="text-[11px] text-neutral-400">
+                    Diputuskan otomatis oleh dua model saat proposal diajukan
+                  </p>
                 </div>
               </div>
             </div>
@@ -142,26 +126,25 @@ export default function CampaignDetailView({ params, campaign }: { params: { id:
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div className="bg-white/5 border border-white/10 rounded p-3.5">
                 <span className="text-[11px] uppercase font-semibold text-neutral-400 block mb-1">
-                  Tingkat Keyakinan Prediksi
+                  Model A · Foto Bangunan Masjid
                 </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-white">{campaign?.cnn_confidence}%</span>
-                </div>
+                <span className="text-2xl font-bold text-white">
+                  {formatPercent(campaign?.p_masjid)}
+                </span>
                 <p className="text-[11px] text-neutral-400 mt-1">
-                  Model mengidentifikasi kerusakan struktural mayor pada area
-                  plafon & atap.
+                  Keyakinan model bahwa foto konteks benar-benar bangunan masjid.
                 </p>
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-xl p-3.5">
+              <div className="bg-white/5 border border-white/10 rounded p-3.5">
                 <span className="text-[11px] uppercase font-semibold text-neutral-400 block mb-1">
-                  Model AI Pengklasifikasi
+                  Model B · Tingkat Kerusakan
                 </span>
                 <span className="text-2xl font-bold text-white">
-                  MobileNetV2
+                  {formatPercent(campaign?.p_rusak_mean)}
                 </span>
                 <p className="text-[11px] text-neutral-400 mt-1">
-                  Terlatih untuk mengeliminasi manipulasi proposal fisik fiktif.
+                  Rata-rata P(Rusak) dari {dmgPhotos.length} foto close-up kerusakan.
                 </p>
               </div>
             </div>
