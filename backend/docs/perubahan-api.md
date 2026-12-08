@@ -1,0 +1,106 @@
+# Perubahan API backend (untuk integrasi frontend)
+
+Base URL tetap `/api/v1`. Server dijalankan dari folder `backend/`:
+
+```
+uvicorn app.main:app --reload      # atau tetap: uvicorn main:app --reload
+```
+
+## 1. Format error baru (semua endpoint)
+
+```json
+{ "error": { "code": "KODE_ERROR", "message": "Pesan untuk pengguna" } }
+```
+
+Error validasi field (422 `VALIDATION_ERROR`) punya tambahan `fields`:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Data yang dikirim tidak valid.",
+             "fields": [ { "field": "end_date", "message": "Field required" } ] } }
+```
+
+`frontend/lib/api.ts` saat ini membaca `data.detail`, jadi perlu diganti membaca `data.error.message` (dan `data.error.code`).
+
+| Status | Kode | Kapan |
+|---|---|---|
+| 400 | `CAMPAIGN_NOT_ACTIVE` | mengakhiri kampanye yang tidak aktif |
+| 400 | `DONATION_BELOW_MINIMUM` | donasi < Rp 10.000 |
+| 401 | `NOT_AUTHENTICATED` | tanpa token |
+| 401 | `INVALID_TOKEN` | token tidak valid / kedaluwarsa |
+| 401 | `INVALID_CREDENTIALS` | email atau password salah saat login |
+| 403 | `TAKMIR_ONLY` | bukan takmir mengakses endpoint takmir |
+| 404 | `MOSQUE_NOT_FOUND` | masjid tidak ada / milik takmir lain |
+| 404 | `CAMPAIGN_NOT_FOUND` | kampanye tidak ada / milik takmir lain / tidak publik |
+| 404 | `NOT_FOUND` | endpoint tidak ada |
+| 409 | `EMAIL_ALREADY_REGISTERED` | registrasi dengan email terdaftar |
+| 409 | `CAMPAIGN_NOT_ACTIVE` | donasi ke kampanye yang sudah selesai |
+| 413 | `PHOTO_TOO_LARGE` | foto > 10 MB |
+| 415 | `PHOTO_UNSUPPORTED_TYPE` | foto bukan JPG/PNG (mis. HEIC, GIF) |
+| 422 | `VALIDATION_ERROR` | field wajib kosong / format salah |
+| 422 | `END_DATE_INVALID` | `end_date` sebelum hari ini (WIB) |
+| 422 | `CONTEXT_PHOTO_REQUIRED` | `context_photo` tidak dikirim |
+| 422 | `DAMAGE_PHOTO_COUNT_INVALID` | jumlah `damage_photos` di luar 3–5 |
+| 422 | `PHOTO_INVALID` | file bukan gambar / rusak |
+| 422 | `PHOTO_RESOLUTION_TOO_LARGE` | resolusi > 50 MP |
+| 500 | `ML_INFERENCE_FAILED` | model gagal memproses (foto tidak disimpan) |
+| 500 | `INTERNAL_ERROR` | error lain di server |
+
+## 2. `POST /campaigns` (multipart/form-data, takmir)
+
+| Field | Tipe | Aturan |
+|---|---|---|
+| `title` | text | wajib, 1–200 karakter |
+| `description` | text | wajib, 10–5000 karakter |
+| `target_amount` | int | wajib, > 0 |
+| `end_date` | `YYYY-MM-DD` | wajib, ≥ hari ini (WIB) |
+| `mosque_id` | int | wajib, masjid milik takmir yang login |
+| `context_photo` | file | wajib, 1 foto bangunan masjid dari luar |
+| `damage_photos` | file (berulang) | wajib, 3–5 foto close-up kerusakan; `append` berkali-kali dengan nama yang sama |
+
+Field lama `photos`, `damage_photo_url`, `cnn_label`, `cnn_confidence` sudah tidak ada.
+
+Kampanye yang ditolak model **tetap 201** dengan `status: "rejected"`. Tampilkan `rejection_reason` ke takmir.
+
+## 3. Bentuk respons kampanye (semua endpoint kampanye)
+
+```json
+{
+  "proposal_id": 1, "mosque_id": 1, "title": "...", "description": "...",
+  "target_amount": 1000000, "collected_amount": 0, "end_date": "2027-01-31",
+  "status": "active | rejected | funded | pending", "created_at": "...",
+  "mosque": { "mosque_id": 1, "mosque_name": "...", "takmir": { ... }, ... },
+  "p_masjid": 0.996,
+  "p_rusak_mean": 0.994,
+  "rejected_by": null,          // "model_a" | "model_b" | null
+  "rejection_reason": null,
+  "photos": [
+    { "photo_id": 1, "kind": "context", "url": "/uploads/campaign_photos/xxx.jpg", "p_rusak": null },
+    { "photo_id": 2, "kind": "damage",  "url": "/uploads/campaign_photos/yyy.jpg", "p_rusak": 0.99 }
+  ]
+}
+```
+
+- `url` foto relatif ke host backend: tampilkan sebagai `${API_URL}${url}`.
+- Bila `rejected_by = "model_a"`, `p_rusak_mean` dan semua `p_rusak` bernilai `null` (Model B tidak dijalankan).
+- `mosque` sekarang selalu disertakan.
+
+## 4. Perubahan perilaku endpoint lain
+
+| Endpoint | Perubahan |
+|---|---|
+| `GET /campaigns/{id}` | hanya kampanye `active` / `funded`; lainnya 404 |
+| `GET /campaigns/mine` | diperbaiki: kampanye aktif dari **semua** masjid takmir; khusus takmir (403 untuk donatur) |
+| `GET /campaigns/mine/all` | semua masjid takmir, semua status |
+| `GET /campaigns/mine/{id}` | diperbaiki (sebelumnya selalu 422) |
+| `PATCH /campaigns/{id}/end` | diperbaiki: id dibaca dari path |
+| `GET /transactions/ledger` | khusus takmir, transaksi dari semua masjidnya |
+| `POST /transaction/donate` | `amount` integer; kampanye tidak publik 404, sudah selesai 409, < 10.000 400 |
+| `GET /uploads/...` | baru: menyajikan foto kampanye |
+
+## 5. Pengujian
+
+```
+pip install -r requirements-dev.txt
+pytest              # semua tes, termasuk model asli (~1 menit)
+pytest -m "not ml"  # tanpa memuat TensorFlow
+```

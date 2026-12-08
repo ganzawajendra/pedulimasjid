@@ -1,0 +1,21 @@
+{
+  "model": "model_best.keras",
+  "img_size": [
+    224,
+    224
+  ],
+  "max_side": 512,
+  "threshold": 0.5,
+  "kelas": [
+    "Utuh",
+    "Rusak",
+    "Tidak valid"
+  ],
+  "pesan": {
+    "0": "Kerusakan tidak terdeteksi pada foto.",
+    "1": "Keyakinan model rendah. Ambil foto yang lebih jelas dan dekat.",
+    "2": "Foto terlalu jauh / bukan close-up. Ambil ulang dari jarak dekat (sekitar 0,5-1 meter) tepat pada area yang rusak, tempatkan di tengah foto."
+  },
+  "preprocessing": "putar EXIF, RGB, center-crop persegi, thumbnail maks 512, tf.image.resize bilinear ke 224, uint8 (normalisasi di dalam model)",
+  "aturan": "rata-rata P(Rusak) semua foto >= threshold -> AKTIF, selain itu DITOLAK"
+}

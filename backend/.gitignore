@@ -2,5 +2,6 @@
 __pycache__/
 .env
 uploads/
-*.db__pycache__/
-*.pyc
+*.db
+foto_uji/
+.pytest_cache/
