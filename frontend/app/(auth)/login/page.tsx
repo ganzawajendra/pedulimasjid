@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import LoginForm from "@/components/login-form";
 
 export default function LoginPage() {
@@ -16,7 +17,10 @@ export default function LoginPage() {
 
         {/* Form Card */}
         <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
-          <LoginForm />
+          {/* LoginForm memakai useSearchParams, wajib di dalam Suspense agar halaman bisa di-prerender */}
+          <Suspense>
+            <LoginForm />
+          </Suspense>
         </div>
         <div className="text-center">
           <p className="text-md font-semibold text-neutral-500">
