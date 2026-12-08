@@ -1,12 +1,13 @@
 "use client"
 import CampaignStatusBadge from "@/components/campaign-status-badge";
-import { Campaign, Me, Mosque, TransactionLedger } from "@/lib/data";
-import { ArrowRight, BadgeCheck, Building2, Calendar, CheckCircle2, ChevronLeft, ChevronRight, Cpu, Heart, MapPin, Receipt, ShieldCheck, TrendingDown, TrendingUp } from "lucide-react";
-import Image from "next/image";
+import type { Campaign, TransactionLedger } from "@/lib/data";
+import { ArrowRight, Building2, Calendar, ChevronRight, Cpu, Receipt, ShieldCheck, TrendingDown, TrendingUp, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { endCampaignAction } from "./actions";
 import Link from "next/link";
+import CampaignGallery from "@/components/campaign-gallery";
+import { REJECTED_BY_LABEL, STATUS_LABEL, damagePhotos, formatPercent } from "@/lib/campaign-ui";
 
 export default function DetailCampaignMineView({
     campaign,
@@ -24,21 +25,8 @@ export default function DetailCampaignMineView({
   const targetAmount = campaign?.target_amount ?? 0;
   const percentage = targetAmount > 0 ? Math.min(100, Math.round((collectedAmount / targetAmount) * 100)) : 0;
   const campaignId = campaign?.proposal_id ?? 0;
-  const statusCampaign = (() => {
-    switch (campaign?.status) {
-    case "pending":
-      return "Menunggu Persetujuan";
-    case "approved":
-      return "Disetujui";
-    case "rejected":
-      return "Ditolak";
-    case "active":
-      return "Aktif";
-    case "completed":
-      return "Selesai";
-    default:
-      return "Status Tidak Diketahui";
-  }});
+  const statusLabel = campaign?.status ? STATUS_LABEL[campaign.status] : "Status Tidak Diketahui";
+  const dmgPhotos = campaign ? damagePhotos(campaign) : [];
   // const startDateCampaign = String(campaign?.created_at);
 
   const endDate = campaign?.end_date ?? "";
@@ -110,22 +98,26 @@ export default function DetailCampaignMineView({
             </div>
           </div>
 
-          {/* B. Media Showcase (16:9 Aspect Ratio) */}
-          <div className="space-y-3">
-            <div className="relative aspect-video w-full rounded overflow-hidden border border-neutral-200 bg-neutral-900 shadow-sm">
-              <Image
-                src="/bg-masjid.jpg"
-                alt="Foto Utama Kondisi Fisik Bangunan Masjid"
-                fill
-                priority
-                className="object-cover object-center transition-all duration-300"
-              />
-              <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/20">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
-                <span>Bukti Citra Lapangan Asli</span>
+          {/* B. Panel Penolakan (hanya untuk kampanye ditolak) */}
+          {campaign?.status === "rejected" && (
+            <div className="bg-red-50 border border-red-200 rounded p-5 space-y-1.5">
+              <div className="flex items-center gap-2 text-red-800">
+                <XCircle className="w-5 h-5 shrink-0" />
+                <h2 className="font-semibold text-sm">Kampanye ditolak otomatis</h2>
               </div>
+              {campaign.rejected_by && (
+                <p className="text-xs text-red-800">
+                  Ditolak oleh <strong>{REJECTED_BY_LABEL[campaign.rejected_by]}</strong>
+                </p>
+              )}
+              {campaign.rejection_reason && (
+                <p className="text-sm text-red-900">{campaign.rejection_reason}</p>
+              )}
             </div>
-          </div>
+          )}
+
+          {/* Media Showcase */}
+          <CampaignGallery photos={campaign?.photos ?? []} />
 
           {/* C. Detail Kampanye */}
           <div className="bg-white rounded p-6 border border-neutral-200 shadow-xs space-y-6">
@@ -160,7 +152,7 @@ export default function DetailCampaignMineView({
                 </div>
                 <div>
                   <span className="text-xs font-semibold tracking-wider uppercase text-neutral-500">Status</span>
-                  <p className="text-sm font-medium">{statusCampaign()}</p>
+                  <p className="text-sm font-medium">{statusLabel}</p>
                 </div>
               </div>
               <div>
@@ -283,6 +275,7 @@ export default function DetailCampaignMineView({
             </div>
 
             {/* B. Akhiri Kampanye */}
+            {campaign?.status === "active" && (
             <div className="space-y-2.5 pt-2 border-t border-neutral-200">
               <button
                 onClick={() => handleEndCampaignAction(campaignId)}
@@ -292,31 +285,45 @@ export default function DetailCampaignMineView({
                 {loading ? "Memproses..." : "Akhiri Kampanye"}
               </button> 
             </div>
+            )}
           </div>
 
-          {/* C. Tingkat Akurasi Prediksi */}
+          {/* C. Hasil Verifikasi ML */}
           <div className="bg-gradient-to-br from-neutral-900 to-neutral-800 text-white rounded p-6 border border-neutral-700 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-700/80 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-green-400">
-                  <Cpu className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-xs uppercase tracking-wider">
-                    Tingkat Akurasi Prediksi
-                  </h3>
-                  
-                </div>
+            <div className="flex items-center gap-2.5 border-b border-neutral-700/80 pb-4">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-green-400">
+                <Cpu className="w-5 h-5" />
               </div>
+              <h3 className="font-semibold text-xs uppercase tracking-wider">
+                Hasil Verifikasi Model
+              </h3>
             </div>
 
-            <div className="pt-1">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-xl font-bold text-white">{campaign?.cnn_confidence}%</span>
-                </div>
-                <p className="text-xs text-neutral-400">
-                    Otomasi Penilaian Gambar CNN dengan Model MobileNetV2
-                  </p>
+            <div className="space-y-3">
+              <div>
+                <span className="text-[11px] uppercase font-semibold text-neutral-400 block">
+                  Model A · P(Masjid)
+                </span>
+                <span className="text-xl font-bold">{formatPercent(campaign?.p_masjid)}</span>
+              </div>
+              <div>
+                <span className="text-[11px] uppercase font-semibold text-neutral-400 block">
+                  Model B · Rata-rata P(Rusak)
+                </span>
+                <span className="text-xl font-bold">
+                  {campaign?.p_rusak_mean != null ? formatPercent(campaign.p_rusak_mean) : "Tidak dijalankan"}
+                </span>
+              </div>
+              {dmgPhotos.some((p) => p.p_rusak != null) && (
+                <ul className="space-y-1 pt-1 border-t border-neutral-700/80 text-xs">
+                  {dmgPhotos.map((p, i) => (
+                    <li key={p.photo_id} className="flex justify-between text-neutral-300">
+                      <span>Foto kerusakan {i + 1}</span>
+                      <span className="font-mono">{formatPercent(p.p_rusak)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </div>
