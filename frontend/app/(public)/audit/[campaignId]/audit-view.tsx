@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -16,16 +16,28 @@ import {
   Database,
   Eye,
   Sparkles,
+  ShieldCheck,
+  ShieldAlert,
+  ShieldQuestion,
+  Loader2,
 } from "lucide-react";
-import type { Campaign, PublicLedgerEntry } from "@/lib/data";
+import type {
+  BlockVerificationStatus,
+  Campaign,
+  LedgerVerification,
+  PublicLedgerEntry,
+} from "@/lib/data";
 import {
+  blockPayload,
   formatDateTimeWIB,
   formatRupiah,
   isInflow,
   ledgerSummary,
   ledgerTitle,
+  sha256Hex,
   shortHash,
 } from "@/lib/campaign-ui";
+import { verifyLedgerAction } from "./actions";
 
 type Filter = "all" | "in" | "out";
 
@@ -36,6 +48,20 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 const blockNo = (e: PublicLedgerEntry) => String(e.ledger_id).padStart(3, "0");
+
+const STATUS_BADGE: Record<BlockVerificationStatus, { label: string; className: string }> = {
+  VALID: { label: "Hash cocok", className: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+  LEGACY: { label: "Blok lama", className: "bg-amber-50 text-amber-800 border-amber-200" },
+  HASH_MISMATCH: { label: "Isi berubah", className: "bg-red-50 text-red-700 border-red-200" },
+  PREV_LINK_BROKEN: { label: "Tautan putus", className: "bg-red-50 text-red-700 border-red-200" },
+  NEXT_LINK_BROKEN: { label: "Hash diganti", className: "bg-red-50 text-red-700 border-red-200" },
+};
+
+/** Hasil hitung ulang hash di browser pengunjung, tanpa bergantung pada server. */
+type LocalCheck =
+  | { kind: "legacy" }
+  | { kind: "unsupported" }
+  | { kind: "done"; payload: string; hash: string; match: boolean };
 
 export default function AuditView({
   campaign,
@@ -48,6 +74,32 @@ export default function AuditView({
   const [selectedBlock, setSelectedBlock] = useState<PublicLedgerEntry | null>(null);
   const [selectedReceipt, setSelectedReceipt] = useState<PublicLedgerEntry | null>(null);
   const [copiedHash, setCopiedHash] = useState(false);
+  const [verification, setVerification] = useState<LedgerVerification | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [verifying, startVerify] = useTransition();
+  const [localCheck, setLocalCheck] = useState<LocalCheck | null>(null);
+
+  const blockResult = new Map(verification?.blocks.map((b) => [b.ledger_id, b]) ?? []);
+  const selectedResult = selectedBlock ? blockResult.get(selectedBlock.ledger_id) : undefined;
+
+  const runVerification = () => {
+    setVerifyError(null);
+    startVerify(async () => {
+      const res = await verifyLedgerAction(campaign.proposal_id);
+      if (res.ok) setVerification(res.data);
+      else setVerifyError(res.error);
+    });
+  };
+
+  const openBlock = async (e: PublicLedgerEntry) => {
+    setSelectedBlock(e);
+    setLocalCheck(null);
+    if (e.hash_version !== 2) return setLocalCheck({ kind: "legacy" });
+    const payload = blockPayload(e);
+    const hash = payload ? await sha256Hex(payload) : null;
+    if (!payload || !hash) return setLocalCheck({ kind: "unsupported" });
+    setLocalCheck({ kind: "done", payload, hash, match: hash === e.current_hash });
+  };
 
   const modalOpen = selectedBlock !== null || selectedReceipt !== null;
   useEffect(() => {
@@ -153,7 +205,16 @@ export default function AuditView({
           />
         </section>
 
-        {/* 3. TABEL MUTASI */}
+        {/* 3. VERIFIKASI RANTAI */}
+        <VerificationPanel
+          verification={verification}
+          error={verifyError}
+          verifying={verifying}
+          disabled={ledger.length === 0}
+          onVerify={runVerification}
+        />
+
+        {/* 4. TABEL MUTASI */}
         <section className="bg-white rounded-2xl border border-neutral-200 shadow-xs overflow-hidden">
           <div className="p-5 sm:p-6 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -206,6 +267,7 @@ export default function AuditView({
                 <tbody className="divide-y divide-neutral-200">
                   {rows.map((e) => {
                     const inflowRow = isInflow(e);
+                    const result = blockResult.get(e.ledger_id);
                     return (
                       <tr key={e.ledger_id} className="transition-colors hover:bg-neutral-50/80">
                         <td className="py-4 px-4">
@@ -277,12 +339,13 @@ export default function AuditView({
                                 {shortHash(e.current_hash, 8)}
                               </span>
                             </div>
+                            {result && <StatusBadge status={result.status} title={result.reason} />}
                           </div>
                         </td>
                         <td className="py-4 px-4 text-center">
                           <button
                             type="button"
-                            onClick={() => setSelectedBlock(e)}
+                            onClick={() => openBlock(e)}
                             className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors cursor-pointer"
                             title="Inspeksi detail blok"
                             aria-label={`Inspeksi blok ${blockNo(e)}`}
@@ -299,7 +362,7 @@ export default function AuditView({
           )}
         </section>
 
-        {/* 4. CATATAN METODOLOGI */}
+        {/* 5. CATATAN METODOLOGI */}
         <section className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-xs space-y-3">
           <div className="flex items-center gap-2 text-neutral-900 font-bold text-sm">
             <Sparkles className="w-4 h-4 text-emerald-600" />
@@ -308,7 +371,10 @@ export default function AuditView({
           <p className="text-xs text-neutral-600 leading-relaxed max-w-4xl">
             Semua transaksi di platform berada dalam satu rantai hash. Karena itu nilai
             &quot;Prev&quot; sebuah blok bisa merujuk ke blok kampanye lain yang tercatat tepat
-            sebelumnya. Kontak donatur tidak ditampilkan untuk menjaga privasi.
+            sebelumnya. Verifikasi memeriksa tiap blok terhadap blok sebelum dan sesudahnya di
+            rantai tersebut: bila nominal diubah, hash blok tidak lagi cocok; bila hash ikut
+            dihitung ulang, tautan ke blok berikutnya yang putus. Kontak donatur tidak ditampilkan
+            untuk menjaga privasi.
           </p>
         </section>
       </div>
@@ -357,13 +423,15 @@ export default function AuditView({
                   {JSON.stringify(
                     {
                       block_id: selectedBlock.ledger_id,
-                      timestamp: selectedBlock.timestamp,
+                      timestamp_utc: selectedBlock.timestamp,
+                      proposal_id: selectedBlock.proposal_id,
                       transaction_type: selectedBlock.transaction_type,
                       amount: selectedBlock.amount,
                       donor_name: selectedBlock.donor_name,
                       payment_method: selectedBlock.payment_method,
                       receipt_hash: selectedBlock.receipt_hash,
                       previous_hash: selectedBlock.previous_hash,
+                      hash_version: selectedBlock.hash_version,
                     },
                     null,
                     2
@@ -375,9 +443,12 @@ export default function AuditView({
                 <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">
                   2. Rumus Hash
                 </span>
-                <div className="bg-neutral-950 p-3 rounded-xl border border-neutral-800 font-mono text-neutral-300">
-                  <code>current_hash = SHA-256(data blok + previous_hash)</code>
+                <div className="bg-neutral-950 p-3 rounded-xl border border-neutral-800 font-mono text-neutral-300 text-[11px] leading-relaxed break-all">
+                  <code>
+                    current_hash = SHA-256(&quot;v2|block_id|waktu_utc|proposal_id|transaction_type|amount|receipt_hash|previous_hash&quot;)
+                  </code>
                 </div>
+                <LocalCheckView check={localCheck} />
               </div>
 
               <div className="space-y-2">
@@ -407,6 +478,18 @@ export default function AuditView({
                   {selectedBlock.current_hash}
                 </div>
               </div>
+
+              {selectedResult && (
+                <div className="space-y-2">
+                  <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">
+                    4. Hasil Verifikasi Rantai
+                  </span>
+                  <div className="bg-neutral-950 p-3.5 rounded-xl border border-neutral-800 space-y-1.5">
+                    <StatusBadge status={selectedResult.status} />
+                    <p className="text-[11px] text-neutral-300">{selectedResult.reason}</p>
+                  </div>
+                </div>
+              )}
 
               <div className="bg-emerald-950/40 border border-emerald-800/80 rounded-xl p-4 text-emerald-300 space-y-1">
                 <span className="font-bold text-xs block">Catatan:</span>
@@ -521,6 +604,130 @@ function SummaryCard({
       <div className="space-y-0.5">
         <span className={`text-2xl sm:text-3xl font-extrabold tracking-tight block ${valueClass}`}>{value}</span>
         <p className="text-[11px] text-neutral-500">{note}</p>
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ status, title }: { status: BlockVerificationStatus; title?: string }) {
+  const b = STATUS_BADGE[status];
+  return (
+    <span
+      title={title}
+      className={`inline-block font-sans text-[10px] font-semibold px-1.5 py-0.5 rounded border ${b.className}`}
+    >
+      {b.label}
+    </span>
+  );
+}
+
+function VerificationPanel({
+  verification,
+  error,
+  verifying,
+  disabled,
+  onVerify,
+}: {
+  verification: LedgerVerification | null;
+  error: string | null;
+  verifying: boolean;
+  disabled: boolean;
+  onVerify: () => void;
+}) {
+  const state = !verification
+    ? "idle"
+    : !verification.is_valid
+      ? "broken"
+      : verification.legacy_blocks > 0
+        ? "partial"
+        : "valid";
+  const look = {
+    idle: { box: "border-neutral-200 bg-white", icon: "text-neutral-500", Icon: ShieldQuestion },
+    broken: { box: "border-red-200 bg-red-50", icon: "text-red-600", Icon: ShieldAlert },
+    partial: { box: "border-amber-200 bg-amber-50", icon: "text-amber-600", Icon: ShieldCheck },
+    valid: { box: "border-emerald-200 bg-emerald-50", icon: "text-emerald-600", Icon: ShieldCheck },
+  }[state];
+  const problems = verification
+    ? verification.total_blocks - verification.verified_blocks - verification.legacy_blocks
+    : 0;
+
+  return (
+    <section
+      className={`rounded-2xl p-5 sm:p-6 border shadow-xs flex flex-col sm:flex-row sm:items-center gap-4 ${look.box}`}
+    >
+      <look.Icon className={`w-8 h-8 shrink-0 ${look.icon}`} />
+      <div className="flex-1 space-y-1" aria-live="polite">
+        <h2 className="text-sm font-bold text-neutral-900">
+          {!verification
+            ? "Verifikasi Integritas Rantai"
+            : verification.is_valid
+              ? "Rantai kas utuh"
+              : "Rantai kas tidak utuh"}
+        </h2>
+        <p className="text-xs text-neutral-600 leading-relaxed">
+          {verification
+            ? verification.message
+            : "Hitung ulang hash setiap blok kampanye ini dan periksa tautannya ke blok sebelum dan sesudahnya."}
+        </p>
+        {verification && (
+          <p className="text-[11px] text-neutral-500">
+            {verification.verified_blocks} cocok · {verification.legacy_blocks} blok lama · {problems}{" "}
+            bermasalah · diperiksa {formatDateTimeWIB(verification.checked_at)}
+          </p>
+        )}
+        {error && <p className="text-xs text-red-600">{error}</p>}
+      </div>
+      <button
+        type="button"
+        onClick={onVerify}
+        disabled={verifying || disabled}
+        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
+      >
+        {verifying ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+        {verifying ? "Memverifikasi..." : verification ? "Verifikasi Ulang" : "Jalankan Verifikasi"}
+      </button>
+    </section>
+  );
+}
+
+function LocalCheckView({ check }: { check: LocalCheck | null }) {
+  if (!check) {
+    return <p className="text-[11px] text-neutral-400">Menghitung ulang hash di browser Anda...</p>;
+  }
+  if (check.kind === "legacy") {
+    return (
+      <p className="text-[11px] text-amber-300/90 leading-relaxed">
+        Blok lama: waktu yang di-hash tidak tersimpan, jadi hash blok ini tidak dapat dihitung ulang.
+        Tautan rantainya tetap diperiksa oleh verifikasi rantai.
+      </p>
+    );
+  }
+  if (check.kind === "unsupported") {
+    return (
+      <p className="text-[11px] text-neutral-400">
+        Hash tidak dapat dihitung ulang di browser ini (Web Crypto tidak tersedia atau format waktu blok tidak dikenali).
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-1.5">
+      <span className="text-[10px] text-neutral-400 block">
+        Dihitung ulang di browser Anda dari data blok di atas:
+      </span>
+      <div className="bg-neutral-950 p-3 rounded-xl border border-neutral-800 font-mono text-[10px] text-neutral-400 break-all">
+        {check.payload}
+      </div>
+      <div
+        className={`p-3 rounded-xl border font-mono text-[10px] break-all ${
+          check.match
+            ? "bg-emerald-950/40 border-emerald-800/80 text-emerald-300"
+            : "bg-red-950/40 border-red-800/80 text-red-300"
+        }`}
+      >
+        <span className="font-sans font-semibold block mb-1">
+          {check.match ? "Cocok dengan hash tersimpan" : "TIDAK cocok dengan hash tersimpan"}
+        </span>
+        {check.hash}
       </div>
     </div>
   );

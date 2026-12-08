@@ -1,4 +1,4 @@
-from typing import List, Optional, Sequence
+from typing import Dict, Iterable, List, Optional, Sequence
 
 from sqlalchemy.orm import Session
 
@@ -31,6 +31,13 @@ class LedgerRepository:
             .order_by(TransactionLedger.ledger_id)
             .all()
         )
+
+    def get_by_ids(self, ids: Iterable[int]) -> Dict[int, TransactionLedger]:
+        ids = list(set(ids))
+        if not ids:
+            return {}
+        rows = self.db.query(TransactionLedger).filter(TransactionLedger.ledger_id.in_(ids)).all()
+        return {r.ledger_id: r for r in rows}
 
     def proposal_exists_with_status(self, proposal_id: int, statuses: Sequence[ProposalStatus]) -> bool:
         return (

@@ -88,3 +88,37 @@ export function shortHash(hash: string | null | undefined, n = 10): string {
   if (!hash) return "-";
   return hash.length > n * 2 ? `${hash.slice(0, n)}…${hash.slice(-4)}` : hash;
 }
+
+/**
+ * Waktu blok dalam bentuk yang di-hash backend: UTC, 6 digit mikrodetik, akhiran Z.
+ * Backend mengirim "2026-12-08T06:39:21.794586" (pecahan dihilangkan bila nol).
+ */
+export function canonicalTimestamp(value: string): string | null {
+  const m = value.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.(\d{1,6}))?(?:[zZ]|[+-]00:?00)?$/);
+  if (!m) return null;
+  return `${m[1]}T${m[2]}.${(m[3] ?? "").padEnd(6, "0")}Z`;
+}
+
+/** Teks payload blok versi 2, disusun dari data publik (sama dengan hash_chain.block_payload). */
+export function blockPayload(e: PublicLedgerEntry): string | null {
+  if (e.hash_version !== 2) return null;
+  const ts = canonicalTimestamp(e.timestamp);
+  if (!ts) return null;
+  return [
+    "v2",
+    e.ledger_id,
+    ts,
+    e.proposal_id,
+    e.transaction_type,
+    e.amount,
+    e.receipt_hash ?? "NO_RECEIPT",
+    e.previous_hash,
+  ].join("|");
+}
+
+/** SHA-256 hex di browser (Web Crypto). Null bila tidak tersedia (mis. bukan HTTPS). */
+export async function sha256Hex(text: string): Promise<string | null> {
+  if (typeof crypto === "undefined" || !crypto.subtle) return null;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}

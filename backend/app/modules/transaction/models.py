@@ -21,7 +21,10 @@ class TransactionLedger(Base):
     receipt_hash = Column(String, nullable=True)
     previous_hash = Column(String, nullable=False)
     current_hash = Column(String, nullable=False)
+    # Diisi service dengan waktu yang persis ikut di-hash (server_default hanya cadangan)
     timestamp = Column(DateTime, server_default=func.now())
+    # None = blok lama (hash tidak dapat dihitung ulang); 2 = lihat hash_chain.block_payload
+    hash_version = Column(Integer, nullable=True)
 
     proposal = relationship("Proposal", back_populates="ledger_entries")
     user = relationship("User", back_populates="ledger_entries")
