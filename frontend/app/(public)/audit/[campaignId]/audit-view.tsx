@@ -55,6 +55,8 @@ const STATUS_BADGE: Record<BlockVerificationStatus, { label: string; className: 
   HASH_MISMATCH: { label: "Isi berubah", className: "bg-red-50 text-red-700 border-red-200" },
   PREV_LINK_BROKEN: { label: "Tautan putus", className: "bg-red-50 text-red-700 border-red-200" },
   NEXT_LINK_BROKEN: { label: "Hash diganti", className: "bg-red-50 text-red-700 border-red-200" },
+  RECEIPT_MISMATCH: { label: "Nota diganti", className: "bg-red-50 text-red-700 border-red-200" },
+  RECEIPT_MISSING: { label: "Nota hilang", className: "bg-red-50 text-red-700 border-red-200" },
 };
 
 /** Hasil hitung ulang hash di browser pengunjung, tanpa bergantung pada server. */

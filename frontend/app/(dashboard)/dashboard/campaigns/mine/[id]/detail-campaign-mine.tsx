@@ -1,13 +1,21 @@
 "use client"
 import CampaignStatusBadge from "@/components/campaign-status-badge";
 import type { Campaign, TransactionLedger } from "@/lib/data";
-import { ArrowRight, Building2, Calendar, ChevronRight, Cpu, Receipt, ShieldCheck, TrendingDown, TrendingUp, XCircle } from "lucide-react";
+import { ArrowRight, Building2, Calendar, ChevronRight, Cpu, Receipt, ShieldCheck, TrendingDown, TrendingUp, Wallet, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { endCampaignAction } from "./actions";
 import Link from "next/link";
 import CampaignGallery from "@/components/campaign-gallery";
-import { REJECTED_BY_LABEL, STATUS_LABEL, damagePhotos, formatPercent } from "@/lib/campaign-ui";
+import {
+  REJECTED_BY_LABEL,
+  STATUS_LABEL,
+  damagePhotos,
+  formatPercent,
+  isInflow,
+  ledgerSummary,
+  ledgerTitle,
+} from "@/lib/campaign-ui";
 
 export default function DetailCampaignMineView({
     campaign,
@@ -34,14 +42,12 @@ export default function DetailCampaignMineView({
     ? Math.max(0, Math.ceil((new Date(endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
     : 0;
 
-  const inflowTransactions = (transactionLedger ?? []).filter(
-    (tx) => tx.transaction_type?.toUpperCase() === "INFLOW" || tx.transaction_type?.toLowerCase() === "donation"
-  );
-  const totalDonators = inflowTransactions.length;
+  // /transactions/ledger berisi transaksi semua kampanye takmir; ambil milik kampanye ini saja
+  const campaignLedger = (transactionLedger ?? []).filter((tx) => tx.proposal_id === campaignId);
+  const { balance, donations: totalDonations } = ledgerSummary(campaignLedger);
+  const canWithdraw = campaign?.status === "active" || campaign?.status === "funded";
 
-  const recentTransactions = [...(transactionLedger ?? [])]
-    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-    .slice(0, 2);
+  const recentTransactions = [...campaignLedger].sort((a, b) => b.ledger_id - a.ledger_id).slice(0, 3);
 
   const formatRupiah = (num: number) =>
     new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(num);
@@ -186,20 +192,18 @@ export default function DetailCampaignMineView({
                 <p className="text-xs text-neutral-400 text-center py-4">Belum ada transaksi tercatat.</p>
               ) : (
                 recentTransactions.map((tx) => {
-                  const isInflow =
-                    tx.transaction_type?.toUpperCase() === "INFLOW" ||
-                    tx.transaction_type?.toLowerCase() === "donation";
+                  const inflow = isInflow(tx);
                   return (
                     <div key={tx.ledger_id} className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 bg-neutral-50/60 text-xs">
                       <div className="flex items-center gap-2.5">
                         <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                          isInflow ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                          inflow ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                         }`}>
-                          {isInflow ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                          {inflow ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                         </div>
                         <div>
                           <p className="font-semibold text-neutral-900">
-                            {tx.description || (isInflow ? "Donasi Masuk" : "Pengeluaran")}
+                            {ledgerTitle(tx)}
                           </p>
                           <p className="text-[11px] text-neutral-500">
                             {formatDate(tx.timestamp)} • Blok #{String(tx.ledger_id).padStart(3, "0")}
@@ -207,9 +211,9 @@ export default function DetailCampaignMineView({
                         </div>
                       </div>
                       <span className={`font-semibold text-sm ${
-                        isInflow ? "text-green-600" : "text-neutral-900"
+                        inflow ? "text-green-600" : "text-neutral-900"
                       }`}>
-                        {isInflow ? "+" : "-"}{formatRupiah(Number(tx.amount) || 0)}
+                        {inflow ? "+" : "-"}{formatRupiah(Number(tx.amount) || 0)}
                       </span>
                     </div>
                   );
@@ -266,7 +270,7 @@ export default function DetailCampaignMineView({
 
               <div className="flex justify-between items-center text-xs text-neutral-600 pt-1">
                 <span>
-                  <strong>{totalDonators}</strong> Donatur
+                  <strong>{totalDonations}</strong> Donasi
                 </span>
                 <span>
                   Sisa <strong>{daysLeft > 0 ? `${daysLeft} hari lagi` : "Berakhir"}</strong>
@@ -274,7 +278,34 @@ export default function DetailCampaignMineView({
               </div>
             </div>
 
-            {/* B. Akhiri Kampanye */}
+            {/* B. Kas & Audit */}
+            {canWithdraw && (
+              <div className="space-y-2.5 pt-2 border-t border-neutral-200">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 text-neutral-600">
+                    <Wallet className="w-4 h-4 text-emerald-700" />
+                    Saldo kas
+                  </span>
+                  <strong className="text-emerald-700 text-sm">{formatRupiah(balance)}</strong>
+                </div>
+                <Link
+                  href={`/dashboard/expenses/new?campaign=${campaignId}`}
+                  className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-4 w-full rounded"
+                >
+                  <Receipt className="w-4 h-4" />
+                  Catat Pencairan Kas
+                </Link>
+                <Link
+                  href={`/audit/${campaignId}`}
+                  className="flex items-center justify-center gap-2 border border-neutral-300 hover:bg-neutral-50 text-neutral-900 text-xs font-semibold py-2 px-4 w-full rounded"
+                >
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  Audit & Verifikasi Rantai Hash
+                </Link>
+              </div>
+            )}
+
+            {/* C. Akhiri Kampanye */}
             {campaign?.status === "active" && (
             <div className="space-y-2.5 pt-2 border-t border-neutral-200">
               <button

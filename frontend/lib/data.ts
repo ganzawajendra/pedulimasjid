@@ -54,17 +54,6 @@ export type Campaign = {
   photos: CampaignPhoto[];
 };
 
-export type TransactionLedger = {
-  ledger_id: number;
-  transaction_type: string;
-  amount: number;
-  description: string;
-  receipt_photo_url: string;
-  receipt_hash: string;
-  previous_hash: string;
-  current_hash: string;
-  timestamp: string;
-};
 
 /** Mutasi kas publik satu kampanye (GET /campaigns/{id}/ledger). Tanpa kontak donatur. */
 export type PublicLedgerEntry = {
@@ -90,7 +79,9 @@ export type BlockVerificationStatus =
   | "LEGACY"
   | "HASH_MISMATCH"
   | "PREV_LINK_BROKEN"
-  | "NEXT_LINK_BROKEN";
+  | "NEXT_LINK_BROKEN"
+  | "RECEIPT_MISMATCH"
+  | "RECEIPT_MISSING";
 
 export type BlockVerification = {
   ledger_id: number;
@@ -113,6 +104,12 @@ export type LedgerVerification = {
   checked_at: string;
   message: string;
   blocks: BlockVerification[];
+};
+
+/** Mutasi kas kampanye milik takmir (GET /transactions/ledger), termasuk kontak donatur. */
+export type TransactionLedger = PublicLedgerEntry & {
+  user_id: number | null;
+  donor_contact: string | null;
 };
 
 export const getMe = cache(() => apiFetch<Me>("/auth/me"))
