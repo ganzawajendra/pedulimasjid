@@ -37,24 +37,24 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 h-[64px] flex items-center justify-between px-6 md:px-12 lg:px-20 bg-white/80 backdrop-blur-md border-b border-slate-200/80 transition-all duration-300 ease-in-out ${
+      className={`fixed top-0 left-0 right-0 z-50 h-[64px] flex items-center justify-between gap-4 px-4 sm:px-6 md:px-12 lg:px-20 bg-white/80 backdrop-blur-md border-b border-slate-200/80 transition-all duration-300 ease-in-out ${
         isVisible
           ? "translate-y-0 opacity-100 shadow-xs pointer-events-auto"
           : "-translate-y-full opacity-0 pointer-events-none"
       }`}
     >
-      <Link href="/" className="flex items-center">
+      <Link href="/" className="flex items-center shrink-0">
         <Image
           src="/logo-black.png"
           width={110}
           height={62}
           alt="Logo Peduli Masjid Dark"
-          className="w-[110px] h-auto"
+          className="w-[88px] sm:w-[110px] h-auto"
           priority
         />
       </Link>
 
-      <div className="nav-menu flex items-center gap-8 text-sm font-medium text-neutral-700">
+      <div className="nav-menu flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-medium text-neutral-700">
         <Link
           href="/campaigns"
           className={`hover:text-black transition-colors ${
@@ -65,13 +65,13 @@ export default function Navbar() {
         </Link>
         <Link
           href={isHomePage ? "#how-it-works" : "/#how-it-works"}
-          className="hover:text-black transition-colors"
+          className="hidden md:inline hover:text-black transition-colors"
         >
           Cara Kerja
         </Link>
         <Link
           href={isHomePage ? "#showcase-technology" : "/#showcase-technology"}
-          className="hover:text-black transition-colors"
+          className="hidden md:inline hover:text-black transition-colors"
         >
           Fitur Integritas
         </Link>

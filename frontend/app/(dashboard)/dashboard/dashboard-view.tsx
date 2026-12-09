@@ -189,7 +189,7 @@ export default function DashboardView({
       {/* ================================================================= */}
       <section>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-neutral-200 shadow-xs p-6 rounded bg-white">
-          <div className="col-span-4 mb-6">
+          <div className="col-span-full mb-6">
             <p className="text-xs uppercase tracking-wide font-semibold text-neutral-500 pb-1">Kampanye Saat Ini</p>
               {campaign?.title ? (
                 <>
@@ -322,7 +322,7 @@ export default function DashboardView({
         {/* =============================================================== */}
         {/* A. KOLOM KIRI (LEBAR ~65% / 8 COLS): GRAFIK & MUTASI TERAKHIR    */}
         {/* =============================================================== */}
-        <div className="lg:col-span-8 space-y-8">
+        <div className="lg:col-span-8 space-y-8 min-w-0">
           {/* 1. Grafik Tren Donasi Harian */}
           <div className="bg-white rounded p-6 sm:p-7 border border-neutral-200 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -520,7 +520,7 @@ export default function DashboardView({
         {/* =============================================================== */}
         {/* B. KOLOM KANAN (LEBAR ~35% / 4 COLS): STATUS & PINTASAN AKSI     */}
         {/* =============================================================== */}
-        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24 min-w-0">
           {/* 1. Kotak Status Integritas Rantai Kriptografi */}
           <div className="bg-gradient-to-br from-neutral-900 via-neutral-900 to-neutral-800 text-white rounded p-6 border border-neutral-700 shadow-sm space-y-4">
             <div className="flex items-center justify-between ">

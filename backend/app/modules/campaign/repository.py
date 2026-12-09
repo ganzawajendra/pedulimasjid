@@ -65,6 +65,14 @@ class CampaignRepository:
             q = q.filter(Proposal.status == status)
         return q.order_by(Proposal.created_at.desc(), Proposal.proposal_id.desc()).all()
 
+    def has_active_for_mosque(self, mosque_id: int) -> bool:
+        return (
+            self.db.query(Proposal.proposal_id)
+            .filter(Proposal.mosque_id == mosque_id, Proposal.status == ProposalStatus.ACTIVE)
+            .first()
+            is not None
+        )
+
     def close_expired(self, today: date) -> int:
         """Kampanye aktif yang sudah melewati end_date ditandai selesai (funded)."""
         n = (

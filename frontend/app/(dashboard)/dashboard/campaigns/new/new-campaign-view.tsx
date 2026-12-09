@@ -242,6 +242,12 @@ export default function NewCampaignView({ activeCampaign, mosques }: NewCampaign
         <Building2 className="w-8 h-8 mx-auto text-neutral-400" />
         <h2 className="text-base font-bold text-neutral-900">Belum Ada Masjid Terdaftar</h2>
         <p className="text-xs text-neutral-600">Daftarkan masjid terlebih dahulu sebelum mengajukan kampanye.</p>
+        <Link
+          href="/dashboard/mosques/create"
+          className="inline-block px-4 py-2.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700"
+        >
+          Daftarkan Masjid
+        </Link>
       </div>
     );
   }

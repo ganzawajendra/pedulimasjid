@@ -24,6 +24,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { Campaign } from "@/lib/data";
+import { formatPercent } from "@/lib/campaign-ui";
 import { createDonationAction } from "./actions";
 
 interface PageProps {
@@ -240,11 +241,13 @@ export default function DonateView({ params, campaign }: { params: { id: string 
                 {/* Badge AI */}
                 <span className="inline-flex items-center gap-1.5 bg-green-50 text-green-700 border border-green-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">
                   <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
-                  <span>Terverifikasi: Rusak Berat</span>
+                  <span>Terverifikasi AI</span>
                 </span>
-                <span className="text-[11px] text-neutral-400 font-mono">
-                  • AI Computer Vision 94%
-                </span>
+                {campaign.p_rusak_mean != null && (
+                  <span className="text-[11px] text-neutral-400 font-mono">
+                    • Rata-rata P(Rusak) {formatPercent(campaign.p_rusak_mean, 1)}
+                  </span>
+                )}
               </div>
 
               <h1 className="text-base sm:text-lg font-bold text-neutral-900 leading-snug line-clamp-2">

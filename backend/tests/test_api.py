@@ -8,7 +8,7 @@ from app.modules.transaction.hash_chain import block_payload, sha256_hex
 from app.modules.transaction.models import TransactionLedger
 import hashlib
 
-from tests.conftest import UPLOAD_ROOT, campaign_files, campaign_form, make_image
+from tests.conftest import UPLOAD_ROOT, campaign_files, campaign_form, create_mosque, make_image
 
 
 def err(r):
@@ -16,6 +16,13 @@ def err(r):
 
 
 def new_campaign(client, headers, mosque_id, **form):
+    """Ajukan kampanye di masjid BARU milik takmir yang sama.
+
+    Satu masjid hanya boleh punya satu kampanye aktif, jadi tiap kampanye uji diberi
+    masjid sendiri agar tes yang butuh beberapa kampanye tidak saling memblokir.
+    mosque_id dipertahankan di signature hanya untuk keterbacaan pemanggil.
+    """
+    mosque_id = create_mosque(client, headers)
     r = client.post("/api/v1/campaigns", data=campaign_form(mosque_id, **form), files=campaign_files(3), headers=headers)
     assert r.status_code == 201, r.text
     return r.json()
@@ -399,3 +406,17 @@ def test_rejected_campaign_has_no_integrity(client, takmir, mosque_id, fake_clf)
     assert c["ledger_integrity"] is None
     mine = client.get(f"/api/v1/campaigns/mine/{c['proposal_id']}", headers=takmir).json()
     assert mine["ledger_integrity"] is None
+
+
+def test_one_active_campaign_per_mosque(client, takmir, mosque_id, fake_clf):
+    def submit():
+        return client.post("/api/v1/campaigns", data=campaign_form(mosque_id), files=campaign_files(3), headers=takmir)
+
+    assert submit().status_code == 201
+    r = submit()  # masih ada kampanye aktif di masjid yang sama
+    assert r.status_code == 409 and err(r) == "ACTIVE_CAMPAIGN_EXISTS"
+
+    # setelah kampanye diakhiri, masjid boleh mengajukan lagi
+    active = client.get("/api/v1/campaigns/mine", headers=takmir).json()[0]
+    assert client.patch(f"/api/v1/campaigns/{active['proposal_id']}/end", headers=takmir).status_code == 200
+    assert submit().status_code == 201
