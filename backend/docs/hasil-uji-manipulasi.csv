@@ -1,481 +1,481 @@
-kode,skenario,objek,ulangan,blok,jenis_blok,terdeteksi,status,waktu_verifikasi_ms
-S01,Ubah nominal transaksi,kolom amount,1,6,EXPENSE,1,#6 HASH_MISMATCH,28.52
-S01,Ubah nominal transaksi,kolom amount,2,3,DONATION,1,#3 HASH_MISMATCH,16.62
-S01,Ubah nominal transaksi,kolom amount,3,5,DONATION,1,#5 HASH_MISMATCH,18.24
-S01,Ubah nominal transaksi,kolom amount,4,6,EXPENSE,1,#6 HASH_MISMATCH,13.97
-S01,Ubah nominal transaksi,kolom amount,5,5,DONATION,1,#5 HASH_MISMATCH,18.08
-S01,Ubah nominal transaksi,kolom amount,6,3,DONATION,1,#3 HASH_MISMATCH,25.03
-S01,Ubah nominal transaksi,kolom amount,7,2,DONATION,1,#2 HASH_MISMATCH,21.06
-S01,Ubah nominal transaksi,kolom amount,8,7,EXPENSE,1,#7 HASH_MISMATCH,14.75
-S01,Ubah nominal transaksi,kolom amount,9,3,DONATION,1,#3 HASH_MISMATCH,19.62
-S01,Ubah nominal transaksi,kolom amount,10,6,DONATION,1,#6 HASH_MISMATCH,18.91
-S01,Ubah nominal transaksi,kolom amount,11,8,DONATION,1,#8 HASH_MISMATCH,14.14
-S01,Ubah nominal transaksi,kolom amount,12,4,DONATION,1,#4 HASH_MISMATCH,17.35
-S01,Ubah nominal transaksi,kolom amount,13,4,EXPENSE,1,#4 HASH_MISMATCH,15.19
-S01,Ubah nominal transaksi,kolom amount,14,7,EXPENSE,1,#7 HASH_MISMATCH,13.66
-S01,Ubah nominal transaksi,kolom amount,15,7,DONATION,1,#7 HASH_MISMATCH,16.96
-S01,Ubah nominal transaksi,kolom amount,16,4,DONATION,1,#4 HASH_MISMATCH,11.65
-S01,Ubah nominal transaksi,kolom amount,17,6,EXPENSE,1,#6 HASH_MISMATCH,13.41
-S01,Ubah nominal transaksi,kolom amount,18,10,DONATION,1,#10 HASH_MISMATCH,16.29
-S01,Ubah nominal transaksi,kolom amount,19,2,DONATION,1,#2 HASH_MISMATCH,15.49
-S01,Ubah nominal transaksi,kolom amount,20,8,DONATION,1,#8 HASH_MISMATCH,13.25
-S01,Ubah nominal transaksi,kolom amount,21,5,DONATION,1,#5 HASH_MISMATCH,15.89
-S01,Ubah nominal transaksi,kolom amount,22,7,DONATION,1,#7 HASH_MISMATCH,12.16
-S01,Ubah nominal transaksi,kolom amount,23,6,EXPENSE,1,#6 HASH_MISMATCH,14.77
-S01,Ubah nominal transaksi,kolom amount,24,4,DONATION,1,#4 HASH_MISMATCH,14.84
-S01,Ubah nominal transaksi,kolom amount,25,8,DONATION,1,#8 HASH_MISMATCH,16.97
-S01,Ubah nominal transaksi,kolom amount,26,10,DONATION,1,#10 HASH_MISMATCH,16.78
-S01,Ubah nominal transaksi,kolom amount,27,6,EXPENSE,1,#6 HASH_MISMATCH,23.06
-S01,Ubah nominal transaksi,kolom amount,28,5,DONATION,1,#5 HASH_MISMATCH,16.35
-S01,Ubah nominal transaksi,kolom amount,29,6,EXPENSE,1,#6 HASH_MISMATCH,19.19
-S01,Ubah nominal transaksi,kolom amount,30,5,DONATION,1,#5 HASH_MISMATCH,17.85
-S02,Ubah waktu transaksi,kolom timestamp,1,4,DONATION,1,#4 HASH_MISMATCH,17.62
-S02,Ubah waktu transaksi,kolom timestamp,2,5,EXPENSE,1,#5 HASH_MISMATCH,11.94
-S02,Ubah waktu transaksi,kolom timestamp,3,2,DONATION,1,#2 HASH_MISMATCH,17.27
-S02,Ubah waktu transaksi,kolom timestamp,4,2,DONATION,1,#2 HASH_MISMATCH,13.69
-S02,Ubah waktu transaksi,kolom timestamp,5,4,EXPENSE,1,#4 HASH_MISMATCH,15.89
-S02,Ubah waktu transaksi,kolom timestamp,6,7,EXPENSE,1,#7 HASH_MISMATCH,12.48
-S02,Ubah waktu transaksi,kolom timestamp,7,2,DONATION,1,#2 HASH_MISMATCH,24.57
-S02,Ubah waktu transaksi,kolom timestamp,8,6,DONATION,1,#6 HASH_MISMATCH,17.42
-S02,Ubah waktu transaksi,kolom timestamp,9,10,DONATION,1,#10 HASH_MISMATCH,13.30
-S02,Ubah waktu transaksi,kolom timestamp,10,8,DONATION,1,#8 HASH_MISMATCH,18.82
-S02,Ubah waktu transaksi,kolom timestamp,11,7,EXPENSE,1,#7 HASH_MISMATCH,8.35
-S02,Ubah waktu transaksi,kolom timestamp,12,4,EXPENSE,1,#4 HASH_MISMATCH,15.94
-S02,Ubah waktu transaksi,kolom timestamp,13,8,DONATION,1,#8 HASH_MISMATCH,15.57
-S02,Ubah waktu transaksi,kolom timestamp,14,3,DONATION,1,#3 HASH_MISMATCH,14.95
-S02,Ubah waktu transaksi,kolom timestamp,15,10,DONATION,1,#10 HASH_MISMATCH,16.48
-S02,Ubah waktu transaksi,kolom timestamp,16,10,EXPENSE,1,#10 HASH_MISMATCH,10.63
-S02,Ubah waktu transaksi,kolom timestamp,17,3,EXPENSE,1,#3 HASH_MISMATCH,13.36
-S02,Ubah waktu transaksi,kolom timestamp,18,4,DONATION,1,#4 HASH_MISMATCH,13.15
-S02,Ubah waktu transaksi,kolom timestamp,19,8,DONATION,1,#8 HASH_MISMATCH,17.17
-S02,Ubah waktu transaksi,kolom timestamp,20,6,EXPENSE,1,#6 HASH_MISMATCH,14.07
-S02,Ubah waktu transaksi,kolom timestamp,21,5,DONATION,1,#5 HASH_MISMATCH,25.21
-S02,Ubah waktu transaksi,kolom timestamp,22,8,DONATION,1,#8 HASH_MISMATCH,13.69
-S02,Ubah waktu transaksi,kolom timestamp,23,10,DONATION,1,#10 HASH_MISMATCH,17.50
-S02,Ubah waktu transaksi,kolom timestamp,24,8,DONATION,1,#8 HASH_MISMATCH,21.14
-S02,Ubah waktu transaksi,kolom timestamp,25,3,DONATION,1,#3 HASH_MISMATCH,15.26
-S02,Ubah waktu transaksi,kolom timestamp,26,6,DONATION,1,#6 HASH_MISMATCH,15.16
-S02,Ubah waktu transaksi,kolom timestamp,27,8,DONATION,1,#8 HASH_MISMATCH,12.54
-S02,Ubah waktu transaksi,kolom timestamp,28,5,DONATION,1,#5 HASH_MISMATCH,18.20
-S02,Ubah waktu transaksi,kolom timestamp,29,10,DONATION,1,#10 HASH_MISMATCH,13.34
-S02,Ubah waktu transaksi,kolom timestamp,30,10,DONATION,1,#10 HASH_MISMATCH,14.45
-S03,Ubah jenis transaksi,kolom transaction_type,1,3,DONATION,1,#3 HASH_MISMATCH,16.25
-S03,Ubah jenis transaksi,kolom transaction_type,2,4,DONATION,1,#4 HASH_MISMATCH,19.90
-S03,Ubah jenis transaksi,kolom transaction_type,3,9,EXPENSE,1,#9 HASH_MISMATCH,15.25
-S03,Ubah jenis transaksi,kolom transaction_type,4,6,DONATION,1,#6 HASH_MISMATCH,12.49
-S03,Ubah jenis transaksi,kolom transaction_type,5,7,DONATION,1,#7 HASH_MISMATCH,16.65
-S03,Ubah jenis transaksi,kolom transaction_type,6,9,EXPENSE,1,#9 HASH_MISMATCH,15.72
-S03,Ubah jenis transaksi,kolom transaction_type,7,6,DONATION,1,#6 HASH_MISMATCH,16.64
-S03,Ubah jenis transaksi,kolom transaction_type,8,9,EXPENSE,1,#9 HASH_MISMATCH,17.48
-S03,Ubah jenis transaksi,kolom transaction_type,9,7,EXPENSE,1,#7 HASH_MISMATCH,14.07
-S03,Ubah jenis transaksi,kolom transaction_type,10,9,EXPENSE,1,#9 HASH_MISMATCH,10.03
-S03,Ubah jenis transaksi,kolom transaction_type,11,10,DONATION,1,#10 HASH_MISMATCH,16.97
-S03,Ubah jenis transaksi,kolom transaction_type,12,6,DONATION,1,#6 HASH_MISMATCH,14.62
-S03,Ubah jenis transaksi,kolom transaction_type,13,5,DONATION,1,#5 HASH_MISMATCH,17.06
-S03,Ubah jenis transaksi,kolom transaction_type,14,7,DONATION,1,#7 HASH_MISMATCH,18.76
-S03,Ubah jenis transaksi,kolom transaction_type,15,2,DONATION,1,#2 HASH_MISMATCH,47.49
-S03,Ubah jenis transaksi,kolom transaction_type,16,8,EXPENSE,1,#8 HASH_MISMATCH,17.27
-S03,Ubah jenis transaksi,kolom transaction_type,17,6,DONATION,1,#6 HASH_MISMATCH,11.64
-S03,Ubah jenis transaksi,kolom transaction_type,18,9,DONATION,1,#9 HASH_MISMATCH,17.89
-S03,Ubah jenis transaksi,kolom transaction_type,19,7,DONATION,1,#7 HASH_MISMATCH,21.02
-S03,Ubah jenis transaksi,kolom transaction_type,20,5,EXPENSE,1,#5 HASH_MISMATCH,18.80
-S03,Ubah jenis transaksi,kolom transaction_type,21,3,EXPENSE,1,#3 HASH_MISMATCH,18.67
-S03,Ubah jenis transaksi,kolom transaction_type,22,4,EXPENSE,1,#4 HASH_MISMATCH,14.66
-S03,Ubah jenis transaksi,kolom transaction_type,23,4,DONATION,1,#4 HASH_MISMATCH,15.92
-S03,Ubah jenis transaksi,kolom transaction_type,24,6,DONATION,1,#6 HASH_MISMATCH,16.89
-S03,Ubah jenis transaksi,kolom transaction_type,25,6,DONATION,1,#6 HASH_MISMATCH,18.31
-S03,Ubah jenis transaksi,kolom transaction_type,26,6,DONATION,1,#6 HASH_MISMATCH,16.15
-S03,Ubah jenis transaksi,kolom transaction_type,27,4,EXPENSE,1,#4 HASH_MISMATCH,14.86
-S03,Ubah jenis transaksi,kolom transaction_type,28,6,DONATION,1,#6 HASH_MISMATCH,18.35
-S03,Ubah jenis transaksi,kolom transaction_type,29,9,DONATION,1,#9 HASH_MISMATCH,12.24
-S03,Ubah jenis transaksi,kolom transaction_type,30,7,EXPENSE,1,#7 HASH_MISMATCH,11.68
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,1,6,DONATION,1,#6 HASH_MISMATCH,15.67
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,2,5,DONATION,1,#5 HASH_MISMATCH,36.75
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,3,5,DONATION,1,#5 HASH_MISMATCH,16.05
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,4,9,DONATION,1,#9 HASH_MISMATCH,20.10
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,5,5,EXPENSE,1,#5 HASH_MISMATCH,20.15
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,6,9,EXPENSE,1,#9 HASH_MISMATCH,37.90
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,7,9,DONATION,1,#9 HASH_MISMATCH,28.43
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,8,5,EXPENSE,1,#5 HASH_MISMATCH,10.26
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,9,4,EXPENSE,1,#4 HASH_MISMATCH,20.56
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,10,5,DONATION,1,#5 HASH_MISMATCH,16.85
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,11,7,DONATION,1,#7 HASH_MISMATCH,18.82
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,12,7,DONATION,1,#7 HASH_MISMATCH,15.81
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,13,6,DONATION,1,#6 HASH_MISMATCH,13.63
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,14,8,EXPENSE,1,#8 HASH_MISMATCH,13.56
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,15,5,DONATION,1,#5 HASH_MISMATCH,14.55
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,16,6,DONATION,1,#6 HASH_MISMATCH,14.83
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,17,2,DONATION,1,#2 HASH_MISMATCH,16.46
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,18,2,DONATION,1,#2 HASH_MISMATCH,18.17
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,19,4,DONATION,1,#4 HASH_MISMATCH,15.14
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,20,4,EXPENSE,1,#4 HASH_MISMATCH,13.66
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,21,6,DONATION,1,#6 HASH_MISMATCH,17.30
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,22,9,DONATION,1,#9 HASH_MISMATCH,14.46
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,23,9,DONATION,1,#9 HASH_MISMATCH,14.51
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,24,7,DONATION,1,#7 HASH_MISMATCH,18.39
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,25,2,DONATION,1,#2 HASH_MISMATCH,16.17
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,26,2,DONATION,1,#2 HASH_MISMATCH,17.50
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,27,9,DONATION,1,#9 HASH_MISMATCH,13.90
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,28,10,DONATION,1,#10 HASH_MISMATCH,18.33
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,29,7,EXPENSE,1,#7 HASH_MISMATCH,14.86
-S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,30,6,DONATION,1,#6 HASH_MISMATCH,14.91
-S05,Ubah hash nota di database,kolom receipt_hash,1,6,EXPENSE,1,#6 HASH_MISMATCH,15.28
-S05,Ubah hash nota di database,kolom receipt_hash,2,7,EXPENSE,1,#7 HASH_MISMATCH,9.20
-S05,Ubah hash nota di database,kolom receipt_hash,3,3,EXPENSE,1,#3 HASH_MISMATCH,21.12
-S05,Ubah hash nota di database,kolom receipt_hash,4,4,EXPENSE,1,#4 HASH_MISMATCH,15.70
-S05,Ubah hash nota di database,kolom receipt_hash,5,5,EXPENSE,1,#5 HASH_MISMATCH,13.27
-S05,Ubah hash nota di database,kolom receipt_hash,6,9,EXPENSE,1,#9 HASH_MISMATCH,11.68
-S05,Ubah hash nota di database,kolom receipt_hash,7,9,EXPENSE,1,#9 HASH_MISMATCH,13.79
-S05,Ubah hash nota di database,kolom receipt_hash,8,9,EXPENSE,1,#9 HASH_MISMATCH,8.14
-S05,Ubah hash nota di database,kolom receipt_hash,9,3,EXPENSE,1,#3 HASH_MISMATCH,13.79
-S05,Ubah hash nota di database,kolom receipt_hash,10,9,EXPENSE,1,#9 HASH_MISMATCH,10.70
-S05,Ubah hash nota di database,kolom receipt_hash,11,5,EXPENSE,1,#5 HASH_MISMATCH,11.90
-S05,Ubah hash nota di database,kolom receipt_hash,12,10,EXPENSE,1,#10 HASH_MISMATCH,11.01
-S05,Ubah hash nota di database,kolom receipt_hash,13,7,EXPENSE,1,#7 HASH_MISMATCH,16.64
-S05,Ubah hash nota di database,kolom receipt_hash,14,7,EXPENSE,1,#7 HASH_MISMATCH,15.24
-S05,Ubah hash nota di database,kolom receipt_hash,15,7,EXPENSE,1,#7 HASH_MISMATCH,18.24
-S05,Ubah hash nota di database,kolom receipt_hash,16,9,EXPENSE,1,#9 HASH_MISMATCH,16.48
-S05,Ubah hash nota di database,kolom receipt_hash,17,3,EXPENSE,1,#3 HASH_MISMATCH,15.94
-S05,Ubah hash nota di database,kolom receipt_hash,18,3,EXPENSE,1,#3 HASH_MISMATCH,12.55
-S05,Ubah hash nota di database,kolom receipt_hash,19,3,EXPENSE,1,#3 HASH_MISMATCH,13.72
-S05,Ubah hash nota di database,kolom receipt_hash,20,9,EXPENSE,1,#9 HASH_MISMATCH,14.95
-S05,Ubah hash nota di database,kolom receipt_hash,21,7,EXPENSE,1,#7 HASH_MISMATCH,11.51
-S05,Ubah hash nota di database,kolom receipt_hash,22,10,EXPENSE,1,#10 HASH_MISMATCH,15.82
-S05,Ubah hash nota di database,kolom receipt_hash,23,10,EXPENSE,1,#10 HASH_MISMATCH,10.25
-S05,Ubah hash nota di database,kolom receipt_hash,24,6,EXPENSE,1,#6 HASH_MISMATCH,20.71
-S05,Ubah hash nota di database,kolom receipt_hash,25,8,EXPENSE,1,#8 HASH_MISMATCH,11.95
-S05,Ubah hash nota di database,kolom receipt_hash,26,10,EXPENSE,1,#10 HASH_MISMATCH,14.01
-S05,Ubah hash nota di database,kolom receipt_hash,27,6,EXPENSE,1,#6 HASH_MISMATCH,12.40
-S05,Ubah hash nota di database,kolom receipt_hash,28,10,EXPENSE,1,#10 HASH_MISMATCH,16.79
-S05,Ubah hash nota di database,kolom receipt_hash,29,10,EXPENSE,1,#10 HASH_MISMATCH,17.60
-S05,Ubah hash nota di database,kolom receipt_hash,30,7,EXPENSE,1,#7 HASH_MISMATCH,21.75
-S06,Ganti file foto nota,file nota di server,1,6,EXPENSE,1,#6 RECEIPT_MISMATCH,51.60
-S06,Ganti file foto nota,file nota di server,2,8,EXPENSE,1,#8 RECEIPT_MISMATCH,31.39
-S06,Ganti file foto nota,file nota di server,3,8,EXPENSE,1,#8 RECEIPT_MISMATCH,42.50
-S06,Ganti file foto nota,file nota di server,4,5,EXPENSE,1,#5 RECEIPT_MISMATCH,65.82
-S06,Ganti file foto nota,file nota di server,5,6,EXPENSE,1,#6 RECEIPT_MISMATCH,45.33
-S06,Ganti file foto nota,file nota di server,6,10,EXPENSE,1,#10 RECEIPT_MISMATCH,55.68
-S06,Ganti file foto nota,file nota di server,7,5,EXPENSE,1,#5 RECEIPT_MISMATCH,42.68
-S06,Ganti file foto nota,file nota di server,8,4,EXPENSE,1,#4 RECEIPT_MISMATCH,33.55
-S06,Ganti file foto nota,file nota di server,9,9,EXPENSE,1,#9 RECEIPT_MISMATCH,55.76
-S06,Ganti file foto nota,file nota di server,10,8,EXPENSE,1,#8 RECEIPT_MISMATCH,40.98
-S06,Ganti file foto nota,file nota di server,11,10,EXPENSE,1,#10 RECEIPT_MISMATCH,42.67
-S06,Ganti file foto nota,file nota di server,12,8,EXPENSE,1,#8 RECEIPT_MISMATCH,61.09
-S06,Ganti file foto nota,file nota di server,13,10,EXPENSE,1,#10 RECEIPT_MISMATCH,44.11
-S06,Ganti file foto nota,file nota di server,14,7,EXPENSE,1,#7 RECEIPT_MISMATCH,278.54
-S06,Ganti file foto nota,file nota di server,15,6,EXPENSE,1,#6 RECEIPT_MISMATCH,61.44
-S06,Ganti file foto nota,file nota di server,16,7,EXPENSE,1,#7 RECEIPT_MISMATCH,74.62
-S06,Ganti file foto nota,file nota di server,17,7,EXPENSE,1,#7 RECEIPT_MISMATCH,51.88
-S06,Ganti file foto nota,file nota di server,18,7,EXPENSE,1,#7 RECEIPT_MISMATCH,38.26
-S06,Ganti file foto nota,file nota di server,19,4,EXPENSE,1,#4 RECEIPT_MISMATCH,52.56
-S06,Ganti file foto nota,file nota di server,20,8,EXPENSE,1,#8 RECEIPT_MISMATCH,51.36
-S06,Ganti file foto nota,file nota di server,21,9,EXPENSE,1,#9 RECEIPT_MISMATCH,44.81
-S06,Ganti file foto nota,file nota di server,22,9,EXPENSE,1,#9 RECEIPT_MISMATCH,43.16
-S06,Ganti file foto nota,file nota di server,23,10,EXPENSE,1,#10 RECEIPT_MISMATCH,46.37
-S06,Ganti file foto nota,file nota di server,24,9,EXPENSE,1,#9 RECEIPT_MISMATCH,32.34
-S06,Ganti file foto nota,file nota di server,25,8,EXPENSE,1,#8 RECEIPT_MISMATCH,51.96
-S06,Ganti file foto nota,file nota di server,26,6,EXPENSE,1,#6 RECEIPT_MISMATCH,52.40
-S06,Ganti file foto nota,file nota di server,27,6,EXPENSE,1,#6 RECEIPT_MISMATCH,57.51
-S06,Ganti file foto nota,file nota di server,28,7,EXPENSE,1,#7 RECEIPT_MISMATCH,45.90
-S06,Ganti file foto nota,file nota di server,29,7,EXPENSE,1,#7 RECEIPT_MISMATCH,47.59
-S06,Ganti file foto nota,file nota di server,30,5,EXPENSE,1,#5 RECEIPT_MISMATCH,45.83
-S07,Hapus file foto nota,file nota di server,1,5,EXPENSE,1,#5 RECEIPT_MISSING,19.37
-S07,Hapus file foto nota,file nota di server,2,10,EXPENSE,1,#10 RECEIPT_MISSING,14.89
-S07,Hapus file foto nota,file nota di server,3,9,EXPENSE,1,#9 RECEIPT_MISSING,15.02
-S07,Hapus file foto nota,file nota di server,4,4,EXPENSE,1,#4 RECEIPT_MISSING,15.21
-S07,Hapus file foto nota,file nota di server,5,3,EXPENSE,1,#3 RECEIPT_MISSING,15.61
-S07,Hapus file foto nota,file nota di server,6,9,EXPENSE,1,#9 RECEIPT_MISSING,17.15
-S07,Hapus file foto nota,file nota di server,7,4,EXPENSE,1,#4 RECEIPT_MISSING,15.84
-S07,Hapus file foto nota,file nota di server,8,7,EXPENSE,1,#7 RECEIPT_MISSING,16.74
-S07,Hapus file foto nota,file nota di server,9,7,EXPENSE,1,#7 RECEIPT_MISSING,13.43
-S07,Hapus file foto nota,file nota di server,10,8,EXPENSE,1,#8 RECEIPT_MISSING,14.48
-S07,Hapus file foto nota,file nota di server,11,5,EXPENSE,1,#5 RECEIPT_MISSING,16.79
-S07,Hapus file foto nota,file nota di server,12,8,EXPENSE,1,#8 RECEIPT_MISSING,16.66
-S07,Hapus file foto nota,file nota di server,13,8,EXPENSE,1,#8 RECEIPT_MISSING,15.81
-S07,Hapus file foto nota,file nota di server,14,5,EXPENSE,1,#5 RECEIPT_MISSING,17.95
-S07,Hapus file foto nota,file nota di server,15,10,EXPENSE,1,#10 RECEIPT_MISSING,13.63
-S07,Hapus file foto nota,file nota di server,16,4,EXPENSE,1,#4 RECEIPT_MISSING,16.96
-S07,Hapus file foto nota,file nota di server,17,8,EXPENSE,1,#8 RECEIPT_MISSING,18.59
-S07,Hapus file foto nota,file nota di server,18,7,EXPENSE,1,#7 RECEIPT_MISSING,16.46
-S07,Hapus file foto nota,file nota di server,19,7,EXPENSE,1,#7 RECEIPT_MISSING,16.69
-S07,Hapus file foto nota,file nota di server,20,10,EXPENSE,1,#10 RECEIPT_MISSING,17.18
-S07,Hapus file foto nota,file nota di server,21,10,EXPENSE,1,#10 RECEIPT_MISSING,17.49
-S07,Hapus file foto nota,file nota di server,22,4,EXPENSE,1,#4 RECEIPT_MISSING,14.60
-S07,Hapus file foto nota,file nota di server,23,6,EXPENSE,1,#6 RECEIPT_MISSING,18.37
-S07,Hapus file foto nota,file nota di server,24,10,EXPENSE,1,#10 RECEIPT_MISSING,15.73
-S07,Hapus file foto nota,file nota di server,25,4,EXPENSE,1,#4 RECEIPT_MISSING,19.25
-S07,Hapus file foto nota,file nota di server,26,8,EXPENSE,1,#8 RECEIPT_MISSING,14.83
-S07,Hapus file foto nota,file nota di server,27,4,EXPENSE,1,#4 RECEIPT_MISSING,14.72
-S07,Hapus file foto nota,file nota di server,28,6,EXPENSE,1,#6 RECEIPT_MISSING,19.22
-S07,Hapus file foto nota,file nota di server,29,9,EXPENSE,1,#9 RECEIPT_MISSING,16.90
-S07,Hapus file foto nota,file nota di server,30,5,EXPENSE,1,#5 RECEIPT_MISSING,17.00
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,1,3,EXPENSE,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",15.25
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,2,6,EXPENSE,1,"#6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",16.71
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,3,6,DONATION,1,"#6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",19.93
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,4,2,DONATION,1,"#2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",18.57
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,5,10,DONATION,1,"#10 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN",19.59
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,6,9,DONATION,1,"#9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",16.48
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,7,4,EXPENSE,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",17.85
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,8,5,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",19.56
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,9,5,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",30.70
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,10,7,DONATION,1,"#7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",24.14
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,11,4,DONATION,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",28.44
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,12,4,DONATION,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",19.51
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,13,5,EXPENSE,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",18.86
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,14,5,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",30.55
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,15,3,EXPENSE,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",28.50
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,16,5,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",22.85
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,17,4,EXPENSE,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",13.94
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,18,9,DONATION,1,"#9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",13.45
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,19,4,DONATION,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",26.62
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,20,10,EXPENSE,1,"#10 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN",28.30
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,21,2,DONATION,1,"#2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",11.94
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,22,4,DONATION,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",18.96
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,23,4,DONATION,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",21.15
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,24,3,DONATION,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",18.07
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,25,6,EXPENSE,1,"#6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",14.83
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,26,9,DONATION,1,"#9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",14.40
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,27,3,DONATION,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",11.61
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,28,2,DONATION,1,"#2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",15.38
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,29,5,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",15.01
-S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,30,9,DONATION,1,"#9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",16.04
-S09,Ubah previous_hash,kolom previous_hash,1,5,DONATION,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",18.14
-S09,Ubah previous_hash,kolom previous_hash,2,8,DONATION,1,"#7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",16.72
-S09,Ubah previous_hash,kolom previous_hash,3,7,DONATION,1,"#6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",20.58
-S09,Ubah previous_hash,kolom previous_hash,4,7,EXPENSE,1,"#6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",17.57
-S09,Ubah previous_hash,kolom previous_hash,5,3,EXPENSE,1,"#2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",9.33
-S09,Ubah previous_hash,kolom previous_hash,6,6,EXPENSE,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",7.39
-S09,Ubah previous_hash,kolom previous_hash,7,4,DONATION,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",17.56
-S09,Ubah previous_hash,kolom previous_hash,8,10,DONATION,1,"#9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",11.50
-S09,Ubah previous_hash,kolom previous_hash,9,6,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",12.61
-S09,Ubah previous_hash,kolom previous_hash,10,6,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",13.30
-S09,Ubah previous_hash,kolom previous_hash,11,3,DONATION,1,"#2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",12.72
-S09,Ubah previous_hash,kolom previous_hash,12,4,DONATION,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",16.12
-S09,Ubah previous_hash,kolom previous_hash,13,4,DONATION,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",5.84
-S09,Ubah previous_hash,kolom previous_hash,14,3,DONATION,1,"#2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",12.87
-S09,Ubah previous_hash,kolom previous_hash,15,4,EXPENSE,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",11.83
-S09,Ubah previous_hash,kolom previous_hash,16,4,EXPENSE,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",22.26
-S09,Ubah previous_hash,kolom previous_hash,17,2,DONATION,1,"#1 NEXT_LINK_BROKEN, #2 PREV_LINK_BROKEN",17.69
-S09,Ubah previous_hash,kolom previous_hash,18,10,EXPENSE,1,"#9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",12.54
-S09,Ubah previous_hash,kolom previous_hash,19,9,DONATION,1,"#8 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",13.88
-S09,Ubah previous_hash,kolom previous_hash,20,6,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",16.17
-S09,Ubah previous_hash,kolom previous_hash,21,6,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",14.71
-S09,Ubah previous_hash,kolom previous_hash,22,8,DONATION,1,"#7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",13.28
-S09,Ubah previous_hash,kolom previous_hash,23,7,DONATION,1,"#6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",9.97
-S09,Ubah previous_hash,kolom previous_hash,24,6,DONATION,1,"#5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",18.36
-S09,Ubah previous_hash,kolom previous_hash,25,4,DONATION,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",10.56
-S09,Ubah previous_hash,kolom previous_hash,26,5,DONATION,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",15.41
-S09,Ubah previous_hash,kolom previous_hash,27,2,DONATION,1,"#1 NEXT_LINK_BROKEN, #2 PREV_LINK_BROKEN",14.37
-S09,Ubah previous_hash,kolom previous_hash,28,4,DONATION,1,"#3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",14.26
-S09,Ubah previous_hash,kolom previous_hash,29,3,DONATION,1,"#2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",15.61
-S09,Ubah previous_hash,kolom previous_hash,30,5,DONATION,1,"#4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",14.76
-S10,Ubah current_hash,kolom current_hash,1,9,EXPENSE,1,"#9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",16.29
-S10,Ubah current_hash,kolom current_hash,2,9,EXPENSE,1,"#9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",10.01
-S10,Ubah current_hash,kolom current_hash,3,2,DONATION,1,"#2 HASH_MISMATCH, #3 PREV_LINK_BROKEN",13.86
-S10,Ubah current_hash,kolom current_hash,4,9,DONATION,1,"#9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",16.77
-S10,Ubah current_hash,kolom current_hash,5,9,EXPENSE,1,"#9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",12.35
-S10,Ubah current_hash,kolom current_hash,6,9,DONATION,1,"#9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",11.49
-S10,Ubah current_hash,kolom current_hash,7,9,EXPENSE,1,"#9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",13.08
-S10,Ubah current_hash,kolom current_hash,8,9,DONATION,1,"#9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",12.27
-S10,Ubah current_hash,kolom current_hash,9,9,DONATION,1,"#9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",15.59
-S10,Ubah current_hash,kolom current_hash,10,5,DONATION,1,"#5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",12.09
-S10,Ubah current_hash,kolom current_hash,11,10,DONATION,1,"#10 HASH_MISMATCH, #11 PREV_LINK_BROKEN",14.98
-S10,Ubah current_hash,kolom current_hash,12,7,EXPENSE,1,"#7 HASH_MISMATCH, #8 PREV_LINK_BROKEN",14.87
-S10,Ubah current_hash,kolom current_hash,13,4,DONATION,1,"#4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",21.81
-S10,Ubah current_hash,kolom current_hash,14,4,DONATION,1,"#4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",28.67
-S10,Ubah current_hash,kolom current_hash,15,3,DONATION,1,"#3 HASH_MISMATCH, #4 PREV_LINK_BROKEN",12.76
-S10,Ubah current_hash,kolom current_hash,16,5,DONATION,1,"#5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",16.31
-S10,Ubah current_hash,kolom current_hash,17,4,DONATION,1,"#4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",19.74
-S10,Ubah current_hash,kolom current_hash,18,7,DONATION,1,"#7 HASH_MISMATCH, #8 PREV_LINK_BROKEN",13.75
-S10,Ubah current_hash,kolom current_hash,19,5,DONATION,1,"#5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",19.32
-S10,Ubah current_hash,kolom current_hash,20,3,DONATION,1,"#3 HASH_MISMATCH, #4 PREV_LINK_BROKEN",18.17
-S10,Ubah current_hash,kolom current_hash,21,10,DONATION,1,"#10 HASH_MISMATCH, #11 PREV_LINK_BROKEN",18.80
-S10,Ubah current_hash,kolom current_hash,22,10,DONATION,1,"#10 HASH_MISMATCH, #11 PREV_LINK_BROKEN",15.03
-S10,Ubah current_hash,kolom current_hash,23,5,DONATION,1,"#5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",17.91
-S10,Ubah current_hash,kolom current_hash,24,2,DONATION,1,"#2 HASH_MISMATCH, #3 PREV_LINK_BROKEN",12.94
-S10,Ubah current_hash,kolom current_hash,25,7,EXPENSE,1,"#7 HASH_MISMATCH, #8 PREV_LINK_BROKEN",14.62
-S10,Ubah current_hash,kolom current_hash,26,6,DONATION,1,"#6 HASH_MISMATCH, #7 PREV_LINK_BROKEN",14.54
-S10,Ubah current_hash,kolom current_hash,27,4,EXPENSE,1,"#4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",11.74
-S10,Ubah current_hash,kolom current_hash,28,4,DONATION,1,"#4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",13.21
-S10,Ubah current_hash,kolom current_hash,29,7,DONATION,1,"#7 HASH_MISMATCH, #8 PREV_LINK_BROKEN",17.27
-S10,Ubah current_hash,kolom current_hash,30,10,EXPENSE,1,"#10 HASH_MISMATCH, #11 PREV_LINK_BROKEN",14.37
-S11,Hapus blok di tengah rantai,baris transaksi,1,10,EXPENSE,1,#11 PREV_LINK_BROKEN,13.49
-S11,Hapus blok di tengah rantai,baris transaksi,2,5,DONATION,1,#6 PREV_LINK_BROKEN,12.40
-S11,Hapus blok di tengah rantai,baris transaksi,3,10,DONATION,1,#11 PREV_LINK_BROKEN,16.35
-S11,Hapus blok di tengah rantai,baris transaksi,4,4,DONATION,1,#5 PREV_LINK_BROKEN,14.68
-S11,Hapus blok di tengah rantai,baris transaksi,5,8,DONATION,1,#9 PREV_LINK_BROKEN,17.53
-S11,Hapus blok di tengah rantai,baris transaksi,6,6,EXPENSE,1,#7 PREV_LINK_BROKEN,14.36
-S11,Hapus blok di tengah rantai,baris transaksi,7,5,DONATION,1,#6 PREV_LINK_BROKEN,14.99
-S11,Hapus blok di tengah rantai,baris transaksi,8,4,EXPENSE,1,#5 PREV_LINK_BROKEN,15.78
-S11,Hapus blok di tengah rantai,baris transaksi,9,6,DONATION,1,#7 PREV_LINK_BROKEN,12.20
-S11,Hapus blok di tengah rantai,baris transaksi,10,9,DONATION,1,#10 PREV_LINK_BROKEN,16.96
-S11,Hapus blok di tengah rantai,baris transaksi,11,2,DONATION,1,#3 PREV_LINK_BROKEN,17.34
-S11,Hapus blok di tengah rantai,baris transaksi,12,3,EXPENSE,1,#4 PREV_LINK_BROKEN,14.66
-S11,Hapus blok di tengah rantai,baris transaksi,13,4,EXPENSE,1,#5 PREV_LINK_BROKEN,15.31
-S11,Hapus blok di tengah rantai,baris transaksi,14,2,DONATION,1,#3 PREV_LINK_BROKEN,14.61
-S11,Hapus blok di tengah rantai,baris transaksi,15,6,EXPENSE,1,#7 PREV_LINK_BROKEN,14.23
-S11,Hapus blok di tengah rantai,baris transaksi,16,6,DONATION,1,#7 PREV_LINK_BROKEN,16.57
-S11,Hapus blok di tengah rantai,baris transaksi,17,2,DONATION,1,#3 PREV_LINK_BROKEN,10.65
-S11,Hapus blok di tengah rantai,baris transaksi,18,3,DONATION,1,#4 PREV_LINK_BROKEN,16.20
-S11,Hapus blok di tengah rantai,baris transaksi,19,7,DONATION,1,#8 PREV_LINK_BROKEN,11.50
-S11,Hapus blok di tengah rantai,baris transaksi,20,10,EXPENSE,1,#11 PREV_LINK_BROKEN,17.32
-S11,Hapus blok di tengah rantai,baris transaksi,21,2,DONATION,1,#3 PREV_LINK_BROKEN,18.63
-S11,Hapus blok di tengah rantai,baris transaksi,22,10,DONATION,1,#11 PREV_LINK_BROKEN,16.52
-S11,Hapus blok di tengah rantai,baris transaksi,23,9,EXPENSE,1,#10 PREV_LINK_BROKEN,12.37
-S11,Hapus blok di tengah rantai,baris transaksi,24,3,DONATION,1,#4 PREV_LINK_BROKEN,16.01
-S11,Hapus blok di tengah rantai,baris transaksi,25,5,EXPENSE,1,#6 PREV_LINK_BROKEN,15.58
-S11,Hapus blok di tengah rantai,baris transaksi,26,4,DONATION,1,#5 PREV_LINK_BROKEN,14.77
-S11,Hapus blok di tengah rantai,baris transaksi,27,8,EXPENSE,1,#9 PREV_LINK_BROKEN,11.30
-S11,Hapus blok di tengah rantai,baris transaksi,28,8,DONATION,1,#9 PREV_LINK_BROKEN,19.95
-S11,Hapus blok di tengah rantai,baris transaksi,29,6,DONATION,1,#7 PREV_LINK_BROKEN,33.33
-S11,Hapus blok di tengah rantai,baris transaksi,30,6,DONATION,1,#7 PREV_LINK_BROKEN,14.86
-L01,Ubah nama donatur,kolom donor_name,1,8,EXPENSE,0,semua VALID,33.87
-L01,Ubah nama donatur,kolom donor_name,2,4,DONATION,0,semua VALID,28.79
-L01,Ubah nama donatur,kolom donor_name,3,4,EXPENSE,0,semua VALID,35.56
-L01,Ubah nama donatur,kolom donor_name,4,7,DONATION,0,semua VALID,16.31
-L01,Ubah nama donatur,kolom donor_name,5,9,DONATION,0,semua VALID,23.48
-L01,Ubah nama donatur,kolom donor_name,6,8,DONATION,0,semua VALID,19.46
-L01,Ubah nama donatur,kolom donor_name,7,5,EXPENSE,0,semua VALID,21.62
-L01,Ubah nama donatur,kolom donor_name,8,3,DONATION,0,semua VALID,20.71
-L01,Ubah nama donatur,kolom donor_name,9,8,EXPENSE,0,semua VALID,20.49
-L01,Ubah nama donatur,kolom donor_name,10,7,DONATION,0,semua VALID,13.39
-L01,Ubah nama donatur,kolom donor_name,11,5,DONATION,0,semua VALID,11.92
-L01,Ubah nama donatur,kolom donor_name,12,4,DONATION,0,semua VALID,15.48
-L01,Ubah nama donatur,kolom donor_name,13,7,EXPENSE,0,semua VALID,14.79
-L01,Ubah nama donatur,kolom donor_name,14,5,DONATION,0,semua VALID,13.07
-L01,Ubah nama donatur,kolom donor_name,15,7,DONATION,0,semua VALID,18.37
-L01,Ubah nama donatur,kolom donor_name,16,4,DONATION,0,semua VALID,21.47
-L01,Ubah nama donatur,kolom donor_name,17,5,DONATION,0,semua VALID,17.65
-L01,Ubah nama donatur,kolom donor_name,18,10,EXPENSE,0,semua VALID,17.10
-L01,Ubah nama donatur,kolom donor_name,19,2,DONATION,0,semua VALID,15.51
-L01,Ubah nama donatur,kolom donor_name,20,4,EXPENSE,0,semua VALID,17.53
-L01,Ubah nama donatur,kolom donor_name,21,8,DONATION,0,semua VALID,28.35
-L01,Ubah nama donatur,kolom donor_name,22,4,DONATION,0,semua VALID,20.30
-L01,Ubah nama donatur,kolom donor_name,23,6,DONATION,0,semua VALID,20.97
-L01,Ubah nama donatur,kolom donor_name,24,8,DONATION,0,semua VALID,24.97
-L01,Ubah nama donatur,kolom donor_name,25,5,DONATION,0,semua VALID,26.41
-L01,Ubah nama donatur,kolom donor_name,26,8,DONATION,0,semua VALID,27.87
-L01,Ubah nama donatur,kolom donor_name,27,10,EXPENSE,0,semua VALID,28.49
-L01,Ubah nama donatur,kolom donor_name,28,2,DONATION,0,semua VALID,26.75
-L01,Ubah nama donatur,kolom donor_name,29,6,DONATION,0,semua VALID,25.85
-L01,Ubah nama donatur,kolom donor_name,30,5,DONATION,0,semua VALID,26.77
-L02,Ubah pesan / uraian transaksi,kolom donor_message,1,6,EXPENSE,0,semua VALID,15.97
-L02,Ubah pesan / uraian transaksi,kolom donor_message,2,3,EXPENSE,0,semua VALID,24.00
-L02,Ubah pesan / uraian transaksi,kolom donor_message,3,3,EXPENSE,0,semua VALID,21.19
-L02,Ubah pesan / uraian transaksi,kolom donor_message,4,5,DONATION,0,semua VALID,24.97
-L02,Ubah pesan / uraian transaksi,kolom donor_message,5,6,EXPENSE,0,semua VALID,21.58
-L02,Ubah pesan / uraian transaksi,kolom donor_message,6,9,EXPENSE,0,semua VALID,24.02
-L02,Ubah pesan / uraian transaksi,kolom donor_message,7,3,DONATION,0,semua VALID,27.67
-L02,Ubah pesan / uraian transaksi,kolom donor_message,8,7,DONATION,0,semua VALID,28.89
-L02,Ubah pesan / uraian transaksi,kolom donor_message,9,9,DONATION,0,semua VALID,24.87
-L02,Ubah pesan / uraian transaksi,kolom donor_message,10,2,DONATION,0,semua VALID,23.05
-L02,Ubah pesan / uraian transaksi,kolom donor_message,11,2,DONATION,0,semua VALID,21.48
-L02,Ubah pesan / uraian transaksi,kolom donor_message,12,9,DONATION,0,semua VALID,20.61
-L02,Ubah pesan / uraian transaksi,kolom donor_message,13,9,DONATION,0,semua VALID,22.60
-L02,Ubah pesan / uraian transaksi,kolom donor_message,14,2,DONATION,0,semua VALID,23.55
-L02,Ubah pesan / uraian transaksi,kolom donor_message,15,8,DONATION,0,semua VALID,24.87
-L02,Ubah pesan / uraian transaksi,kolom donor_message,16,7,EXPENSE,0,semua VALID,22.11
-L02,Ubah pesan / uraian transaksi,kolom donor_message,17,4,DONATION,0,semua VALID,25.16
-L02,Ubah pesan / uraian transaksi,kolom donor_message,18,8,EXPENSE,0,semua VALID,21.98
-L02,Ubah pesan / uraian transaksi,kolom donor_message,19,4,DONATION,0,semua VALID,19.23
-L02,Ubah pesan / uraian transaksi,kolom donor_message,20,5,EXPENSE,0,semua VALID,23.53
-L02,Ubah pesan / uraian transaksi,kolom donor_message,21,10,DONATION,0,semua VALID,18.34
-L02,Ubah pesan / uraian transaksi,kolom donor_message,22,6,DONATION,0,semua VALID,23.21
-L02,Ubah pesan / uraian transaksi,kolom donor_message,23,6,EXPENSE,0,semua VALID,22.33
-L02,Ubah pesan / uraian transaksi,kolom donor_message,24,3,DONATION,0,semua VALID,24.77
-L02,Ubah pesan / uraian transaksi,kolom donor_message,25,6,DONATION,0,semua VALID,24.50
-L02,Ubah pesan / uraian transaksi,kolom donor_message,26,9,EXPENSE,0,semua VALID,24.78
-L02,Ubah pesan / uraian transaksi,kolom donor_message,27,7,DONATION,0,semua VALID,22.99
-L02,Ubah pesan / uraian transaksi,kolom donor_message,28,6,DONATION,0,semua VALID,21.08
-L02,Ubah pesan / uraian transaksi,kolom donor_message,29,6,DONATION,0,semua VALID,17.59
-L02,Ubah pesan / uraian transaksi,kolom donor_message,30,2,DONATION,0,semua VALID,32.83
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,1,11,DONATION,0,semua VALID,22.37
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,2,11,DONATION,0,semua VALID,22.35
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,3,11,DONATION,0,semua VALID,23.52
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,4,11,DONATION,0,semua VALID,27.58
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,5,11,DONATION,0,semua VALID,22.23
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,6,10,DONATION,0,semua VALID,20.37
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,7,10,DONATION,0,semua VALID,17.82
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,8,11,EXPENSE,0,semua VALID,27.21
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,9,11,DONATION,0,semua VALID,21.82
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,10,11,EXPENSE,0,semua VALID,23.91
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,11,11,DONATION,0,semua VALID,24.46
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,12,11,DONATION,0,semua VALID,25.24
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,13,11,EXPENSE,0,semua VALID,24.15
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,14,10,DONATION,0,semua VALID,19.92
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,15,11,EXPENSE,0,semua VALID,18.57
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,16,11,DONATION,0,semua VALID,23.52
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,17,11,DONATION,0,semua VALID,24.07
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,18,10,EXPENSE,0,semua VALID,25.20
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,19,11,DONATION,0,semua VALID,25.06
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,20,11,EXPENSE,0,semua VALID,24.40
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,21,11,EXPENSE,0,semua VALID,22.18
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,22,11,DONATION,0,semua VALID,24.83
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,23,11,DONATION,0,semua VALID,27.70
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,24,11,DONATION,0,semua VALID,28.91
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,25,11,DONATION,0,semua VALID,20.31
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,26,11,EXPENSE,0,semua VALID,30.96
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,27,11,DONATION,0,semua VALID,20.65
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,28,11,DONATION,0,semua VALID,22.73
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,29,10,DONATION,0,semua VALID,22.48
-L03,Ubah nominal blok terakhir lalu hitung ulang hash-nya,amount + current_hash,30,11,DONATION,0,semua VALID,23.73
-L04,Hapus blok terakhir,baris transaksi,1,11,DONATION,0,semua VALID,25.47
-L04,Hapus blok terakhir,baris transaksi,2,11,EXPENSE,0,semua VALID,27.69
-L04,Hapus blok terakhir,baris transaksi,3,10,EXPENSE,0,semua VALID,20.09
-L04,Hapus blok terakhir,baris transaksi,4,11,DONATION,0,semua VALID,24.77
-L04,Hapus blok terakhir,baris transaksi,5,11,DONATION,0,semua VALID,21.28
-L04,Hapus blok terakhir,baris transaksi,6,11,DONATION,0,semua VALID,23.32
-L04,Hapus blok terakhir,baris transaksi,7,10,EXPENSE,0,semua VALID,18.54
-L04,Hapus blok terakhir,baris transaksi,8,11,EXPENSE,0,semua VALID,18.12
-L04,Hapus blok terakhir,baris transaksi,9,11,EXPENSE,0,semua VALID,20.95
-L04,Hapus blok terakhir,baris transaksi,10,11,DONATION,0,semua VALID,21.17
-L04,Hapus blok terakhir,baris transaksi,11,11,DONATION,0,semua VALID,26.99
-L04,Hapus blok terakhir,baris transaksi,12,11,DONATION,0,semua VALID,22.91
-L04,Hapus blok terakhir,baris transaksi,13,10,DONATION,0,semua VALID,24.14
-L04,Hapus blok terakhir,baris transaksi,14,10,DONATION,0,semua VALID,17.58
-L04,Hapus blok terakhir,baris transaksi,15,11,DONATION,0,semua VALID,26.51
-L04,Hapus blok terakhir,baris transaksi,16,10,EXPENSE,0,semua VALID,20.65
-L04,Hapus blok terakhir,baris transaksi,17,11,DONATION,0,semua VALID,21.68
-L04,Hapus blok terakhir,baris transaksi,18,11,EXPENSE,0,semua VALID,18.24
-L04,Hapus blok terakhir,baris transaksi,19,11,DONATION,0,semua VALID,22.31
-L04,Hapus blok terakhir,baris transaksi,20,11,EXPENSE,0,semua VALID,27.67
-L04,Hapus blok terakhir,baris transaksi,21,11,DONATION,0,semua VALID,27.36
-L04,Hapus blok terakhir,baris transaksi,22,11,DONATION,0,semua VALID,22.33
-L04,Hapus blok terakhir,baris transaksi,23,11,DONATION,0,semua VALID,24.66
-L04,Hapus blok terakhir,baris transaksi,24,11,DONATION,0,semua VALID,24.96
-L04,Hapus blok terakhir,baris transaksi,25,11,DONATION,0,semua VALID,19.49
-L04,Hapus blok terakhir,baris transaksi,26,11,DONATION,0,semua VALID,25.30
-L04,Hapus blok terakhir,baris transaksi,27,10,DONATION,0,semua VALID,22.80
-L04,Hapus blok terakhir,baris transaksi,28,11,DONATION,0,semua VALID,24.66
-L04,Hapus blok terakhir,baris transaksi,29,11,EXPENSE,0,semua VALID,18.60
-L04,Hapus blok terakhir,baris transaksi,30,11,EXPENSE,0,semua VALID,21.63
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,1,7,DONATION,0,semua VALID,23.50
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,2,5,DONATION,0,semua VALID,24.99
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,3,5,DONATION,0,semua VALID,29.70
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,4,10,DONATION,0,semua VALID,24.67
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,5,9,EXPENSE,0,semua VALID,24.74
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,6,10,DONATION,0,semua VALID,24.49
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,7,8,EXPENSE,0,semua VALID,23.00
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,8,3,DONATION,0,semua VALID,20.14
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,9,6,EXPENSE,0,semua VALID,23.10
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,10,8,EXPENSE,0,semua VALID,21.48
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,11,3,EXPENSE,0,semua VALID,23.91
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,12,2,DONATION,0,semua VALID,23.65
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,13,4,EXPENSE,0,semua VALID,33.19
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,14,5,DONATION,0,semua VALID,25.69
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,15,6,DONATION,0,semua VALID,23.78
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,16,9,EXPENSE,0,semua VALID,26.70
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,17,5,DONATION,0,semua VALID,25.58
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,18,6,DONATION,0,semua VALID,24.60
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,19,4,EXPENSE,0,semua VALID,19.85
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,20,3,DONATION,0,semua VALID,33.51
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,21,8,EXPENSE,0,semua VALID,16.25
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,22,4,DONATION,0,semua VALID,24.98
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,23,9,DONATION,0,semua VALID,24.18
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,24,2,DONATION,0,semua VALID,21.53
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,25,2,DONATION,0,semua VALID,23.54
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,26,8,EXPENSE,0,semua VALID,17.44
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,27,2,DONATION,0,semua VALID,24.14
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,28,9,DONATION,0,semua VALID,18.07
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,29,2,DONATION,0,semua VALID,19.57
-L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya,seluruh rantai sesudahnya,30,3,DONATION,0,semua VALID,15.44
+kode,skenario,objek,ulangan,blok,jenis_blok,terdeteksi,kampanye_lain_ikut_terflag,status,waktu_verifikasi_ms
+S01,Ubah nominal transaksi,kolom amount,1,10,DONATION,1,0,K1: #10 HASH_MISMATCH,15.01
+S01,Ubah nominal transaksi,kolom amount,2,6,EXPENSE,1,0,K1: #6 HASH_MISMATCH,8.42
+S01,Ubah nominal transaksi,kolom amount,3,6,DONATION,1,0,K1: #6 HASH_MISMATCH,12.88
+S01,Ubah nominal transaksi,kolom amount,4,4,EXPENSE,1,0,K1: #4 HASH_MISMATCH,5.49
+S01,Ubah nominal transaksi,kolom amount,5,3,DONATION,1,0,K2: #3 HASH_MISMATCH,41.71
+S01,Ubah nominal transaksi,kolom amount,6,8,EXPENSE,1,0,K1: #8 HASH_MISMATCH,11.26
+S01,Ubah nominal transaksi,kolom amount,7,2,DONATION,1,0,K2: #2 HASH_MISMATCH,13.91
+S01,Ubah nominal transaksi,kolom amount,8,5,EXPENSE,1,0,K1: #5 HASH_MISMATCH,10.10
+S01,Ubah nominal transaksi,kolom amount,9,10,EXPENSE,1,0,K1: #10 HASH_MISMATCH,8.71
+S01,Ubah nominal transaksi,kolom amount,10,7,DONATION,1,0,K2: #7 HASH_MISMATCH,11.26
+S01,Ubah nominal transaksi,kolom amount,11,9,EXPENSE,1,0,K2: #9 HASH_MISMATCH,10.41
+S01,Ubah nominal transaksi,kolom amount,12,6,DONATION,1,0,K2: #6 HASH_MISMATCH,11.44
+S01,Ubah nominal transaksi,kolom amount,13,2,DONATION,1,0,K2: #2 HASH_MISMATCH,11.99
+S01,Ubah nominal transaksi,kolom amount,14,6,DONATION,1,0,K1: #6 HASH_MISMATCH,14.14
+S01,Ubah nominal transaksi,kolom amount,15,8,DONATION,1,0,K2: #8 HASH_MISMATCH,13.58
+S01,Ubah nominal transaksi,kolom amount,16,6,EXPENSE,1,0,K2: #6 HASH_MISMATCH,12.75
+S01,Ubah nominal transaksi,kolom amount,17,4,DONATION,1,0,K1: #4 HASH_MISMATCH,13.07
+S01,Ubah nominal transaksi,kolom amount,18,6,DONATION,1,0,K2: #6 HASH_MISMATCH,18.38
+S01,Ubah nominal transaksi,kolom amount,19,7,DONATION,1,0,K1: #7 HASH_MISMATCH,10.61
+S01,Ubah nominal transaksi,kolom amount,20,5,DONATION,1,0,K2: #5 HASH_MISMATCH,12.10
+S01,Ubah nominal transaksi,kolom amount,21,6,EXPENSE,1,0,K1: #6 HASH_MISMATCH,8.57
+S01,Ubah nominal transaksi,kolom amount,22,2,DONATION,1,0,K1: #2 HASH_MISMATCH,16.32
+S01,Ubah nominal transaksi,kolom amount,23,8,DONATION,1,0,K2: #8 HASH_MISMATCH,10.54
+S01,Ubah nominal transaksi,kolom amount,24,3,EXPENSE,1,0,K2: #3 HASH_MISMATCH,10.17
+S01,Ubah nominal transaksi,kolom amount,25,2,DONATION,1,0,K1: #2 HASH_MISMATCH,10.04
+S01,Ubah nominal transaksi,kolom amount,26,4,EXPENSE,1,0,K1: #4 HASH_MISMATCH,9.80
+S01,Ubah nominal transaksi,kolom amount,27,7,DONATION,1,0,K2: #7 HASH_MISMATCH,11.13
+S01,Ubah nominal transaksi,kolom amount,28,10,DONATION,1,0,K2: #10 HASH_MISMATCH,13.69
+S01,Ubah nominal transaksi,kolom amount,29,7,EXPENSE,1,0,K1: #7 HASH_MISMATCH,10.67
+S01,Ubah nominal transaksi,kolom amount,30,9,EXPENSE,1,0,K1: #9 HASH_MISMATCH,9.96
+S02,Ubah waktu transaksi,kolom timestamp,1,4,EXPENSE,1,0,K1: #4 HASH_MISMATCH,10.33
+S02,Ubah waktu transaksi,kolom timestamp,2,5,DONATION,1,0,K1: #5 HASH_MISMATCH,11.77
+S02,Ubah waktu transaksi,kolom timestamp,3,3,DONATION,1,0,K1: #3 HASH_MISMATCH,12.29
+S02,Ubah waktu transaksi,kolom timestamp,4,5,DONATION,1,0,K2: #5 HASH_MISMATCH,18.92
+S02,Ubah waktu transaksi,kolom timestamp,5,4,DONATION,1,0,K1: #4 HASH_MISMATCH,11.64
+S02,Ubah waktu transaksi,kolom timestamp,6,4,EXPENSE,1,0,K1: #4 HASH_MISMATCH,10.62
+S02,Ubah waktu transaksi,kolom timestamp,7,4,EXPENSE,1,0,K2: #4 HASH_MISMATCH,9.60
+S02,Ubah waktu transaksi,kolom timestamp,8,2,DONATION,1,0,K2: #2 HASH_MISMATCH,12.66
+S02,Ubah waktu transaksi,kolom timestamp,9,8,EXPENSE,1,0,K2: #8 HASH_MISMATCH,10.54
+S02,Ubah waktu transaksi,kolom timestamp,10,7,DONATION,1,0,K2: #7 HASH_MISMATCH,8.74
+S02,Ubah waktu transaksi,kolom timestamp,11,6,EXPENSE,1,0,K2: #6 HASH_MISMATCH,15.79
+S02,Ubah waktu transaksi,kolom timestamp,12,8,DONATION,1,0,K1: #8 HASH_MISMATCH,11.07
+S02,Ubah waktu transaksi,kolom timestamp,13,7,DONATION,1,0,K2: #7 HASH_MISMATCH,9.22
+S02,Ubah waktu transaksi,kolom timestamp,14,5,DONATION,1,0,K2: #5 HASH_MISMATCH,10.97
+S02,Ubah waktu transaksi,kolom timestamp,15,5,DONATION,1,0,K2: #5 HASH_MISMATCH,18.97
+S02,Ubah waktu transaksi,kolom timestamp,16,10,EXPENSE,1,0,K2: #10 HASH_MISMATCH,21.72
+S02,Ubah waktu transaksi,kolom timestamp,17,5,EXPENSE,1,0,K2: #5 HASH_MISMATCH,15.69
+S02,Ubah waktu transaksi,kolom timestamp,18,5,DONATION,1,0,K2: #5 HASH_MISMATCH,8.73
+S02,Ubah waktu transaksi,kolom timestamp,19,7,DONATION,1,0,K1: #7 HASH_MISMATCH,18.62
+S02,Ubah waktu transaksi,kolom timestamp,20,5,DONATION,1,0,K2: #5 HASH_MISMATCH,13.38
+S02,Ubah waktu transaksi,kolom timestamp,21,4,DONATION,1,0,K1: #4 HASH_MISMATCH,14.41
+S02,Ubah waktu transaksi,kolom timestamp,22,8,EXPENSE,1,0,K2: #8 HASH_MISMATCH,10.74
+S02,Ubah waktu transaksi,kolom timestamp,23,6,DONATION,1,0,K1: #6 HASH_MISMATCH,12.25
+S02,Ubah waktu transaksi,kolom timestamp,24,6,EXPENSE,1,0,K2: #6 HASH_MISMATCH,10.02
+S02,Ubah waktu transaksi,kolom timestamp,25,8,DONATION,1,0,K1: #8 HASH_MISMATCH,12.63
+S02,Ubah waktu transaksi,kolom timestamp,26,3,DONATION,1,0,K1: #3 HASH_MISMATCH,14.67
+S02,Ubah waktu transaksi,kolom timestamp,27,5,EXPENSE,1,0,K2: #5 HASH_MISMATCH,9.46
+S02,Ubah waktu transaksi,kolom timestamp,28,7,EXPENSE,1,0,K1: #7 HASH_MISMATCH,49.64
+S02,Ubah waktu transaksi,kolom timestamp,29,8,DONATION,1,0,K2: #8 HASH_MISMATCH,15.43
+S02,Ubah waktu transaksi,kolom timestamp,30,3,DONATION,1,0,K1: #3 HASH_MISMATCH,19.41
+S03,Ubah jenis transaksi,kolom transaction_type,1,6,DONATION,1,0,K1: #6 HASH_MISMATCH,12.22
+S03,Ubah jenis transaksi,kolom transaction_type,2,8,DONATION,1,0,K1: #8 HASH_MISMATCH,10.50
+S03,Ubah jenis transaksi,kolom transaction_type,3,10,DONATION,1,0,K1: #10 HASH_MISMATCH,13.60
+S03,Ubah jenis transaksi,kolom transaction_type,4,4,EXPENSE,1,0,K2: #4 HASH_MISMATCH,9.31
+S03,Ubah jenis transaksi,kolom transaction_type,5,7,DONATION,1,0,K1: #7 HASH_MISMATCH,14.01
+S03,Ubah jenis transaksi,kolom transaction_type,6,7,EXPENSE,1,0,K2: #7 HASH_MISMATCH,12.76
+S03,Ubah jenis transaksi,kolom transaction_type,7,9,EXPENSE,1,0,K1: #9 HASH_MISMATCH,7.01
+S03,Ubah jenis transaksi,kolom transaction_type,8,5,DONATION,1,0,K1: #5 HASH_MISMATCH,17.95
+S03,Ubah jenis transaksi,kolom transaction_type,9,10,DONATION,1,0,K1: #10 HASH_MISMATCH,12.24
+S03,Ubah jenis transaksi,kolom transaction_type,10,2,DONATION,1,0,K1: #2 HASH_MISMATCH,10.28
+S03,Ubah jenis transaksi,kolom transaction_type,11,6,DONATION,1,0,K1: #6 HASH_MISMATCH,15.03
+S03,Ubah jenis transaksi,kolom transaction_type,12,9,DONATION,1,0,K2: #9 HASH_MISMATCH,12.02
+S03,Ubah jenis transaksi,kolom transaction_type,13,3,DONATION,1,0,K2: #3 HASH_MISMATCH,11.49
+S03,Ubah jenis transaksi,kolom transaction_type,14,5,EXPENSE,1,0,K2: #5 HASH_MISMATCH,7.09
+S03,Ubah jenis transaksi,kolom transaction_type,15,5,EXPENSE,1,0,K2: #5 HASH_MISMATCH,9.88
+S03,Ubah jenis transaksi,kolom transaction_type,16,3,DONATION,1,0,K1: #3 HASH_MISMATCH,10.90
+S03,Ubah jenis transaksi,kolom transaction_type,17,3,EXPENSE,1,0,K2: #3 HASH_MISMATCH,11.15
+S03,Ubah jenis transaksi,kolom transaction_type,18,4,DONATION,1,0,K2: #4 HASH_MISMATCH,13.14
+S03,Ubah jenis transaksi,kolom transaction_type,19,7,DONATION,1,0,K2: #7 HASH_MISMATCH,11.30
+S03,Ubah jenis transaksi,kolom transaction_type,20,9,DONATION,1,0,K1: #9 HASH_MISMATCH,11.11
+S03,Ubah jenis transaksi,kolom transaction_type,21,8,DONATION,1,0,K2: #8 HASH_MISMATCH,11.50
+S03,Ubah jenis transaksi,kolom transaction_type,22,7,DONATION,1,0,K2: #7 HASH_MISMATCH,16.93
+S03,Ubah jenis transaksi,kolom transaction_type,23,5,DONATION,1,0,K1: #5 HASH_MISMATCH,12.09
+S03,Ubah jenis transaksi,kolom transaction_type,24,5,DONATION,1,0,K1: #5 HASH_MISMATCH,7.03
+S03,Ubah jenis transaksi,kolom transaction_type,25,4,DONATION,1,0,K2: #4 HASH_MISMATCH,11.68
+S03,Ubah jenis transaksi,kolom transaction_type,26,5,DONATION,1,0,K1: #5 HASH_MISMATCH,11.12
+S03,Ubah jenis transaksi,kolom transaction_type,27,3,DONATION,1,0,K2: #3 HASH_MISMATCH,21.02
+S03,Ubah jenis transaksi,kolom transaction_type,28,7,DONATION,1,0,K2: #7 HASH_MISMATCH,9.97
+S03,Ubah jenis transaksi,kolom transaction_type,29,9,DONATION,1,0,K1: #9 HASH_MISMATCH,12.85
+S03,Ubah jenis transaksi,kolom transaction_type,30,5,DONATION,1,0,K2: #5 HASH_MISMATCH,11.20
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,1,4,DONATION,1,0,"K1: #3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN, #5 PREV_LINK_BROKEN; K2: #1 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",9.39
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,2,6,DONATION,1,0,"K1: #4 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN; K2: #5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN, #7 PREV_LINK_BROKEN",10.42
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,3,8,EXPENSE,1,0,"K1: #7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN, #9 PREV_LINK_BROKEN; K2: #6 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",7.66
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,4,2,DONATION,1,0,"K1: #1 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN; K2: #2 PREV_LINK_BROKEN, #5 PREV_LINK_BROKEN",11.64
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,5,4,DONATION,1,0,"K1: #3 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN; K2: #1 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN, #6 PREV_LINK_BROKEN",14.12
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,6,9,DONATION,1,0,"K1: #8 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN; K2: #4 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN, #11 PREV_LINK_BROKEN",12.15
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,7,10,DONATION,1,0,"K1: #8 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN; K2: #9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",10.97
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,8,8,EXPENSE,1,0,"K1: #3 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN, #10 PREV_LINK_BROKEN; K2: #7 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",8.13
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,9,7,EXPENSE,1,0,"K1: #3 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN, #8 PREV_LINK_BROKEN; K2: #6 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",8.05
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,10,5,EXPENSE,1,0,"K1: #3 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN, #11 PREV_LINK_BROKEN; K2: #4 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",8.37
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,11,2,DONATION,1,0,"K1: #2 PREV_LINK_BROKEN, #3 PREV_LINK_BROKEN; K2: #1 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",13.32
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,12,4,EXPENSE,1,0,"K1: #3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN, #7 PREV_LINK_BROKEN; K2: #2 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",6.06
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,13,7,DONATION,1,0,"K1: #6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN, #9 PREV_LINK_BROKEN; K2: #5 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",9.47
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,14,9,DONATION,1,0,"K1: #7 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN; K2: #8 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN, #10 PREV_LINK_BROKEN",9.05
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,15,6,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN; K2: #3 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN, #7 PREV_LINK_BROKEN",12.18
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,16,6,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN, #7 PREV_LINK_BROKEN; K2: #4 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",7.22
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,17,5,EXPENSE,1,0,"K1: #4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN, #8 PREV_LINK_BROKEN; K2: #3 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",6.95
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,18,4,EXPENSE,1,0,"K1: #3 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN; K2: #2 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN, #6 PREV_LINK_BROKEN",9.33
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,19,2,DONATION,1,0,"K1: #2 PREV_LINK_BROKEN, #6 PREV_LINK_BROKEN; K2: #1 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",8.15
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,20,6,EXPENSE,1,0,"K1: #5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN, #10 PREV_LINK_BROKEN; K2: #1 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",23.29
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,21,9,EXPENSE,1,0,"K1: #8 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN, #11 PREV_LINK_BROKEN; K2: #6 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",10.96
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,22,3,EXPENSE,1,0,"K1: #1 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN; K2: #2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN, #4 PREV_LINK_BROKEN",10.83
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,23,6,EXPENSE,1,0,"K1: #1 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN, #8 PREV_LINK_BROKEN; K2: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",10.46
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,24,4,DONATION,1,0,"K1: #2 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN; K2: #3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN, #5 PREV_LINK_BROKEN",12.03
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,25,5,DONATION,1,0,"K1: #3 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN, #6 PREV_LINK_BROKEN; K2: #4 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",12.25
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,26,4,DONATION,1,0,"K1: #3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN, #5 PREV_LINK_BROKEN; K2: #1 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",11.16
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,27,4,DONATION,1,0,"K1: #3 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN; K2: #2 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN, #8 PREV_LINK_BROKEN",10.25
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,28,7,DONATION,1,0,"K1: #4 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN; K2: #6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN, #9 PREV_LINK_BROKEN",8.55
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,29,7,EXPENSE,1,0,"K1: #3 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN, #8 PREV_LINK_BROKEN; K2: #6 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",6.39
+S04,Pindahkan transaksi ke kampanye lain,kolom proposal_id,30,9,EXPENSE,1,0,"K1: #8 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN; K2: #7 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN, #11 PREV_LINK_BROKEN",5.45
+S05,Ubah hash nota di database,kolom receipt_hash,1,8,EXPENSE,1,0,K2: #8 HASH_MISMATCH,10.90
+S05,Ubah hash nota di database,kolom receipt_hash,2,4,EXPENSE,1,0,K2: #4 HASH_MISMATCH,10.33
+S05,Ubah hash nota di database,kolom receipt_hash,3,6,EXPENSE,1,0,K2: #6 HASH_MISMATCH,9.73
+S05,Ubah hash nota di database,kolom receipt_hash,4,8,EXPENSE,1,0,K2: #8 HASH_MISMATCH,12.56
+S05,Ubah hash nota di database,kolom receipt_hash,5,3,EXPENSE,1,0,K2: #3 HASH_MISMATCH,9.24
+S05,Ubah hash nota di database,kolom receipt_hash,6,4,EXPENSE,1,0,K2: #4 HASH_MISMATCH,11.59
+S05,Ubah hash nota di database,kolom receipt_hash,7,5,EXPENSE,1,0,K2: #5 HASH_MISMATCH,11.56
+S05,Ubah hash nota di database,kolom receipt_hash,8,9,EXPENSE,1,0,K1: #9 HASH_MISMATCH,9.80
+S05,Ubah hash nota di database,kolom receipt_hash,9,9,EXPENSE,1,0,K2: #9 HASH_MISMATCH,11.55
+S05,Ubah hash nota di database,kolom receipt_hash,10,9,EXPENSE,1,0,K1: #9 HASH_MISMATCH,16.81
+S05,Ubah hash nota di database,kolom receipt_hash,11,3,EXPENSE,1,0,K2: #3 HASH_MISMATCH,10.70
+S05,Ubah hash nota di database,kolom receipt_hash,12,9,EXPENSE,1,0,K1: #9 HASH_MISMATCH,13.16
+S05,Ubah hash nota di database,kolom receipt_hash,13,5,EXPENSE,1,0,K1: #5 HASH_MISMATCH,9.42
+S05,Ubah hash nota di database,kolom receipt_hash,14,6,EXPENSE,1,0,K2: #6 HASH_MISMATCH,16.97
+S05,Ubah hash nota di database,kolom receipt_hash,15,4,EXPENSE,1,0,K1: #4 HASH_MISMATCH,9.69
+S05,Ubah hash nota di database,kolom receipt_hash,16,8,EXPENSE,1,0,K2: #8 HASH_MISMATCH,10.70
+S05,Ubah hash nota di database,kolom receipt_hash,17,4,EXPENSE,1,0,K2: #4 HASH_MISMATCH,9.20
+S05,Ubah hash nota di database,kolom receipt_hash,18,7,EXPENSE,1,0,K1: #7 HASH_MISMATCH,11.81
+S05,Ubah hash nota di database,kolom receipt_hash,19,4,EXPENSE,1,0,K1: #4 HASH_MISMATCH,12.92
+S05,Ubah hash nota di database,kolom receipt_hash,20,6,EXPENSE,1,0,K1: #6 HASH_MISMATCH,44.71
+S05,Ubah hash nota di database,kolom receipt_hash,21,4,EXPENSE,1,0,K2: #4 HASH_MISMATCH,18.31
+S05,Ubah hash nota di database,kolom receipt_hash,22,6,EXPENSE,1,0,K2: #6 HASH_MISMATCH,13.98
+S05,Ubah hash nota di database,kolom receipt_hash,23,7,EXPENSE,1,0,K2: #7 HASH_MISMATCH,8.99
+S05,Ubah hash nota di database,kolom receipt_hash,24,6,EXPENSE,1,0,K2: #6 HASH_MISMATCH,19.75
+S05,Ubah hash nota di database,kolom receipt_hash,25,7,EXPENSE,1,0,K2: #7 HASH_MISMATCH,12.81
+S05,Ubah hash nota di database,kolom receipt_hash,26,4,EXPENSE,1,0,K1: #4 HASH_MISMATCH,9.14
+S05,Ubah hash nota di database,kolom receipt_hash,27,4,EXPENSE,1,0,K1: #4 HASH_MISMATCH,8.65
+S05,Ubah hash nota di database,kolom receipt_hash,28,7,EXPENSE,1,0,K2: #7 HASH_MISMATCH,8.09
+S05,Ubah hash nota di database,kolom receipt_hash,29,3,EXPENSE,1,0,K1: #3 HASH_MISMATCH,8.32
+S05,Ubah hash nota di database,kolom receipt_hash,30,9,EXPENSE,1,0,K2: #9 HASH_MISMATCH,9.03
+S06,Ganti file foto nota,file nota di server,1,9,EXPENSE,1,0,K1: #9 RECEIPT_MISMATCH,27.40
+S06,Ganti file foto nota,file nota di server,2,7,EXPENSE,1,0,K1: #7 RECEIPT_MISMATCH,31.01
+S06,Ganti file foto nota,file nota di server,3,6,EXPENSE,1,0,K2: #6 RECEIPT_MISMATCH,35.45
+S06,Ganti file foto nota,file nota di server,4,8,EXPENSE,1,0,K1: #8 RECEIPT_MISMATCH,27.46
+S06,Ganti file foto nota,file nota di server,5,8,EXPENSE,1,0,K2: #8 RECEIPT_MISMATCH,28.63
+S06,Ganti file foto nota,file nota di server,6,5,EXPENSE,1,0,K1: #5 RECEIPT_MISMATCH,29.91
+S06,Ganti file foto nota,file nota di server,7,6,EXPENSE,1,0,K1: #6 RECEIPT_MISMATCH,33.76
+S06,Ganti file foto nota,file nota di server,8,10,EXPENSE,1,0,K1: #10 RECEIPT_MISMATCH,28.09
+S06,Ganti file foto nota,file nota di server,9,5,EXPENSE,1,0,K1: #5 RECEIPT_MISMATCH,39.85
+S06,Ganti file foto nota,file nota di server,10,4,EXPENSE,1,0,K1: #4 RECEIPT_MISMATCH,32.78
+S06,Ganti file foto nota,file nota di server,11,9,EXPENSE,1,0,K1: #9 RECEIPT_MISMATCH,27.62
+S06,Ganti file foto nota,file nota di server,12,3,EXPENSE,1,0,K2: #3 RECEIPT_MISMATCH,28.33
+S06,Ganti file foto nota,file nota di server,13,4,EXPENSE,1,0,K2: #4 RECEIPT_MISMATCH,31.33
+S06,Ganti file foto nota,file nota di server,14,7,EXPENSE,1,0,K1: #7 RECEIPT_MISMATCH,30.49
+S06,Ganti file foto nota,file nota di server,15,6,EXPENSE,1,0,K1: #6 RECEIPT_MISMATCH,29.64
+S06,Ganti file foto nota,file nota di server,16,5,EXPENSE,1,0,K1: #5 RECEIPT_MISMATCH,24.74
+S06,Ganti file foto nota,file nota di server,17,6,EXPENSE,1,0,K1: #6 RECEIPT_MISMATCH,29.64
+S06,Ganti file foto nota,file nota di server,18,5,EXPENSE,1,0,K1: #5 RECEIPT_MISMATCH,27.31
+S06,Ganti file foto nota,file nota di server,19,8,EXPENSE,1,0,K1: #8 RECEIPT_MISMATCH,27.04
+S06,Ganti file foto nota,file nota di server,20,4,EXPENSE,1,0,K1: #4 RECEIPT_MISMATCH,31.70
+S06,Ganti file foto nota,file nota di server,21,4,EXPENSE,1,0,K1: #4 RECEIPT_MISMATCH,25.26
+S06,Ganti file foto nota,file nota di server,22,7,EXPENSE,1,0,K2: #7 RECEIPT_MISMATCH,26.46
+S06,Ganti file foto nota,file nota di server,23,9,EXPENSE,1,0,K1: #9 RECEIPT_MISMATCH,27.51
+S06,Ganti file foto nota,file nota di server,24,4,EXPENSE,1,0,K1: #4 RECEIPT_MISMATCH,26.40
+S06,Ganti file foto nota,file nota di server,25,4,EXPENSE,1,0,K1: #4 RECEIPT_MISMATCH,28.71
+S06,Ganti file foto nota,file nota di server,26,5,EXPENSE,1,0,K1: #5 RECEIPT_MISMATCH,32.50
+S06,Ganti file foto nota,file nota di server,27,6,EXPENSE,1,0,K1: #6 RECEIPT_MISMATCH,26.00
+S06,Ganti file foto nota,file nota di server,28,10,EXPENSE,1,0,K2: #10 RECEIPT_MISMATCH,24.93
+S06,Ganti file foto nota,file nota di server,29,6,EXPENSE,1,0,K2: #6 RECEIPT_MISMATCH,30.27
+S06,Ganti file foto nota,file nota di server,30,5,EXPENSE,1,0,K1: #5 RECEIPT_MISMATCH,31.13
+S07,Hapus file foto nota,file nota di server,1,3,EXPENSE,1,0,K2: #3 RECEIPT_MISSING,10.67
+S07,Hapus file foto nota,file nota di server,2,9,EXPENSE,1,0,K1: #9 RECEIPT_MISSING,20.11
+S07,Hapus file foto nota,file nota di server,3,10,EXPENSE,1,0,K1: #10 RECEIPT_MISSING,11.67
+S07,Hapus file foto nota,file nota di server,4,6,EXPENSE,1,0,K2: #6 RECEIPT_MISSING,13.17
+S07,Hapus file foto nota,file nota di server,5,7,EXPENSE,1,0,K1: #7 RECEIPT_MISSING,8.69
+S07,Hapus file foto nota,file nota di server,6,6,EXPENSE,1,0,K2: #6 RECEIPT_MISSING,11.12
+S07,Hapus file foto nota,file nota di server,7,9,EXPENSE,1,0,K1: #9 RECEIPT_MISSING,12.50
+S07,Hapus file foto nota,file nota di server,8,8,EXPENSE,1,0,K1: #8 RECEIPT_MISSING,8.78
+S07,Hapus file foto nota,file nota di server,9,3,EXPENSE,1,0,K2: #3 RECEIPT_MISSING,8.66
+S07,Hapus file foto nota,file nota di server,10,6,EXPENSE,1,0,K1: #6 RECEIPT_MISSING,9.16
+S07,Hapus file foto nota,file nota di server,11,5,EXPENSE,1,0,K1: #5 RECEIPT_MISSING,10.05
+S07,Hapus file foto nota,file nota di server,12,6,EXPENSE,1,0,K1: #6 RECEIPT_MISSING,9.47
+S07,Hapus file foto nota,file nota di server,13,9,EXPENSE,1,0,K2: #9 RECEIPT_MISSING,13.55
+S07,Hapus file foto nota,file nota di server,14,7,EXPENSE,1,0,K2: #7 RECEIPT_MISSING,10.48
+S07,Hapus file foto nota,file nota di server,15,4,EXPENSE,1,0,K2: #4 RECEIPT_MISSING,10.79
+S07,Hapus file foto nota,file nota di server,16,4,EXPENSE,1,0,K1: #4 RECEIPT_MISSING,19.86
+S07,Hapus file foto nota,file nota di server,17,9,EXPENSE,1,0,K2: #9 RECEIPT_MISSING,11.76
+S07,Hapus file foto nota,file nota di server,18,7,EXPENSE,1,0,K2: #7 RECEIPT_MISSING,10.45
+S07,Hapus file foto nota,file nota di server,19,8,EXPENSE,1,0,K2: #8 RECEIPT_MISSING,12.02
+S07,Hapus file foto nota,file nota di server,20,6,EXPENSE,1,0,K2: #6 RECEIPT_MISSING,15.16
+S07,Hapus file foto nota,file nota di server,21,4,EXPENSE,1,0,K2: #4 RECEIPT_MISSING,10.67
+S07,Hapus file foto nota,file nota di server,22,5,EXPENSE,1,0,K2: #5 RECEIPT_MISSING,8.02
+S07,Hapus file foto nota,file nota di server,23,10,EXPENSE,1,0,K2: #10 RECEIPT_MISSING,18.57
+S07,Hapus file foto nota,file nota di server,24,5,EXPENSE,1,0,K1: #5 RECEIPT_MISSING,18.94
+S07,Hapus file foto nota,file nota di server,25,6,EXPENSE,1,0,K1: #6 RECEIPT_MISSING,10.57
+S07,Hapus file foto nota,file nota di server,26,6,EXPENSE,1,0,K1: #6 RECEIPT_MISSING,11.76
+S07,Hapus file foto nota,file nota di server,27,7,EXPENSE,1,0,K1: #7 RECEIPT_MISSING,24.37
+S07,Hapus file foto nota,file nota di server,28,7,EXPENSE,1,0,K1: #7 RECEIPT_MISSING,11.42
+S07,Hapus file foto nota,file nota di server,29,3,EXPENSE,1,0,K1: #3 RECEIPT_MISSING,11.40
+S07,Hapus file foto nota,file nota di server,30,5,EXPENSE,1,0,K2: #5 RECEIPT_MISSING,14.02
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,1,6,DONATION,1,0,"K1: #6 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",13.88
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,2,5,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",12.58
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,3,2,DONATION,1,0,"K2: #2 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",14.97
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,4,5,DONATION,1,0,"K2: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",13.96
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,5,5,EXPENSE,1,0,"K2: #5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",12.15
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,6,7,DONATION,1,0,"K1: #7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",9.91
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,7,9,EXPENSE,1,0,"K2: #9 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN",9.87
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,8,6,DONATION,1,0,"K1: #6 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",14.90
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,9,3,DONATION,1,0,"K2: #3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",11.25
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,10,7,DONATION,1,0,"K2: #7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",9.90
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,11,7,DONATION,1,0,"K1: #7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",11.16
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,12,5,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",9.66
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,13,5,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",12.34
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,14,3,EXPENSE,1,0,"K1: #3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",7.75
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,15,10,DONATION,1,0,"K2: #10 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN",11.50
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,16,2,DONATION,1,0,"K2: #2 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",13.28
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,17,4,DONATION,1,0,"K2: #4 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",10.62
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,18,9,EXPENSE,1,0,"K2: #9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",14.77
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,19,10,DONATION,1,0,"K2: #10 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN",11.16
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,20,6,DONATION,1,0,"K1: #6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",19.96
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,21,5,DONATION,1,0,"K2: #5 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",11.21
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,22,9,EXPENSE,1,0,"K1: #9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",9.68
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,23,4,DONATION,1,0,"K2: #4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",11.70
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,24,4,DONATION,1,0,"K2: #4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",9.33
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,25,6,EXPENSE,1,0,"K1: #6 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",14.07
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,26,6,DONATION,1,0,"K2: #6 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",17.68
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,27,3,DONATION,1,0,"K1: #3 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",11.96
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,28,2,DONATION,1,0,"K1: #2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",8.48
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,29,4,DONATION,1,0,"K1: #4 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",19.91
+S08,Ubah nominal lalu hitung ulang hash blok,amount + current_hash,30,3,DONATION,1,0,"K2: #3 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",11.71
+S09,Ubah previous_hash,kolom previous_hash,1,3,DONATION,1,0,"K1: #2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",10.73
+S09,Ubah previous_hash,kolom previous_hash,2,10,DONATION,1,0,"K2: #9 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",13.86
+S09,Ubah previous_hash,kolom previous_hash,3,5,DONATION,1,0,"K2: #4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",12.58
+S09,Ubah previous_hash,kolom previous_hash,4,7,DONATION,1,0,"K2: #4 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",13.40
+S09,Ubah previous_hash,kolom previous_hash,5,3,EXPENSE,1,0,"K2: #2 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",8.86
+S09,Ubah previous_hash,kolom previous_hash,6,8,DONATION,1,0,"K1: #7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",20.94
+S09,Ubah previous_hash,kolom previous_hash,7,6,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",13.48
+S09,Ubah previous_hash,kolom previous_hash,8,2,DONATION,1,0,"K1: #1 NEXT_LINK_BROKEN, #2 PREV_LINK_BROKEN",16.77
+S09,Ubah previous_hash,kolom previous_hash,9,7,DONATION,1,0,"K2: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",10.19
+S09,Ubah previous_hash,kolom previous_hash,10,9,EXPENSE,1,0,"K1: #7 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",12.80
+S09,Ubah previous_hash,kolom previous_hash,11,6,DONATION,1,0,"K2: #1 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",16.42
+S09,Ubah previous_hash,kolom previous_hash,12,3,DONATION,1,0,"K1: #1 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",11.07
+S09,Ubah previous_hash,kolom previous_hash,13,10,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",13.02
+S09,Ubah previous_hash,kolom previous_hash,14,7,EXPENSE,1,0,"K1: #6 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",8.26
+S09,Ubah previous_hash,kolom previous_hash,15,7,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",11.09
+S09,Ubah previous_hash,kolom previous_hash,16,5,DONATION,1,0,"K1: #3 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",9.19
+S09,Ubah previous_hash,kolom previous_hash,17,2,DONATION,1,0,"K2: #1 NEXT_LINK_BROKEN, #2 PREV_LINK_BROKEN",16.94
+S09,Ubah previous_hash,kolom previous_hash,18,6,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",10.95
+S09,Ubah previous_hash,kolom previous_hash,19,2,DONATION,1,0,"K1: #1 NEXT_LINK_BROKEN, #2 PREV_LINK_BROKEN",15.27
+S09,Ubah previous_hash,kolom previous_hash,20,9,DONATION,1,0,"K2: #7 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",20.56
+S09,Ubah previous_hash,kolom previous_hash,21,2,DONATION,1,0,"K1: #1 NEXT_LINK_BROKEN, #2 PREV_LINK_BROKEN",12.12
+S09,Ubah previous_hash,kolom previous_hash,22,6,EXPENSE,1,0,"K1: #2 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",17.52
+S09,Ubah previous_hash,kolom previous_hash,23,2,DONATION,1,0,"K1: #1 NEXT_LINK_BROKEN, #2 PREV_LINK_BROKEN",20.86
+S09,Ubah previous_hash,kolom previous_hash,24,5,DONATION,1,0,"K1: #4 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",14.46
+S09,Ubah previous_hash,kolom previous_hash,25,7,DONATION,1,0,"K2: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",14.00
+S09,Ubah previous_hash,kolom previous_hash,26,9,DONATION,1,0,"K2: #8 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",12.17
+S09,Ubah previous_hash,kolom previous_hash,27,8,DONATION,1,0,"K2: #3 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",9.09
+S09,Ubah previous_hash,kolom previous_hash,28,9,DONATION,1,0,"K2: #2 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",12.20
+S09,Ubah previous_hash,kolom previous_hash,29,8,DONATION,1,0,"K2: #7 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",10.31
+S09,Ubah previous_hash,kolom previous_hash,30,6,DONATION,1,0,"K2: #4 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",14.90
+S10,Ubah current_hash,kolom current_hash,1,5,DONATION,1,0,"K2: #5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",16.54
+S10,Ubah current_hash,kolom current_hash,2,7,EXPENSE,1,0,"K1: #7 HASH_MISMATCH, #9 PREV_LINK_BROKEN",12.60
+S10,Ubah current_hash,kolom current_hash,3,4,EXPENSE,1,0,"K2: #4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",10.67
+S10,Ubah current_hash,kolom current_hash,4,7,EXPENSE,1,0,"K2: #7 HASH_MISMATCH, #8 PREV_LINK_BROKEN",9.70
+S10,Ubah current_hash,kolom current_hash,5,10,DONATION,1,0,"K1: #10 HASH_MISMATCH, #11 PREV_LINK_BROKEN",12.44
+S10,Ubah current_hash,kolom current_hash,6,8,DONATION,1,0,"K2: #8 HASH_MISMATCH, #9 PREV_LINK_BROKEN",11.86
+S10,Ubah current_hash,kolom current_hash,7,8,EXPENSE,1,0,"K1: #8 HASH_MISMATCH, #9 PREV_LINK_BROKEN",10.04
+S10,Ubah current_hash,kolom current_hash,8,7,DONATION,1,0,"K2: #7 HASH_MISMATCH, #8 PREV_LINK_BROKEN",13.47
+S10,Ubah current_hash,kolom current_hash,9,5,EXPENSE,1,0,"K1: #5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",9.50
+S10,Ubah current_hash,kolom current_hash,10,4,EXPENSE,1,0,"K2: #4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",7.32
+S10,Ubah current_hash,kolom current_hash,11,8,DONATION,1,0,"K1: #8 HASH_MISMATCH, #9 PREV_LINK_BROKEN",18.09
+S10,Ubah current_hash,kolom current_hash,12,5,EXPENSE,1,0,"K2: #5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",17.00
+S10,Ubah current_hash,kolom current_hash,13,3,EXPENSE,1,0,"K2: #3 HASH_MISMATCH, #4 PREV_LINK_BROKEN",11.96
+S10,Ubah current_hash,kolom current_hash,14,7,EXPENSE,1,0,"K1: #7 HASH_MISMATCH, #8 PREV_LINK_BROKEN",11.17
+S10,Ubah current_hash,kolom current_hash,15,4,EXPENSE,1,0,"K1: #4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",11.25
+S10,Ubah current_hash,kolom current_hash,16,9,DONATION,1,0,"K1: #9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",10.25
+S10,Ubah current_hash,kolom current_hash,17,6,EXPENSE,1,0,"K1: #6 HASH_MISMATCH, #7 PREV_LINK_BROKEN",6.87
+S10,Ubah current_hash,kolom current_hash,18,6,EXPENSE,1,0,"K2: #6 HASH_MISMATCH, #9 PREV_LINK_BROKEN",29.43
+S10,Ubah current_hash,kolom current_hash,19,9,DONATION,1,0,"K2: #9 HASH_MISMATCH, #11 PREV_LINK_BROKEN",16.03
+S10,Ubah current_hash,kolom current_hash,20,9,DONATION,1,0,"K1: #9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",8.98
+S10,Ubah current_hash,kolom current_hash,21,7,DONATION,1,0,"K1: #7 HASH_MISMATCH, #10 PREV_LINK_BROKEN",16.28
+S10,Ubah current_hash,kolom current_hash,22,9,EXPENSE,1,0,"K2: #9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",7.53
+S10,Ubah current_hash,kolom current_hash,23,10,DONATION,1,0,"K1: #10 HASH_MISMATCH, #11 PREV_LINK_BROKEN",15.17
+S10,Ubah current_hash,kolom current_hash,24,5,EXPENSE,1,0,"K2: #5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",13.55
+S10,Ubah current_hash,kolom current_hash,25,2,DONATION,1,0,"K2: #2 HASH_MISMATCH, #4 PREV_LINK_BROKEN",13.39
+S10,Ubah current_hash,kolom current_hash,26,6,DONATION,1,0,"K1: #6 HASH_MISMATCH, #7 PREV_LINK_BROKEN",11.54
+S10,Ubah current_hash,kolom current_hash,27,5,EXPENSE,1,0,"K2: #5 HASH_MISMATCH, #6 PREV_LINK_BROKEN",15.47
+S10,Ubah current_hash,kolom current_hash,28,9,DONATION,1,0,"K1: #9 HASH_MISMATCH, #10 PREV_LINK_BROKEN",19.61
+S10,Ubah current_hash,kolom current_hash,29,4,DONATION,1,0,"K2: #4 HASH_MISMATCH, #5 PREV_LINK_BROKEN",17.19
+S10,Ubah current_hash,kolom current_hash,30,7,DONATION,1,0,"K2: #7 HASH_MISMATCH, #9 PREV_LINK_BROKEN",11.50
+S11,Hapus blok di tengah rantai,baris transaksi,1,4,EXPENSE,1,0,"K2: #2 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",19.57
+S11,Hapus blok di tengah rantai,baris transaksi,2,8,DONATION,1,0,"K1: #3 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",5.74
+S11,Hapus blok di tengah rantai,baris transaksi,3,4,EXPENSE,1,0,"K1: #3 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",12.07
+S11,Hapus blok di tengah rantai,baris transaksi,4,7,EXPENSE,1,0,"K1: #6 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",38.79
+S11,Hapus blok di tengah rantai,baris transaksi,5,4,EXPENSE,1,0,"K1: #2 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",10.52
+S11,Hapus blok di tengah rantai,baris transaksi,6,6,EXPENSE,1,0,"K2: #1 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",11.02
+S11,Hapus blok di tengah rantai,baris transaksi,7,4,EXPENSE,1,0,"K2: #2 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",12.13
+S11,Hapus blok di tengah rantai,baris transaksi,8,9,EXPENSE,1,0,"K2: #5 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",10.37
+S11,Hapus blok di tengah rantai,baris transaksi,9,6,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",14.76
+S11,Hapus blok di tengah rantai,baris transaksi,10,3,DONATION,1,0,"K1: #2 NEXT_LINK_BROKEN, #5 PREV_LINK_BROKEN",12.10
+S11,Hapus blok di tengah rantai,baris transaksi,11,5,DONATION,1,0,"K1: #4 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",14.88
+S11,Hapus blok di tengah rantai,baris transaksi,12,8,DONATION,1,0,"K1: #6 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",10.82
+S11,Hapus blok di tengah rantai,baris transaksi,13,9,EXPENSE,1,0,"K1: #5 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN",12.16
+S11,Hapus blok di tengah rantai,baris transaksi,14,3,DONATION,1,0,"K2: #2 NEXT_LINK_BROKEN, #9 PREV_LINK_BROKEN",12.65
+S11,Hapus blok di tengah rantai,baris transaksi,15,5,DONATION,1,0,"K1: #4 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",15.81
+S11,Hapus blok di tengah rantai,baris transaksi,16,5,EXPENSE,1,0,"K2: #2 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",10.70
+S11,Hapus blok di tengah rantai,baris transaksi,17,3,DONATION,1,0,"K1: #2 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",12.15
+S11,Hapus blok di tengah rantai,baris transaksi,18,6,EXPENSE,1,0,"K1: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",12.06
+S11,Hapus blok di tengah rantai,baris transaksi,19,5,DONATION,1,0,"K2: #4 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",11.96
+S11,Hapus blok di tengah rantai,baris transaksi,20,5,DONATION,1,0,"K2: #3 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",19.79
+S11,Hapus blok di tengah rantai,baris transaksi,21,3,DONATION,1,0,"K2: #2 NEXT_LINK_BROKEN, #4 PREV_LINK_BROKEN",12.54
+S11,Hapus blok di tengah rantai,baris transaksi,22,3,DONATION,1,0,"K2: #2 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",14.46
+S11,Hapus blok di tengah rantai,baris transaksi,23,6,DONATION,1,0,"K1: #4 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",14.44
+S11,Hapus blok di tengah rantai,baris transaksi,24,6,DONATION,1,0,"K1: #2 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",19.25
+S11,Hapus blok di tengah rantai,baris transaksi,25,6,DONATION,1,0,"K1: #5 NEXT_LINK_BROKEN, #7 PREV_LINK_BROKEN",11.22
+S11,Hapus blok di tengah rantai,baris transaksi,26,2,DONATION,1,0,"K1: #1 NEXT_LINK_BROKEN, #3 PREV_LINK_BROKEN",11.53
+S11,Hapus blok di tengah rantai,baris transaksi,27,9,EXPENSE,1,0,"K1: #7 NEXT_LINK_BROKEN, #10 PREV_LINK_BROKEN",7.31
+S11,Hapus blok di tengah rantai,baris transaksi,28,5,DONATION,1,0,"K2: #2 NEXT_LINK_BROKEN, #6 PREV_LINK_BROKEN",18.42
+S11,Hapus blok di tengah rantai,baris transaksi,29,6,DONATION,1,0,"K2: #5 NEXT_LINK_BROKEN, #8 PREV_LINK_BROKEN",12.66
+S11,Hapus blok di tengah rantai,baris transaksi,30,10,EXPENSE,1,0,"K2: #6 NEXT_LINK_BROKEN, #11 PREV_LINK_BROKEN",12.13
+L01,Ubah nama donatur,kolom donor_name,1,5,EXPENSE,0,0,semua VALID,13.44
+L01,Ubah nama donatur,kolom donor_name,2,10,EXPENSE,0,0,semua VALID,10.82
+L01,Ubah nama donatur,kolom donor_name,3,6,DONATION,0,0,semua VALID,10.43
+L01,Ubah nama donatur,kolom donor_name,4,9,DONATION,0,0,semua VALID,11.15
+L01,Ubah nama donatur,kolom donor_name,5,9,DONATION,0,0,semua VALID,10.28
+L01,Ubah nama donatur,kolom donor_name,6,6,DONATION,0,0,semua VALID,12.73
+L01,Ubah nama donatur,kolom donor_name,7,5,DONATION,0,0,semua VALID,10.13
+L01,Ubah nama donatur,kolom donor_name,8,9,DONATION,0,0,semua VALID,9.13
+L01,Ubah nama donatur,kolom donor_name,9,5,DONATION,0,0,semua VALID,10.42
+L01,Ubah nama donatur,kolom donor_name,10,9,DONATION,0,0,semua VALID,11.71
+L01,Ubah nama donatur,kolom donor_name,11,3,DONATION,0,0,semua VALID,6.14
+L01,Ubah nama donatur,kolom donor_name,12,3,DONATION,0,0,semua VALID,19.86
+L01,Ubah nama donatur,kolom donor_name,13,9,EXPENSE,0,0,semua VALID,11.91
+L01,Ubah nama donatur,kolom donor_name,14,3,EXPENSE,0,0,semua VALID,12.04
+L01,Ubah nama donatur,kolom donor_name,15,9,EXPENSE,0,0,semua VALID,13.38
+L01,Ubah nama donatur,kolom donor_name,16,7,DONATION,0,0,semua VALID,11.38
+L01,Ubah nama donatur,kolom donor_name,17,5,DONATION,0,0,semua VALID,11.92
+L01,Ubah nama donatur,kolom donor_name,18,4,DONATION,0,0,semua VALID,10.99
+L01,Ubah nama donatur,kolom donor_name,19,3,DONATION,0,0,semua VALID,11.08
+L01,Ubah nama donatur,kolom donor_name,20,8,DONATION,0,0,semua VALID,14.39
+L01,Ubah nama donatur,kolom donor_name,21,4,DONATION,0,0,semua VALID,11.74
+L01,Ubah nama donatur,kolom donor_name,22,5,DONATION,0,0,semua VALID,13.12
+L01,Ubah nama donatur,kolom donor_name,23,3,DONATION,0,0,semua VALID,11.95
+L01,Ubah nama donatur,kolom donor_name,24,5,DONATION,0,0,semua VALID,12.45
+L01,Ubah nama donatur,kolom donor_name,25,3,DONATION,0,0,semua VALID,13.17
+L01,Ubah nama donatur,kolom donor_name,26,6,DONATION,0,0,semua VALID,10.59
+L01,Ubah nama donatur,kolom donor_name,27,9,DONATION,0,0,semua VALID,13.07
+L01,Ubah nama donatur,kolom donor_name,28,4,EXPENSE,0,0,semua VALID,12.48
+L01,Ubah nama donatur,kolom donor_name,29,3,DONATION,0,0,semua VALID,10.76
+L01,Ubah nama donatur,kolom donor_name,30,4,DONATION,0,0,semua VALID,10.30
+L02,Ubah pesan / uraian transaksi,kolom donor_message,1,4,EXPENSE,0,0,semua VALID,12.28
+L02,Ubah pesan / uraian transaksi,kolom donor_message,2,3,DONATION,0,0,semua VALID,11.39
+L02,Ubah pesan / uraian transaksi,kolom donor_message,3,7,EXPENSE,0,0,semua VALID,21.38
+L02,Ubah pesan / uraian transaksi,kolom donor_message,4,3,DONATION,0,0,semua VALID,10.85
+L02,Ubah pesan / uraian transaksi,kolom donor_message,5,8,EXPENSE,0,0,semua VALID,13.09
+L02,Ubah pesan / uraian transaksi,kolom donor_message,6,2,DONATION,0,0,semua VALID,10.35
+L02,Ubah pesan / uraian transaksi,kolom donor_message,7,3,EXPENSE,0,0,semua VALID,11.66
+L02,Ubah pesan / uraian transaksi,kolom donor_message,8,4,EXPENSE,0,0,semua VALID,10.74
+L02,Ubah pesan / uraian transaksi,kolom donor_message,9,4,DONATION,0,0,semua VALID,12.70
+L02,Ubah pesan / uraian transaksi,kolom donor_message,10,5,EXPENSE,0,0,semua VALID,12.22
+L02,Ubah pesan / uraian transaksi,kolom donor_message,11,5,DONATION,0,0,semua VALID,12.39
+L02,Ubah pesan / uraian transaksi,kolom donor_message,12,7,DONATION,0,0,semua VALID,16.57
+L02,Ubah pesan / uraian transaksi,kolom donor_message,13,9,EXPENSE,0,0,semua VALID,11.41
+L02,Ubah pesan / uraian transaksi,kolom donor_message,14,4,DONATION,0,0,semua VALID,11.97
+L02,Ubah pesan / uraian transaksi,kolom donor_message,15,6,DONATION,0,0,semua VALID,10.91
+L02,Ubah pesan / uraian transaksi,kolom donor_message,16,7,DONATION,0,0,semua VALID,8.46
+L02,Ubah pesan / uraian transaksi,kolom donor_message,17,6,EXPENSE,0,0,semua VALID,11.33
+L02,Ubah pesan / uraian transaksi,kolom donor_message,18,7,DONATION,0,0,semua VALID,11.97
+L02,Ubah pesan / uraian transaksi,kolom donor_message,19,9,EXPENSE,0,0,semua VALID,11.04
+L02,Ubah pesan / uraian transaksi,kolom donor_message,20,6,EXPENSE,0,0,semua VALID,11.08
+L02,Ubah pesan / uraian transaksi,kolom donor_message,21,5,DONATION,0,0,semua VALID,14.43
+L02,Ubah pesan / uraian transaksi,kolom donor_message,22,3,EXPENSE,0,0,semua VALID,9.49
+L02,Ubah pesan / uraian transaksi,kolom donor_message,23,4,DONATION,0,0,semua VALID,11.04
+L02,Ubah pesan / uraian transaksi,kolom donor_message,24,4,EXPENSE,0,0,semua VALID,10.77
+L02,Ubah pesan / uraian transaksi,kolom donor_message,25,5,DONATION,0,0,semua VALID,10.43
+L02,Ubah pesan / uraian transaksi,kolom donor_message,26,8,DONATION,0,0,semua VALID,13.23
+L02,Ubah pesan / uraian transaksi,kolom donor_message,27,9,DONATION,0,0,semua VALID,12.73
+L02,Ubah pesan / uraian transaksi,kolom donor_message,28,9,EXPENSE,0,0,semua VALID,11.52
+L02,Ubah pesan / uraian transaksi,kolom donor_message,29,6,EXPENSE,0,0,semua VALID,11.84
+L02,Ubah pesan / uraian transaksi,kolom donor_message,30,3,DONATION,0,0,semua VALID,12.66
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,1,11,DONATION,0,0,semua VALID,12.29
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,2,11,DONATION,0,0,semua VALID,12.05
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,3,11,EXPENSE,0,0,semua VALID,13.72
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,4,11,DONATION,0,0,semua VALID,13.85
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,5,11,EXPENSE,0,0,semua VALID,18.09
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,6,11,DONATION,0,0,semua VALID,11.02
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,7,10,DONATION,0,0,semua VALID,9.36
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,8,10,DONATION,0,0,semua VALID,13.95
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,9,10,DONATION,0,0,semua VALID,12.20
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,10,11,EXPENSE,0,0,semua VALID,10.21
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,11,11,DONATION,0,0,semua VALID,11.11
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,12,11,EXPENSE,0,0,semua VALID,19.01
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,13,11,DONATION,0,0,semua VALID,14.78
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,14,11,EXPENSE,0,0,semua VALID,12.21
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,15,11,DONATION,0,0,semua VALID,12.27
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,16,11,DONATION,0,0,semua VALID,10.46
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,17,11,EXPENSE,0,0,semua VALID,11.32
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,18,11,DONATION,0,0,semua VALID,12.12
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,19,11,DONATION,0,0,semua VALID,11.62
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,20,11,DONATION,0,0,semua VALID,11.97
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,21,11,EXPENSE,0,0,semua VALID,13.01
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,22,11,DONATION,0,0,semua VALID,15.87
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,23,11,EXPENSE,0,0,semua VALID,10.78
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,24,11,DONATION,0,0,semua VALID,13.60
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,25,11,DONATION,0,0,semua VALID,12.99
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,26,11,DONATION,0,0,semua VALID,11.55
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,27,10,EXPENSE,0,0,semua VALID,11.81
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,28,11,EXPENSE,0,0,semua VALID,11.63
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,29,10,DONATION,0,0,semua VALID,11.32
+L03,Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya,amount + current_hash,30,11,DONATION,0,0,semua VALID,11.93
+L04,Hapus blok terakhir kampanye,baris transaksi,1,11,DONATION,0,0,semua VALID,13.23
+L04,Hapus blok terakhir kampanye,baris transaksi,2,10,DONATION,0,0,semua VALID,10.54
+L04,Hapus blok terakhir kampanye,baris transaksi,3,10,DONATION,0,0,semua VALID,11.14
+L04,Hapus blok terakhir kampanye,baris transaksi,4,11,DONATION,0,0,semua VALID,12.07
+L04,Hapus blok terakhir kampanye,baris transaksi,5,11,EXPENSE,0,0,semua VALID,9.43
+L04,Hapus blok terakhir kampanye,baris transaksi,6,11,DONATION,0,0,semua VALID,10.28
+L04,Hapus blok terakhir kampanye,baris transaksi,7,11,DONATION,0,0,semua VALID,21.74
+L04,Hapus blok terakhir kampanye,baris transaksi,8,11,EXPENSE,0,0,semua VALID,9.73
+L04,Hapus blok terakhir kampanye,baris transaksi,9,11,EXPENSE,0,0,semua VALID,8.84
+L04,Hapus blok terakhir kampanye,baris transaksi,10,11,DONATION,0,0,semua VALID,11.83
+L04,Hapus blok terakhir kampanye,baris transaksi,11,11,DONATION,0,0,semua VALID,15.05
+L04,Hapus blok terakhir kampanye,baris transaksi,12,11,DONATION,0,0,semua VALID,10.35
+L04,Hapus blok terakhir kampanye,baris transaksi,13,11,DONATION,0,0,semua VALID,17.48
+L04,Hapus blok terakhir kampanye,baris transaksi,14,10,DONATION,0,0,semua VALID,8.21
+L04,Hapus blok terakhir kampanye,baris transaksi,15,11,EXPENSE,0,0,semua VALID,10.23
+L04,Hapus blok terakhir kampanye,baris transaksi,16,11,EXPENSE,0,0,semua VALID,14.62
+L04,Hapus blok terakhir kampanye,baris transaksi,17,11,DONATION,0,0,semua VALID,12.38
+L04,Hapus blok terakhir kampanye,baris transaksi,18,10,DONATION,0,0,semua VALID,11.14
+L04,Hapus blok terakhir kampanye,baris transaksi,19,11,DONATION,0,0,semua VALID,10.11
+L04,Hapus blok terakhir kampanye,baris transaksi,20,11,DONATION,0,0,semua VALID,10.48
+L04,Hapus blok terakhir kampanye,baris transaksi,21,11,DONATION,0,0,semua VALID,14.61
+L04,Hapus blok terakhir kampanye,baris transaksi,22,10,EXPENSE,0,0,semua VALID,8.00
+L04,Hapus blok terakhir kampanye,baris transaksi,23,10,DONATION,0,0,semua VALID,9.34
+L04,Hapus blok terakhir kampanye,baris transaksi,24,10,EXPENSE,0,0,semua VALID,12.31
+L04,Hapus blok terakhir kampanye,baris transaksi,25,11,EXPENSE,0,0,semua VALID,9.45
+L04,Hapus blok terakhir kampanye,baris transaksi,26,11,DONATION,0,0,semua VALID,12.37
+L04,Hapus blok terakhir kampanye,baris transaksi,27,11,DONATION,0,0,semua VALID,18.08
+L04,Hapus blok terakhir kampanye,baris transaksi,28,11,DONATION,0,0,semua VALID,22.18
+L04,Hapus blok terakhir kampanye,baris transaksi,29,10,EXPENSE,0,0,semua VALID,10.89
+L04,Hapus blok terakhir kampanye,baris transaksi,30,11,DONATION,0,0,semua VALID,11.99
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,1,6,DONATION,0,0,semua VALID,9.78
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,2,7,EXPENSE,0,0,semua VALID,15.98
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,3,2,DONATION,0,0,semua VALID,12.06
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,4,10,EXPENSE,0,0,semua VALID,12.03
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,5,6,DONATION,0,0,semua VALID,13.06
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,6,5,EXPENSE,0,0,semua VALID,9.95
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,7,10,DONATION,0,0,semua VALID,11.62
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,8,3,DONATION,0,0,semua VALID,10.22
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,9,5,DONATION,0,0,semua VALID,12.27
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,10,8,DONATION,0,0,semua VALID,10.82
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,11,2,DONATION,0,0,semua VALID,10.96
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,12,2,DONATION,0,0,semua VALID,8.30
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,13,6,DONATION,0,0,semua VALID,13.64
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,14,4,DONATION,0,0,semua VALID,13.12
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,15,9,DONATION,0,0,semua VALID,13.23
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,16,8,DONATION,0,0,semua VALID,11.35
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,17,8,DONATION,0,0,semua VALID,14.06
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,18,10,DONATION,0,0,semua VALID,10.55
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,19,7,DONATION,0,0,semua VALID,18.00
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,20,3,DONATION,0,0,semua VALID,8.97
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,21,3,EXPENSE,0,0,semua VALID,11.06
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,22,3,DONATION,0,0,semua VALID,10.20
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,23,6,DONATION,0,0,semua VALID,10.39
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,24,4,EXPENSE,0,0,semua VALID,9.82
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,25,8,EXPENSE,0,0,semua VALID,11.64
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,26,3,DONATION,0,0,semua VALID,11.20
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,27,7,DONATION,0,0,semua VALID,10.40
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,28,3,DONATION,0,0,semua VALID,9.93
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,29,6,EXPENSE,0,0,semua VALID,9.70
+L05,Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu,seluruh rantai sesudahnya,30,3,DONATION,0,0,semua VALID,10.20

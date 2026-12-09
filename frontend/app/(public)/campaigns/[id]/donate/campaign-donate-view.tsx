@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useState } from "react";
+import RedFlagBanner, { isRedFlag } from "@/components/red-flag-banner";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -105,6 +106,9 @@ export default function DonateView({ params, campaign }: { params: { id: string 
   // State Proses & Error
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Kampanye red flag: donatur wajib menyatakan sudah membaca peringatan
+  const redFlag = isRedFlag(campaign.ledger_integrity);
+  const [riskAccepted, setRiskAccepted] = useState(false);
 
   // Format angka ke format Rupiah
   const formatRupiah = (num: number) => {
@@ -117,12 +121,13 @@ export default function DonateView({ params, campaign }: { params: { id: string 
 
   const currentAmount = Number(customAmount.replace(/\D/g, "")) || 0;
   const isAmountValid = currentAmount >= 10000;
+  const canDonate = isAmountValid && (!redFlag || riskAccepted);
 
   const handleDonateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
-    if (!isAmountValid || isSubmitting) return;
+    if (!canDonate || isSubmitting) return;
 
     if (!isAnonymous && !donorName.trim()) {
       setErrorMessage("Nama donatur wajib diisi atau pilih 'Sembunyikan nama saya'");
@@ -587,12 +592,29 @@ export default function DonateView({ params, campaign }: { params: { id: string 
             </div>
           )}
 
+          {redFlag && (
+            <div className="space-y-3">
+              <RedFlagBanner integrity={campaign.ledger_integrity} campaignId={campaign.proposal_id} />
+              <label className="flex items-start gap-3 cursor-pointer select-none text-xs text-neutral-800">
+                <input
+                  type="checkbox"
+                  checked={riskAccepted}
+                  onChange={(e) => setRiskAccepted(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-red-600 cursor-pointer"
+                />
+                <span>
+                  Saya sudah membaca peringatan di atas dan tetap ingin berdonasi ke kampanye ini.
+                </span>
+              </label>
+            </div>
+          )}
+
           {/* Tombol Primer Dinamis */}
           <button
             type="submit"
-            disabled={!isAmountValid || isSubmitting}
+            disabled={!canDonate || isSubmitting}
             className={`w-full py-4 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 transition-all shadow-sm ${
-              isAmountValid && !isSubmitting
+              canDonate && !isSubmitting
                 ? "bg-neutral-900 text-white hover:bg-neutral-800 hover:shadow-md cursor-pointer active:scale-[0.99]"
                 : "bg-neutral-200 text-neutral-400 cursor-not-allowed border border-neutral-300"
             }`}

@@ -96,7 +96,7 @@ Kampanye yang ditolak model **tetap 201** dengan `status: "rejected"`. Tampilkan
 | `GET /transactions/ledger` | khusus takmir, transaksi dari semua masjidnya |
 | `GET /campaigns/{id}/ledger` | **baru**, publik tanpa login: mutasi kas (DONATION/EXPENSE) satu kampanye `active` / `funded`, urut blok terlama → terbaru; tanpa `donor_contact` dan `user_id`; kampanye lain 404 `CAMPAIGN_NOT_FOUND` |
 | `POST /campaigns/{id}/expenses` | **baru**, khusus takmir pemilik kampanye `active` / `funded`: pencairan kas, multipart `description` (3–300 karakter), `amount` (min. Rp 10.000, maks. saldo kampanye), `receipt` (foto nota JPG/PNG, maks. 10 MB). SHA-256 file nota disimpan sebagai `receipt_hash` (r_N) dan blok `EXPENSE` masuk rantai. Error: 400 `WITHDRAWAL_BELOW_MINIMUM` / `INSUFFICIENT_BALANCE`, 404 `CAMPAIGN_NOT_FOUND`, 409 `CAMPAIGN_NOT_ELIGIBLE`, 422 `RECEIPT_REQUIRED` / `PHOTO_INVALID` |
-| `GET /campaigns/{id}/ledger/verify` | **baru**, publik: menghitung ulang hash tiap blok kampanye dan memeriksa tautannya ke blok global sebelum & sesudahnya. Status per blok: `VALID`, `LEGACY` (blok lama, hash tidak dapat dihitung ulang), `HASH_MISMATCH`, `PREV_LINK_BROKEN`, `NEXT_LINK_BROKEN`, `RECEIPT_MISMATCH` (file nota diganti), `RECEIPT_MISSING` (file nota hilang). Kampanye tidak publik 404 `CAMPAIGN_NOT_FOUND` |
+| `GET /campaigns/{id}/ledger/verify` | **baru**, publik: menghitung ulang hash tiap blok kampanye dan memeriksa tautannya ke blok sebelum & sesudahnya **di kampanye yang sama**; respons blok menambah `previous_block_id` dan `next_block_id`. Status per blok: `VALID`, `LEGACY` (blok lama, hash tidak dapat dihitung ulang), `HASH_MISMATCH`, `PREV_LINK_BROKEN`, `NEXT_LINK_BROKEN`, `RECEIPT_MISMATCH` (file nota diganti), `RECEIPT_MISSING` (file nota hilang). Kampanye tidak publik 404 `CAMPAIGN_NOT_FOUND` |
 
 Hash blok baru (`hash_version = 2`) dihitung dari kolom yang tersimpan, sehingga dapat dihitung ulang oleh siapa pun:
 
@@ -105,6 +105,10 @@ current_hash = SHA-256("v2|ledger_id|YYYY-MM-DDTHH:MM:SS.ffffffZ|proposal_id|tra
 ```
 
 Waktu adalah kolom `timestamp` (UTC) yang kini diisi backend dengan waktu yang persis ikut di-hash. Respons ledger publik menambah field `hash_version` (`null` untuk blok lama). Kolom `hash_version` ditambahkan otomatis ke DB yang sudah ada saat startup.
+
+**Rantai per kampanye.** `previous_hash` sebuah blok = `current_hash` blok sebelumnya pada kampanye yang sama; blok pertama kampanye menunjuk genesis (`000…0`). `ledger_id` tetap nomor urut global yang ikut di-hash. Manipulasi satu kampanye hanya memutus rantai kampanye itu, sehingga kampanye lain tidak ikut tertuduh.
+
+**Red flag.** Respons kampanye (`GET /campaigns`, `GET /campaigns/{id}`, `GET /campaigns/mine`, `/mine/all`, `/mine/{id}`, `PATCH /campaigns/{id}/end`) menambah `ledger_integrity` untuk kampanye `active` / `funded` (lainnya `null`): `is_valid`, `total_blocks`, `broken_blocks`, `first_broken_block`, `checked_at`. `is_valid: false` = red flag. Donasi ke kampanye red flag **tetap diterima**; frontend memperingatkan donatur dan meminta konfirmasi.
 | `POST /transaction/donate` | `amount` integer; kampanye tidak publik 404, sudah selesai 409, < 10.000 400 |
 | `GET /uploads/...` | baru: menyajikan foto kampanye |
 

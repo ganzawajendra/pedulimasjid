@@ -35,6 +35,15 @@ export type CampaignPhoto = {
   p_rusak: number | null;
 };
 
+/** Ringkasan integritas rantai mutasi kas satu kampanye. is_valid false = red flag. */
+export type LedgerIntegrity = {
+  is_valid: boolean;
+  total_blocks: number;
+  broken_blocks: number;
+  first_broken_block: number | null;
+  checked_at: string;
+};
+
 export type Campaign = {
   proposal_id: number;
   mosque_id: number;
@@ -45,6 +54,8 @@ export type Campaign = {
   end_date: string;
   status: CampaignStatus;
   created_at: string;
+  /** Hanya kampanye active / funded; null untuk status lain. */
+  ledger_integrity?: LedgerIntegrity | null;
   mosque?: Mosque | null;
   // Hasil ML
   p_masjid: number | null;
@@ -91,7 +102,9 @@ export type BlockVerification = {
   payload: string | null;
   stored_hash: string;
   recomputed_hash: string | null;
+  previous_block_id: number | null;
   expected_previous_hash: string | null;
+  next_block_id: number | null;
   next_block_previous_hash: string | null;
 };
 
@@ -172,6 +185,16 @@ export const getCampaignLedger = cache(async (id: string): Promise<PublicLedgerE
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
+  }
+})
+
+/** Verifikasi rantai hash kampanye publik. null bila kampanye tidak publik / backend tak terjangkau. */
+export const getLedgerVerification = cache(async (id: string): Promise<LedgerVerification | null> => {
+  try {
+    return await apiFetch<LedgerVerification>(`/campaigns/${encodeURIComponent(id)}/ledger/verify`, { auth: false });
+  } catch (err) {
+    console.warn("[getLedgerVerification] gagal:", err);
+    return null;
   }
 })
 
