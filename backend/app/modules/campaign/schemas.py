@@ -3,6 +3,8 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict
 
+from app.modules.transaction.schemas import LedgerIntegrity
+
 from app.modules.mosque.schemas import MosqueResponse
 
 ProposalStatusType = Literal["pending", "active", "rejected", "funded"]
@@ -35,5 +37,8 @@ class ProposalResponse(BaseModel):
     rejected_by: Optional[Literal["model_a", "model_b"]] = None
     rejection_reason: Optional[str] = None
     photos: List[ProposalPhotoResponse] = []
+
+    # Integritas rantai mutasi kas (hanya kampanye active / funded). is_valid False = red flag.
+    ledger_integrity: Optional[LedgerIntegrity] = None
 
     model_config = ConfigDict(from_attributes=True)

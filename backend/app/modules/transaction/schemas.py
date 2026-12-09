@@ -61,8 +61,10 @@ class BlockVerification(BaseModel):
     payload: Optional[str] = None  # teks persis yang di-hash (hanya blok versi baru)
     stored_hash: str
     recomputed_hash: Optional[str] = None
-    expected_previous_hash: Optional[str] = None  # current_hash blok global sebelumnya
-    next_block_previous_hash: Optional[str] = None  # previous_hash blok global sesudahnya
+    previous_block_id: Optional[int] = None  # blok sebelumnya di kampanye yang sama
+    expected_previous_hash: Optional[str] = None  # current_hash blok sebelumnya (atau genesis)
+    next_block_id: Optional[int] = None  # blok sesudahnya di kampanye yang sama
+    next_block_previous_hash: Optional[str] = None  # previous_hash blok sesudahnya
 
 
 class LedgerVerificationResponse(BaseModel):
@@ -74,6 +76,15 @@ class LedgerVerificationResponse(BaseModel):
     checked_at: datetime
     message: str
     blocks: List[BlockVerification]
+
+
+class LedgerIntegrity(BaseModel):
+    """Ringkasan integritas rantai satu kampanye. is_valid False = red flag."""
+    is_valid: bool
+    total_blocks: int
+    broken_blocks: int
+    first_broken_block: Optional[int] = None
+    checked_at: datetime
 
 
 class DonationCreate(BaseModel):

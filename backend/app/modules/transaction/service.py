@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import Dict, Iterable, List, Optional, Sequence
 
 from app.core.clock import today_wib
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError, UnprocessableError
@@ -16,7 +16,12 @@ from app.modules.transaction.hash_chain import (
 )
 from app.modules.transaction.models import TransactionLedger
 from app.modules.transaction.repository import LedgerRepository
-from app.modules.transaction.schemas import BlockVerification, DonationCreate, LedgerVerificationResponse
+from app.modules.transaction.schemas import (
+    BlockVerification,
+    DonationCreate,
+    LedgerIntegrity,
+    LedgerVerificationResponse,
+)
 
 NO_RECEIPT = "NO_RECEIPT"
 MIN_DONATION = 10_000
@@ -25,6 +30,8 @@ RECEIPT_SUBDIR = "receipts"
 ANONYMOUS_NAME = "Hamba Allah"
 # Sama dengan kampanye yang tampil di endpoint publik kampanye
 PUBLIC_STATUSES = (ProposalStatus.ACTIVE, ProposalStatus.FUNDED)
+# Status blok yang tidak menandakan manipulasi
+OK_STATUSES = ("VALID", "LEGACY")
 
 
 @dataclass(frozen=True)
@@ -48,27 +55,20 @@ class TransactionService:
         return self.ledger.list_for_proposal(proposal_id)
 
     def verify_public_campaign(self, proposal_id: int) -> LedgerVerificationResponse:
-        """Hitung ulang hash tiap blok kampanye dan periksa tautannya di rantai global.
-
-        Tiap blok diperiksa terhadap blok global sebelum (ledger_id - 1) dan sesudahnya
-        (ledger_id + 1). Tautan ke blok sesudahnya yang membuat penggantian hash ketahuan:
-        bila nominal diubah lalu current_hash dihitung ulang, previous_hash blok berikutnya
-        tidak lagi cocok.
-        """
+        """Hitung ulang hash tiap blok kampanye dan periksa tautan rantai kampanye itu."""
         self._ensure_public(proposal_id)
-        entries = self.ledger.list_for_proposal(proposal_id)
-        neighbors = self.ledger.get_by_ids(
-            [e.ledger_id - 1 for e in entries if e.ledger_id > 1] + [e.ledger_id + 1 for e in entries]
-        )
-        blocks = [self._verify_block(e, neighbors, self.receipts) for e in entries]
+        blocks = verify_chain(self.ledger.list_for_proposal(proposal_id), self.receipts)
 
-        broken = [b for b in blocks if b.status not in ("VALID", "LEGACY")]
+        broken = [b for b in blocks if b.status not in OK_STATUSES]
         verified = sum(b.status == "VALID" for b in blocks)
         legacy = sum(b.status == "LEGACY" for b in blocks)
         if not blocks:
             message = "Belum ada blok transaksi pada kampanye ini."
         elif broken:
-            message = f"Ditemukan {len(broken)} blok yang tidak cocok, mulai blok #{broken[0].ledger_id}."
+            message = (
+                f"Ditemukan {len(broken)} blok yang tidak cocok, mulai blok #{broken[0].ledger_id}. "
+                "Data mutasi kas kampanye ini telah diubah di luar aplikasi."
+            )
         elif legacy:
             message = (
                 (f"{verified} blok cocok setelah dihitung ulang. " if verified else "Tautan rantai utuh. ")
@@ -87,71 +87,24 @@ class TransactionService:
             blocks=blocks,
         )
 
-    @staticmethod
-    def _verify_block(e: TransactionLedger, neighbors: dict, receipts: PhotoStorage) -> BlockVerification:
-        prev = neighbors.get(e.ledger_id - 1)
-        nxt = neighbors.get(e.ledger_id + 1)
-        expected_prev = GENESIS_HASH if e.ledger_id == 1 else (prev.current_hash if prev else None)
-        common = dict(
-            ledger_id=e.ledger_id,
-            hash_version=e.hash_version,
-            stored_hash=e.current_hash,
-            expected_previous_hash=expected_prev,
-            next_block_previous_hash=nxt.previous_hash if nxt else None,
-        )
-
-        payload = recomputed = None
-        if e.hash_version == HASH_VERSION:
-            payload = block_payload(
-                index=e.ledger_id,
-                timestamp=e.timestamp,
-                proposal_id=e.proposal_id,
-                transaction_type=e.transaction_type,
-                amount=e.amount,
-                receipt_hash=e.receipt_hash or NO_RECEIPT,
-                previous_hash=e.previous_hash,
+    def integrity_of(self, proposal_ids: Iterable[int]) -> Dict[int, LedgerIntegrity]:
+        """Ringkasan integritas rantai beberapa kampanye sekaligus (untuk red flag)."""
+        ids = list(set(proposal_ids))
+        by_campaign: Dict[int, List[TransactionLedger]] = {pid: [] for pid in ids}
+        for e in self.ledger.list_for_proposals(ids):
+            by_campaign[e.proposal_id].append(e)
+        now = utc_now()
+        out = {}
+        for pid, entries in by_campaign.items():
+            broken = [b for b in verify_chain(entries, self.receipts) if b.status not in OK_STATUSES]
+            out[pid] = LedgerIntegrity(
+                is_valid=not broken,
+                total_blocks=len(entries),
+                broken_blocks=len(broken),
+                first_broken_block=broken[0].ledger_id if broken else None,
+                checked_at=now,
             )
-            recomputed = sha256_hex(payload)
-        common.update(payload=payload, recomputed_hash=recomputed)
-
-        if expected_prev is None:
-            return BlockVerification(
-                **common, status="PREV_LINK_BROKEN",
-                reason=f"Blok #{e.ledger_id - 1} sebelumnya tidak ditemukan (kemungkinan dihapus).",
-            )
-        if e.previous_hash != expected_prev:
-            return BlockVerification(
-                **common, status="PREV_LINK_BROKEN",
-                reason=f"previous_hash tidak sama dengan current_hash blok #{e.ledger_id - 1}.",
-            )
-        if recomputed is not None and recomputed != e.current_hash:
-            return BlockVerification(
-                **common, status="HASH_MISMATCH",
-                reason="Hash yang dihitung ulang dari isi blok berbeda dengan hash tersimpan. Isi blok telah berubah.",
-            )
-        if nxt is not None and nxt.previous_hash != e.current_hash:
-            return BlockVerification(
-                **common, status="NEXT_LINK_BROKEN",
-                reason=f"previous_hash blok #{nxt.ledger_id} tidak menunjuk ke hash blok ini. Hash blok ini telah diganti.",
-            )
-        if e.receipt_photo_url:
-            file_bytes = receipts.read(e.receipt_photo_url)
-            if file_bytes is None:
-                return BlockVerification(
-                    **common, status="RECEIPT_MISSING",
-                    reason="File foto nota tidak ditemukan di server.",
-                )
-            if hash_file_bytes(file_bytes) != e.receipt_hash:
-                return BlockVerification(
-                    **common, status="RECEIPT_MISMATCH",
-                    reason="Hash file foto nota berbeda dengan receipt_hash blok. File nota telah diganti.",
-                )
-        if recomputed is None:
-            return BlockVerification(
-                **common, status="LEGACY",
-                reason="Blok lama: tautan rantai cocok, tetapi hash tidak dapat dihitung ulang.",
-            )
-        return BlockVerification(**common, status="VALID", reason="Hash dihitung ulang cocok dan tautan rantai utuh.")
+        return out
 
     def _ensure_public(self, proposal_id: int) -> None:
         if not self.ledger.proposal_exists_with_status(proposal_id, PUBLIC_STATUSES):
@@ -221,10 +174,12 @@ class TransactionService:
 
     def _seal(self, entry: TransactionLedger) -> None:
         """Isi indeks, waktu, previous_hash, dan current_hash (rumus H_N) untuk blok baru."""
+        # Rantai per kampanye: H_N-1 = hash blok terakhir pada kampanye yang sama.
+        prev = self.ledger.last_for_proposal(entry.proposal_id)
+        entry.previous_hash = prev.current_hash if prev else GENESIS_HASH
+        # ledger_id (i_N) tetap nomor urut global dan diisi eksplisit = indeks yang di-hash.
+        # Dua transaksi yang membaca blok terakhir yang sama bentrok di primary key.
         last = self.ledger.last()
-        entry.previous_hash = last.current_hash if last else GENESIS_HASH
-        # ledger_id diisi eksplisit = indeks yang di-hash. Dua transaksi yang membaca blok
-        # terakhir yang sama akan bentrok di primary key, bukan membuat rantai bercabang.
         entry.ledger_id = (last.ledger_id + 1) if last else 1
         entry.timestamp = utc_now()
         entry.hash_version = HASH_VERSION
@@ -239,3 +194,86 @@ class TransactionService:
                 previous_hash=entry.previous_hash,
             )
         )
+
+
+# --------------------------------------------------------------------- verifikasi
+def verify_chain(entries: Sequence[TransactionLedger], receipts: PhotoStorage) -> List[BlockVerification]:
+    """Verifikasi rantai SATU kampanye. entries = semua blok kampanye itu, urut ledger_id.
+
+    Tiap blok diperiksa terhadap blok sebelum dan sesudahnya DI KAMPANYE YANG SAMA:
+    - previous_hash harus sama dengan current_hash blok sebelumnya (blok pertama: genesis);
+    - hash dihitung ulang dari isi blok harus sama dengan current_hash;
+    - previous_hash blok sesudahnya harus menunjuk ke blok ini (menangkap hash yang dihitung ulang);
+    - SHA-256 file nota harus sama dengan receipt_hash.
+    """
+    return [
+        _verify_block(e, entries[i - 1] if i > 0 else None, entries[i + 1] if i + 1 < len(entries) else None, receipts)
+        for i, e in enumerate(entries)
+    ]
+
+
+def _verify_block(
+    e: TransactionLedger,
+    prev: Optional[TransactionLedger],
+    nxt: Optional[TransactionLedger],
+    receipts: PhotoStorage,
+) -> BlockVerification:
+    expected_prev = prev.current_hash if prev else GENESIS_HASH
+    common = dict(
+        ledger_id=e.ledger_id,
+        hash_version=e.hash_version,
+        stored_hash=e.current_hash,
+        previous_block_id=prev.ledger_id if prev else None,
+        expected_previous_hash=expected_prev,
+        next_block_id=nxt.ledger_id if nxt else None,
+        next_block_previous_hash=nxt.previous_hash if nxt else None,
+    )
+
+    payload = recomputed = None
+    if e.hash_version == HASH_VERSION:
+        payload = block_payload(
+            index=e.ledger_id,
+            timestamp=e.timestamp,
+            proposal_id=e.proposal_id,
+            transaction_type=e.transaction_type,
+            amount=e.amount,
+            receipt_hash=e.receipt_hash or NO_RECEIPT,
+            previous_hash=e.previous_hash,
+        )
+        recomputed = sha256_hex(payload)
+    common.update(payload=payload, recomputed_hash=recomputed)
+
+    if e.previous_hash != expected_prev:
+        where = f"blok #{prev.ledger_id}" if prev else "nilai awal rantai (genesis)"
+        return BlockVerification(
+            **common, status="PREV_LINK_BROKEN",
+            reason=f"previous_hash tidak sama dengan hash {where}. Ada blok sebelumnya yang dihapus atau diubah.",
+        )
+    if recomputed is not None and recomputed != e.current_hash:
+        return BlockVerification(
+            **common, status="HASH_MISMATCH",
+            reason="Hash yang dihitung ulang dari isi blok berbeda dengan hash tersimpan. Isi blok telah berubah.",
+        )
+    if nxt is not None and nxt.previous_hash != e.current_hash:
+        return BlockVerification(
+            **common, status="NEXT_LINK_BROKEN",
+            reason=f"previous_hash blok #{nxt.ledger_id} tidak menunjuk ke hash blok ini. Hash blok ini telah diganti.",
+        )
+    if e.receipt_photo_url:
+        file_bytes = receipts.read(e.receipt_photo_url)
+        if file_bytes is None:
+            return BlockVerification(
+                **common, status="RECEIPT_MISSING",
+                reason="File foto nota tidak ditemukan di server.",
+            )
+        if hash_file_bytes(file_bytes) != e.receipt_hash:
+            return BlockVerification(
+                **common, status="RECEIPT_MISMATCH",
+                reason="Hash file foto nota berbeda dengan receipt_hash blok. File nota telah diganti.",
+            )
+    if recomputed is None:
+        return BlockVerification(
+            **common, status="LEGACY",
+            reason="Blok lama: tautan rantai cocok, tetapi hash tidak dapat dihitung ulang.",
+        )
+    return BlockVerification(**common, status="VALID", reason="Hash dihitung ulang cocok dan tautan rantai utuh.")

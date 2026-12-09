@@ -14,6 +14,8 @@ from app.modules.campaign.schemas import ProposalResponse
 from app.modules.campaign.service import CampaignService, NewCampaign
 from app.modules.mosque.repository import MosqueRepository
 from app.modules.mosque.service import MosqueService
+from app.modules.transaction.router import get_transaction_service
+from app.modules.transaction.service import PUBLIC_STATUSES, TransactionService
 
 router = APIRouter(prefix="/campaigns", tags=["Campaign"])
 
@@ -51,8 +53,20 @@ def _read(upload: Optional[UploadFile]) -> Optional[RawPhoto]:
     return RawPhoto(filename=upload.filename or "foto", data=data)
 
 
-def _out(items) -> List[ProposalResponse]:
-    return [ProposalResponse.model_validate(p) for p in items]
+def _out(items, ledger: TransactionService) -> List[ProposalResponse]:
+    """Serialisasi kampanye + status integritas rantai mutasi kas (red flag)."""
+    items = list(items)
+    integrity = ledger.integrity_of(p.proposal_id for p in items if p.status in PUBLIC_STATUSES)
+    out = []
+    for p in items:
+        res = ProposalResponse.model_validate(p)
+        res.ledger_integrity = integrity.get(p.proposal_id)
+        out.append(res)
+    return out
+
+
+def _one(item, ledger: TransactionService) -> ProposalResponse:
+    return _out([item], ledger)[0]
 
 
 @router.get("", response_model=List[ProposalResponse])
@@ -60,27 +74,30 @@ def list_active_campaigns(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     service: CampaignService = Depends(get_campaign_service),
+    ledger: TransactionService = Depends(get_transaction_service),
 ):
     """Daftar kampanye aktif (publik)."""
-    return _out(service.list_public_active(skip, limit))
+    return _out(service.list_public_active(skip, limit), ledger)
 
 
 @router.get("/mine", response_model=List[ProposalResponse])
 def list_my_active_campaigns(
     current_user: User = Depends(require_takmir),
     service: CampaignService = Depends(get_campaign_service),
+    ledger: TransactionService = Depends(get_transaction_service),
 ):
     """Kampanye aktif milik takmir yang login."""
-    return _out(service.list_mine(current_user, only_active=True))
+    return _out(service.list_mine(current_user, only_active=True), ledger)
 
 
 @router.get("/mine/all", response_model=List[ProposalResponse])
 def list_all_my_campaigns(
     current_user: User = Depends(require_takmir),
     service: CampaignService = Depends(get_campaign_service),
+    ledger: TransactionService = Depends(get_transaction_service),
 ):
     """Semua kampanye milik takmir yang login (semua status)."""
-    return _out(service.list_mine(current_user, only_active=False))
+    return _out(service.list_mine(current_user, only_active=False), ledger)
 
 
 @router.get("/mine/{campaign_id}", response_model=ProposalResponse)
@@ -88,15 +105,20 @@ def get_my_campaign(
     campaign_id: int,
     current_user: User = Depends(require_takmir),
     service: CampaignService = Depends(get_campaign_service),
+    ledger: TransactionService = Depends(get_transaction_service),
 ):
     """Detail satu kampanye milik takmir (semua status, termasuk hasil ML)."""
-    return ProposalResponse.model_validate(service.get_mine(campaign_id, current_user))
+    return _one(service.get_mine(campaign_id, current_user), ledger)
 
 
 @router.get("/{campaign_id}", response_model=ProposalResponse)
-def get_public_campaign(campaign_id: int, service: CampaignService = Depends(get_campaign_service)):
-    """Detail kampanye publik (hanya status active / funded)."""
-    return ProposalResponse.model_validate(service.get_public(campaign_id))
+def get_public_campaign(
+    campaign_id: int,
+    service: CampaignService = Depends(get_campaign_service),
+    ledger: TransactionService = Depends(get_transaction_service),
+):
+    """Detail kampanye publik (hanya status active / funded), termasuk red flag integritas kas."""
+    return _one(service.get_public(campaign_id), ledger)
 
 
 @router.post("", response_model=ProposalResponse, status_code=201)
@@ -132,6 +154,7 @@ def end_campaign(
     campaign_id: int,
     current_user: User = Depends(require_takmir),
     service: CampaignService = Depends(get_campaign_service),
+    ledger: TransactionService = Depends(get_transaction_service),
 ):
     """Takmir mengakhiri kampanye aktif secara manual."""
-    return ProposalResponse.model_validate(service.end(campaign_id, current_user))
+    return _one(service.end(campaign_id, current_user), ledger)
