@@ -11,7 +11,7 @@ from datetime import date
 from typing import List, Optional
 
 from app.core.clock import today_wib
-from app.core.exceptions import BadRequestError, InternalError, NotFoundError, UnprocessableError
+from app.core.exceptions import ConflictError, BadRequestError, InternalError, NotFoundError, UnprocessableError
 from app.ml import PhotoClassifier
 from app.modules.auth.models import User
 from app.modules.campaign.models import PhotoKind, Proposal, ProposalPhoto, ProposalStatus, RejectedBy
@@ -93,6 +93,13 @@ class CampaignService:
                 "Tanggal berakhir tidak boleh sebelum hari ini.", code="END_DATE_INVALID"
             )
         self.mosques.get_owned_or_404(data.mosque_id, takmir)
+        # Satu masjid hanya boleh memiliki satu kampanye aktif (dicek sebelum model dijalankan)
+        self.campaigns.close_expired(today_wib())
+        if self.campaigns.has_active_for_mosque(data.mosque_id):
+            raise ConflictError(
+                "Masjid ini masih memiliki kampanye aktif. Akhiri kampanye tersebut sebelum mengajukan yang baru.",
+                code="ACTIVE_CAMPAIGN_EXISTS",
+            )
 
         # 1. kelengkapan foto
         if data.context_photo is None:
