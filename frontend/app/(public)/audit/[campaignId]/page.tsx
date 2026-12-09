@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCampaignLedger, getCampaignsById } from "@/lib/data";
+import { getCampaignLedger, getCampaignsById, getLedgerVerification } from "@/lib/data";
 import AuditView from "./audit-view";
 
 export default async function AuditCampaignPage({
@@ -8,10 +8,11 @@ export default async function AuditCampaignPage({
   params: Promise<{ campaignId: string }>;
 }) {
   const { campaignId } = await params;
-  const [campaign, ledger] = await Promise.all([
+  const [campaign, ledger, verification] = await Promise.all([
     getCampaignsById(campaignId),
     getCampaignLedger(campaignId),
+    getLedgerVerification(campaignId),
   ]);
   if (!campaign || ledger === null) notFound();
-  return <AuditView campaign={campaign} ledger={ledger} />;
+  return <AuditView campaign={campaign} ledger={ledger} initialVerification={verification} />;
 }

@@ -38,6 +38,7 @@ import {
   shortHash,
 } from "@/lib/campaign-ui";
 import { verifyLedgerAction } from "./actions";
+import RedFlagBanner from "@/components/red-flag-banner";
 
 type Filter = "all" | "in" | "out";
 
@@ -68,18 +69,24 @@ type LocalCheck =
 export default function AuditView({
   campaign,
   ledger,
+  initialVerification,
 }: {
   campaign: Campaign;
   ledger: PublicLedgerEntry[];
+  /** Hasil verifikasi saat halaman dimuat (null bila gagal dihubungi). */
+  initialVerification: LedgerVerification | null;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedBlock, setSelectedBlock] = useState<PublicLedgerEntry | null>(null);
   const [selectedReceipt, setSelectedReceipt] = useState<PublicLedgerEntry | null>(null);
   const [copiedHash, setCopiedHash] = useState(false);
-  const [verification, setVerification] = useState<LedgerVerification | null>(null);
+  const [verification, setVerification] = useState<LedgerVerification | null>(initialVerification);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [verifying, startVerify] = useTransition();
   const [localCheck, setLocalCheck] = useState<LocalCheck | null>(null);
+
+  // Blok sebelumnya di rantai kampanye ini (ledger urut terlama -> terbaru)
+  const prevBlockOf = new Map(ledger.map((e, i) => [e.ledger_id, i > 0 ? ledger[i - 1].ledger_id : null]));
 
   const blockResult = new Map(verification?.blocks.map((b) => [b.ledger_id, b]) ?? []);
   const selectedResult = selectedBlock ? blockResult.get(selectedBlock.ledger_id) : undefined;
@@ -206,6 +213,23 @@ export default function AuditView({
             note="Kas masuk dikurangi kas keluar"
           />
         </section>
+
+        <RedFlagBanner
+          integrity={
+            verification
+              ? {
+                  is_valid: verification.is_valid,
+                  total_blocks: verification.total_blocks,
+                  broken_blocks: verification.blocks.filter((b) => b.status !== "VALID" && b.status !== "LEGACY").length,
+                  first_broken_block:
+                    verification.blocks.find((b) => b.status !== "VALID" && b.status !== "LEGACY")?.ledger_id ?? null,
+                  checked_at: verification.checked_at,
+                }
+              : campaign.ledger_integrity
+          }
+          campaignId={campaign.proposal_id}
+          showAuditLink={false}
+        />
 
         {/* 3. VERIFIKASI RANTAI */}
         <VerificationPanel
@@ -334,6 +358,11 @@ export default function AuditView({
                               <span className="text-neutral-600 bg-neutral-100 px-1 rounded">
                                 {shortHash(e.previous_hash, 8)}
                               </span>
+                              <span className="text-[10px] text-neutral-400">
+                                {prevBlockOf.get(e.ledger_id)
+                                  ? `↳ #${String(prevBlockOf.get(e.ledger_id)).padStart(3, "0")}`
+                                  : "↳ awal"}
+                              </span>
                             </div>
                             <div className="flex items-center gap-1.5 font-bold">
                               <LinkIcon className="w-3 h-3 text-emerald-600 rotate-45" />
@@ -371,12 +400,13 @@ export default function AuditView({
             <span>Prinsip Transparansi PeduliMasjid</span>
           </div>
           <p className="text-xs text-neutral-600 leading-relaxed max-w-4xl">
-            Semua transaksi di platform berada dalam satu rantai hash. Karena itu nilai
-            &quot;Prev&quot; sebuah blok bisa merujuk ke blok kampanye lain yang tercatat tepat
-            sebelumnya. Verifikasi memeriksa tiap blok terhadap blok sebelum dan sesudahnya di
-            rantai tersebut: bila nominal diubah, hash blok tidak lagi cocok; bila hash ikut
-            dihitung ulang, tautan ke blok berikutnya yang putus. Kontak donatur tidak ditampilkan
-            untuk menjaga privasi.
+            Setiap kampanye memiliki rantai hash sendiri: nilai &quot;Prev&quot; sebuah blok adalah
+            hash blok sebelumnya pada kampanye yang sama (blok pertama menunjuk nilai awal 000…0).
+            Nomor blok adalah nomor urut transaksi di seluruh platform, sehingga bisa melompat.
+            Verifikasi dijalankan otomatis setiap halaman ini dibuka: bila nominal, waktu, atau nota
+            diubah, hash blok tidak lagi cocok; bila hash ikut dihitung ulang atau blok dihapus,
+            tautan ke blok sebelum/sesudahnya putus, dan kampanye diberi tanda red flag. Kontak
+            donatur tidak ditampilkan untuk menjaga privasi.
           </p>
         </section>
       </div>

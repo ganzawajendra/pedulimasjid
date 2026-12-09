@@ -1,7 +1,8 @@
 """Fungsi hash chain (tamper-evident ledger).
 
-Semua transaksi berada dalam SATU rantai global yang diurutkan menurut ledger_id:
-previous_hash blok N = current_hash blok N-1 (blok 1 menunjuk GENESIS_HASH).
+Setiap kampanye punya rantai sendiri, diurutkan menurut ledger_id: previous_hash sebuah
+blok = current_hash blok sebelumnya PADA KAMPANYE YANG SAMA (blok pertama kampanye menunjuk
+GENESIS_HASH). Manipulasi pada satu kampanye hanya memutus rantai kampanye itu.
 
 Versi payload:
 - None (blok lama): waktu yang di-hash tidak disimpan, jadi hash blok tidak dapat

@@ -245,7 +245,8 @@ def test_ledger_verify_detects_tampering(client, takmir, mosque_id):
     db.commit()
     db.close()
     res = verify(client, pid)
-    assert statuses(res) == {1: "VALID", 3: "PREV_LINK_BROKEN"}
+    # kedua sisi celah ditandai: #1 tidak lagi ditunjuk, #3 menunjuk hash yang hilang
+    assert statuses(res) == {1: "NEXT_LINK_BROKEN", 3: "PREV_LINK_BROKEN"}
 
 
 def test_ledger_verify_legacy_block_and_404(client, takmir, mosque_id, fake_clf):
@@ -344,3 +345,57 @@ def test_verify_detects_receipt_tampering(client, takmir, mosque_id):
     # receipt_hash di DB disesuaikan dengan file palsu: hash blok tidak lagi cocok
     tamper(2, receipt_hash=hashlib.sha256(path1.read_bytes()).hexdigest())
     assert statuses(verify(client, pid))[2] == "HASH_MISMATCH"
+
+
+# ------------------------------------------------- rantai per kampanye + red flag
+def rehash_row(row):
+    return sha256_hex(block_payload(
+        index=row.ledger_id, timestamp=row.timestamp, proposal_id=row.proposal_id,
+        transaction_type=row.transaction_type, amount=row.amount,
+        receipt_hash=row.receipt_hash, previous_hash=row.previous_hash,
+    ))
+
+
+def test_chain_is_per_campaign(client, takmir, mosque_id):
+    a = new_campaign(client, takmir, mosque_id)["proposal_id"]
+    b = new_campaign(client, takmir, mosque_id)["proposal_id"]
+    r1 = client.post("/api/v1/transaction/donate", json=donation(a)).json()
+    r2 = client.post("/api/v1/transaction/donate", json=donation(b)).json()
+    r3 = client.post("/api/v1/transaction/donate", json=donation(a)).json()
+    assert r1["previous_hash"] == "0" * 64
+    assert r2["previous_hash"] == "0" * 64  # blok pertama kampanye B menunjuk genesis
+    assert r3["previous_hash"] == r1["current_hash"]  # melompati blok kampanye B
+    blocks = verify(client, a)["blocks"]
+    assert blocks[1]["previous_block_id"] == 1 and blocks[0]["next_block_id"] == 3
+
+
+def test_tampering_flags_only_that_campaign(client, takmir, mosque_id):
+    a = new_campaign(client, takmir, mosque_id)["proposal_id"]
+    b = new_campaign(client, takmir, mosque_id)["proposal_id"]
+    for pid in (a, b, a, b, a):  # blok 1,3,5 = A; 2,4 = B (berselang-seling)
+        client.post("/api/v1/transaction/donate", json=donation(pid, amount=20_000))
+
+    # nominal blok tengah kampanye A diubah lalu hash-nya dihitung ulang
+    tamper(3, amount=9_000_000)
+    tamper(3, current_hash=rehash_row)
+    res_a, res_b = verify(client, a), verify(client, b)
+    assert not res_a["is_valid"] and statuses(res_a) == {1: "VALID", 3: "NEXT_LINK_BROKEN", 5: "PREV_LINK_BROKEN"}
+    assert res_b["is_valid"] and statuses(res_b) == {2: "VALID", 4: "VALID"}  # B tidak ikut tertuduh
+
+    # red flag ikut di daftar dan detail kampanye
+    flags = {c["proposal_id"]: c["ledger_integrity"] for c in client.get("/api/v1/campaigns").json()}
+    assert flags[a]["is_valid"] is False and flags[a]["broken_blocks"] == 2 and flags[a]["first_broken_block"] == 3
+    assert flags[b]["is_valid"] is True and flags[b]["total_blocks"] == 2
+    assert client.get(f"/api/v1/campaigns/{a}").json()["ledger_integrity"]["is_valid"] is False
+    assert client.get(f"/api/v1/campaigns/mine/{a}", headers=takmir).json()["ledger_integrity"]["is_valid"] is False
+
+    # donasi tetap diterima walau kampanye red flag (donatur hanya diperingatkan)
+    assert client.post("/api/v1/transaction/donate", json=donation(a)).status_code == 201
+
+
+def test_rejected_campaign_has_no_integrity(client, takmir, mosque_id, fake_clf):
+    fake_clf.p_mosque = 0.1
+    c = new_campaign(client, takmir, mosque_id)
+    assert c["ledger_integrity"] is None
+    mine = client.get(f"/api/v1/campaigns/mine/{c['proposal_id']}", headers=takmir).json()
+    assert mine["ledger_integrity"] is None

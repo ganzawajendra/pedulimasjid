@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useState } from "react";
+import RedFlagBanner from "@/components/red-flag-banner";
 import Link from "next/link";
 import {
   MapPin,
@@ -310,6 +311,7 @@ export default function CampaignDetailView({
 
             {/* B. Tombol Aksi Utama */}
             <div className="space-y-2.5 pt-2 border-t border-neutral-200">
+              <RedFlagBanner integrity={campaign.ledger_integrity} campaignId={campaign.proposal_id} />
               <Link
                 href={`/campaigns/${campaignId}/donate`}
                 className="w-full bg-black text-white text-sm font-semibold py-3 px-4 rounded flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors shadow-xs"

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { endCampaignAction } from "./actions";
 import Link from "next/link";
 import CampaignGallery from "@/components/campaign-gallery";
+import RedFlagBanner from "@/components/red-flag-banner";
 import {
   REJECTED_BY_LABEL,
   STATUS_LABEL,
@@ -103,6 +104,10 @@ export default function DetailCampaignMineView({
               <span>Berakhir {formatDate(campaign?.end_date)}</span>
             </div>
           </div>
+
+          {campaign && (
+            <RedFlagBanner integrity={campaign.ledger_integrity} campaignId={campaign.proposal_id} />
+          )}
 
           {/* B. Panel Penolakan (hanya untuk kampanye ditolak) */}
           {campaign?.status === "rejected" && (

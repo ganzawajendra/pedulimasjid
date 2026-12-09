@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ShieldAlert } from "lucide-react";
 
 export interface CampaignCardProps {
   id?: string | number;
@@ -11,6 +11,8 @@ export interface CampaignCardProps {
   collectedAmount: number;
   targetAmount: number;
   slug?: string;
+  /** Verifikasi hash chain kampanye ini gagal (data mutasi kas diubah). */
+  redFlag?: boolean;
 }
 
 export default function CampaignCard({
@@ -22,6 +24,7 @@ export default function CampaignCard({
   collectedAmount,
   targetAmount,
   slug = "",
+  redFlag = false,
 }: CampaignCardProps) {
   const percentage = Math.min(100, Math.round((collectedAmount / targetAmount) * 100));
 
@@ -36,7 +39,11 @@ export default function CampaignCard({
   const campaignId = id ?? slug;
 
   return (
-    <div className="flex flex-col bg-neutral-50 border border-neutral-300 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all">
+    <div
+      className={`flex flex-col bg-neutral-50 border rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all ${
+        redFlag ? "border-red-400 ring-1 ring-red-300" : "border-neutral-300"
+      }`}
+    >
       {/* Gambar & Badge Verifikasi */}
       <div className="relative h-48 w-full overflow-hidden">
         <Image
@@ -51,6 +58,12 @@ export default function CampaignCard({
           <Check className="w-3.5 h-3.5 text-green-400" />
           <span>{badgeText}</span>
         </div>
+        {redFlag && (
+          <div className="absolute bottom-0 inset-x-0 bg-red-600/95 text-white text-xs font-semibold px-3 py-1.5 flex items-center gap-1.5">
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+            <span>Red flag: buku kas tidak utuh</span>
+          </div>
+        )}
       </div>
 
       {/* Konten Card */}

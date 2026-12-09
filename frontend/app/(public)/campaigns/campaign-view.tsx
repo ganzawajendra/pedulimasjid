@@ -110,6 +110,7 @@ export default function CampaignView({ activeCampaign }: { activeCampaign: Campa
             collectedAmount={campaign.collected_amount}
             targetAmount={campaign.target_amount}
             imageSrc={coverPhoto(campaign)}
+            redFlag={campaign.ledger_integrity?.is_valid === false}
           />
         )))}
       </div>

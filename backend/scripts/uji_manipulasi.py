@@ -132,14 +132,13 @@ def build_chain(rng: random.Random, n_donations: int = 6, n_withdrawals: int = 3
     return Env(root, session, service, receipts, campaigns)
 
 
-def verify_all(env: Env) -> Dict[int, str]:
-    """Status tiap blok dari verifikasi semua kampanye (blok yang hilang tidak muncul)."""
+def verify_all(env: Env) -> Dict[int, Dict[int, str]]:
+    """{kampanye: {ledger_id: status}} dari verifikasi rantai tiap kampanye."""
     env.session.expire_all()
-    out = {}
-    for pid in env.campaigns:
-        for b in env.service.verify_public_campaign(pid).blocks:
-            out[b.ledger_id] = b.status
-    return out
+    return {
+        pid: {b.ledger_id: b.status for b in env.service.verify_public_campaign(pid).blocks}
+        for pid in env.campaigns
+    }
 
 
 def rehash(row: TransactionLedger) -> str:
@@ -202,10 +201,10 @@ def apply_delete_block(env, row, rng):
 
 
 def apply_rewrite_rest_of_chain(env, row, rng):
-    """Ubah nominal lalu hitung ulang hash blok itu DAN semua blok sesudahnya."""
+    """Ubah nominal lalu hitung ulang hash blok itu DAN semua blok sesudahnya di kampanye itu."""
     row.amount = _bump_amount(row, rng)
     prev = row.previous_hash
-    for r in [x for x in env.rows() if x.ledger_id >= row.ledger_id]:
+    for r in [x for x in env.rows() if x.ledger_id >= row.ledger_id and x.proposal_id == row.proposal_id]:
         r.previous_hash = prev
         r.current_hash = rehash(r)
         prev = r.current_hash
@@ -236,11 +235,11 @@ LIMITATIONS: List[Scenario] = [
              "Kolom ini tidak termasuk komponen rumus hash (5)."),
     Scenario("L02", "Ubah pesan / uraian transaksi", "kolom donor_message", "middle",
              _set(donor_message="Uraian palsu"), False, "Kolom ini tidak termasuk komponen rumus hash (5)."),
-    Scenario("L03", "Ubah nominal blok terakhir lalu hitung ulang hash-nya", "amount + current_hash", "last",
-             apply_amount_and_rehash, False, "Belum ada blok sesudahnya yang menyimpan hash lama."),
-    Scenario("L04", "Hapus blok terakhir", "baris transaksi", "last", apply_delete_block, False,
-             "Tidak ada blok sesudahnya yang kehilangan pendahulu."),
-    Scenario("L05", "Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya", "seluruh rantai sesudahnya",
+    Scenario("L03", "Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya", "amount + current_hash", "last",
+             apply_amount_and_rehash, False, "Belum ada blok sesudahnya di kampanye itu yang menyimpan hash lama."),
+    Scenario("L04", "Hapus blok terakhir kampanye", "baris transaksi", "last", apply_delete_block, False,
+             "Tidak ada blok sesudahnya di kampanye itu yang kehilangan pendahulu."),
+    Scenario("L05", "Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu", "seluruh rantai sesudahnya",
              "middle", apply_rewrite_rest_of_chain, False,
              "Rantai disusun ulang secara konsisten; butuh salinan hash di luar database (anchoring)."),
 ]
@@ -248,9 +247,14 @@ LIMITATIONS: List[Scenario] = [
 
 def pick_target(env: Env, how: str, rng: random.Random, fixed: bool) -> TransactionLedger:
     rows = env.rows()
+    last_of = {r.proposal_id: r.ledger_id for r in rows}  # blok terakhir tiap kampanye
+    first_of = {}
+    for r in rows:
+        first_of.setdefault(r.proposal_id, r.ledger_id)
     if how == "last":
-        return rows[-1]
-    middle = rows[1:-1]  # bukan genesis dan bukan blok terakhir
+        return rows[-1]  # blok terakhir di platform = blok terakhir kampanyenya
+    # bukan blok pertama dan bukan blok terakhir kampanyenya (punya tetangga di kedua sisi)
+    middle = [r for r in rows if first_of[r.proposal_id] != r.ledger_id != last_of[r.proposal_id]]
     if how == "middle_expense":
         middle = [r for r in middle if r.transaction_type == "EXPENSE"]
     return middle[len(middle) // 2] if fixed else rng.choice(middle)
@@ -261,7 +265,8 @@ class Result:
     scenario: Scenario
     ledger_id: int
     block_type: str
-    detected: bool
+    detected: bool  # kampanye yang dimanipulasi ter-flag
+    false_flags: int  # jumlah kampanye LAIN yang ikut ter-flag (salah tuduh)
     statuses: str
     millis: float
 
@@ -274,19 +279,28 @@ def run_once(sc: Scenario, rng: random.Random, fixed: bool) -> Result:
             break
         except (IndexError, ValueError):
             env.session.close()
-    ledger_id, block_type = target.ledger_id, target.transaction_type
+    ledger_id, block_type, campaign = target.ledger_id, target.transaction_type, target.proposal_id
+    # S04 memindahkan blok ke kampanye lain: kampanye tujuan memang ikut menerima data palsu
+    affected = set(env.campaigns) if sc.apply is apply_move_campaign else {campaign}
     before = verify_all(env)
-    assert all(s in OK_STATUSES for s in before.values()), f"rantai dasar tidak valid: {before}"
+    assert all(s in OK_STATUSES for c in before.values() for s in c.values()), f"rantai dasar tidak valid: {before}"
 
     sc.apply(env, target, rng)
     t0 = time.perf_counter()
     after = verify_all(env)
     millis = (time.perf_counter() - t0) * 1000
-    flagged = {lid: s for lid, s in after.items() if s not in OK_STATUSES}
+    flagged = {pid: {lid: s for lid, s in blocks.items() if s not in OK_STATUSES} for pid, blocks in after.items()}
+    flagged = {pid: b for pid, b in flagged.items() if b}
     env.session.close()
+    detail = "; ".join(
+        f"K{pid}: " + ", ".join(f"#{lid} {s}" for lid, s in sorted(b.items())) for pid, b in sorted(flagged.items())
+    )
     return Result(
-        sc, ledger_id, block_type, bool(flagged),
-        ", ".join(f"#{lid} {s}" for lid, s in sorted(flagged.items())) or "semua VALID", millis,
+        sc, ledger_id, block_type,
+        detected=bool(affected & flagged.keys()),
+        false_flags=len(flagged.keys() - affected),
+        statuses=detail or "semua VALID",
+        millis=millis,
     )
 
 
@@ -308,34 +322,40 @@ def main(argv=None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out.with_suffix(".csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["kode", "skenario", "objek", "ulangan", "blok", "jenis_blok", "terdeteksi", "status", "waktu_verifikasi_ms"])
+        w.writerow(["kode", "skenario", "objek", "ulangan", "blok", "jenis_blok", "terdeteksi",
+                    "kampanye_lain_ikut_terflag", "status", "waktu_verifikasi_ms"])
         for code, results in trials.items():
             for i, r in enumerate(results, 1):
                 w.writerow([code, r.scenario.name, r.scenario.target, i, r.ledger_id, r.block_type,
-                            int(r.detected), r.statuses, f"{r.millis:.2f}"])
+                            int(r.detected), r.false_flags, r.statuses, f"{r.millis:.2f}"])
 
     lines = [
         "# Hasil Pengujian Keandalan Deteksi Manipulasi Hash Chain",
         "",
         f"Dibuat oleh `python -m scripts.uji_manipulasi --trials {args.trials} --seed {args.seed}`. "
-        "Setiap skenario memakai database dan folder nota sementara yang baru; manipulasi dilakukan langsung "
-        "pada database/berkas, lalu verifikasi rantai dijalankan untuk semua kampanye.",
+        "Setiap skenario memakai database dan folder nota sementara yang baru berisi 2 kampanye dengan "
+        "transaksi berselang-seling; manipulasi dilakukan langsung pada database/berkas, lalu verifikasi "
+        "rantai dijalankan untuk setiap kampanye.",
         "",
-        "Rumus blok: `H_N = SHA-256(\"v2|i_N|t_N|p_N|k_N|a_N|r_N|H_N-1\")`. "
-        "Verifikasi menghitung ulang H_N, mencocokkan previous_hash dengan blok sebelumnya dan sesudahnya, "
-        "serta menghitung ulang SHA-256 file nota (r_N).",
+        "Rumus blok: `H_N = SHA-256(\"v2|i_N|t_N|p_N|k_N|a_N|r_N|H_N-1\")`, dengan H_N-1 = hash blok "
+        "sebelumnya **pada kampanye yang sama** (rantai per kampanye). Verifikasi menghitung ulang H_N, "
+        "mencocokkan previous_hash dengan blok sebelum dan sesudahnya di kampanye itu, serta menghitung ulang "
+        "SHA-256 file nota (r_N). Kampanye dengan blok yang tidak cocok diberi **red flag**.",
         "",
-        "## A. Skenario manipulasi (blok target di tengah rantai)",
+        "*Terdeteksi* = kampanye yang dimanipulasi ter-flag. *Salah tuduh* = kampanye lain yang ikut ter-flag "
+        "padahal datanya tidak diubah (pada S04, kampanye tujuan ikut dihitung sebagai kampanye yang dimanipulasi).",
         "",
-        "| Kode | Skenario | Objek dimanipulasi | Blok | Diharapkan | Hasil | Status yang dilaporkan |",
-        "|---|---|---|---|---|---|---|",
+        "## A. Skenario manipulasi (blok target di tengah rantai kampanye)",
+        "",
+        "| Kode | Skenario | Objek dimanipulasi | Blok | Diharapkan | Hasil | Salah tuduh | Status yang dilaporkan |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in fixed:
         sc = r.scenario
         lines.append(
             f"| {sc.code} | {sc.name} | {sc.target} | #{r.ledger_id} ({r.block_type}) | "
             f"{'Terdeteksi' if sc.expected else 'Tidak terdeteksi'} | "
-            f"{'Terdeteksi' if r.detected else 'Tidak terdeteksi'} | {r.statuses} |"
+            f"{'Terdeteksi' if r.detected else 'Tidak terdeteksi'} | {r.false_flags} | {r.statuses} |"
         )
 
     lines += [
@@ -344,22 +364,29 @@ def main(argv=None) -> int:
         "",
         "Blok target, nilai pengganti, dan susunan rantai diacak tiap ulangan.",
         "",
-        "| Kode | Skenario | Terdeteksi | Tingkat deteksi | Rata-rata waktu verifikasi |",
-        "|---|---|---|---|---|",
+        "| Kode | Skenario | Terdeteksi | Tingkat deteksi | Salah tuduh | Rata-rata waktu verifikasi |",
+        "|---|---|---|---|---|---|",
     ]
-    in_scope_hits = in_scope_total = 0
+    in_scope_hits = in_scope_total = total_false = 0
     for sc in SCENARIOS + LIMITATIONS:
         results = trials[sc.code]
         hits = sum(r.detected for r in results)
         avg = sum(r.millis for r in results) / len(results)
+        false = sum(r.false_flags > 0 for r in results)
+        total_false += false
         if sc.expected:
             in_scope_hits += hits
             in_scope_total += len(results)
-        lines.append(f"| {sc.code} | {sc.name} | {hits}/{len(results)} | {hits / len(results):.0%} | {avg:.1f} ms |")
+        lines.append(
+            f"| {sc.code} | {sc.name} | {hits}/{len(results)} | {hits / len(results):.0%} | "
+            f"{false}/{len(results)} | {avg:.1f} ms |"
+        )
+    all_runs = sum(len(r) for r in trials.values())
     lines += [
         "",
         f"Skenario S01–S{len(SCENARIOS):02d} terdeteksi **{in_scope_hits}/{in_scope_total} "
-        f"({in_scope_hits / in_scope_total:.1%})**.",
+        f"({in_scope_hits / in_scope_total:.1%})**. Salah tuduh (kampanye lain ikut ter-flag): "
+        f"**{total_false}/{all_runs} ulangan**.",
         "",
         "## C. Batasan (skenario yang memang tidak terdeteksi)",
         "",
@@ -372,7 +399,7 @@ def main(argv=None) -> int:
 
     print("\n".join(lines))
     print(f"\nTersimpan: {out.with_suffix('.md')} dan {out.with_suffix('.csv')}")
-    mismatched = [r.scenario.code for r in fixed if r.detected != r.scenario.expected]
+    mismatched = [r.scenario.code for r in fixed if r.detected != r.scenario.expected or r.false_flags]
     shutil.rmtree(_TMP_ROOT, ignore_errors=True)
     if mismatched:
         print(f"PERINGATAN: hasil tidak sesuai harapan pada {mismatched}", file=sys.stderr)
