@@ -70,12 +70,6 @@ export default function Navbar() {
           Cara Kerja
         </Link>
         <Link
-          href={isHomePage ? "#showcase-technology" : "/#showcase-technology"}
-          className="hidden md:inline hover:text-black transition-colors"
-        >
-          Fitur Integritas
-        </Link>
-        <Link
           href="/audit"
           className={`hover:text-black transition-colors ${
             pathname.startsWith("/audit") ? "text-black font-semibold" : ""
