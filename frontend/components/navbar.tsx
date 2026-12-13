@@ -27,8 +27,8 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isHomePage]);
 
-  // Sembunyikan navbar publik jika berada di dalam area dashboard
-  if (isDashboard) {
+  // Sembunyikan navbar publik di dashboard dan di halaman login (login punya tautan kembali sendiri)
+  if (isDashboard || pathname === "/login") {
     return null;
   }
 

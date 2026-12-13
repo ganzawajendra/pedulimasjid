@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowLeft, CheckCircle2, UserCheck, Building2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { registerTakmirAction } from "@/app/(auth)/actions";
 
 export default function TakmirRegistrationForm() {
@@ -77,273 +77,213 @@ export default function TakmirRegistrationForm() {
   setIsSubmitting(false);
 };
 
+  const STEPS = ["Data takmir", "Data masjid"] as const;
+
   return (
-    <div className="w-full max-w-2xl bg-neutral-50 border border-neutral-300 rounded-2xl p-6 md:p-8 shadow-xs">
-      {/* Stepper Header */}
-      <div className="flex items-center justify-between border-b border-neutral-200 pb-5 mb-6">
-        {/* Step 1 -> Data Pengurus */}
-        <div className={`flex items-center gap-3 transition-colors ${step === 1 ? "text-neutral-900 font-semibold" : "text-neutral-500"}`}>
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 1 ? "bg-black text-white"
-                : isStep1Valid
-                ? "bg-green-600 text-white"
-                : "bg-neutral-200 text-neutral-600"
-            }`}>
-            {isStep1Valid && step === 2 ? <CheckCircle2 className="w-4 h-4" /> : "1"}
-          </div>
-          <div className="text-left">
-            <p className="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Langkah 1</p>
-            <p className="text-sm font-medium">Data Takmir</p>
-          </div>
-        </div>
+    <div className="w-full rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+      <ol className="flex items-center gap-3 border-b border-neutral-200 pb-5">
+        {STEPS.map((label, i) => {
+          const n = (i + 1) as 1 | 2;
+          const done = n < step;
+          const current = n === step;
+          return (
+            <li key={label} aria-current={current ? "step" : undefined} className="flex flex-1 items-center gap-3">
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                  current || done ? "bg-hijau text-white" : "bg-neutral-200 text-neutral-600"
+                }`}
+              >
+                {done ? <Check className="h-4 w-4" /> : n}
+              </span>
+              <span className={current ? "font-semibold text-neutral-900" : "text-neutral-500"}>{label}</span>
+              {i === 0 && <span aria-hidden className="ml-auto hidden h-px flex-1 bg-neutral-300 sm:block" />}
+            </li>
+          );
+        })}
+      </ol>
 
-        <div className="h-0.5 w-12 bg-neutral-600 hidden sm:block" />
+      <form onSubmit={handleSubmit} className="mt-6">
+        <fieldset disabled={isSubmitting} className="space-y-5">
+          {step === 1 && (
+            <>
+              <Field label="Nama lengkap" hint="Penanggung jawab kampanye dan pencairan dana.">
+                <input
+                  type="text"
+                  name="full_name"
+                  value={formData.full_name}
+                  onChange={handleChange}
+                  placeholder="H. Ahmad Fauzi"
+                  autoComplete="name"
+                  className={inputClass}
+                  required
+                />
+              </Field>
+              <Field label="Nomor WhatsApp">
+                <input
+                  type="tel"
+                  name="phone_number"
+                  value={formData.phone_number}
+                  onChange={handleChange}
+                  placeholder="081234567890"
+                  autoComplete="tel"
+                  className={inputClass}
+                  required
+                />
+              </Field>
+              <Field label="Email" hint="Dipakai untuk masuk ke dashboard.">
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="nama@email.com"
+                  autoComplete="email"
+                  className={inputClass}
+                  required
+                />
+              </Field>
+              <Field label="Kata sandi">
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="Buat kata sandi"
+                  autoComplete="new-password"
+                  className={inputClass}
+                  required
+                />
+              </Field>
 
-        {/* Step 2 -> Profil Rumah Ibadah */}
-        <div className={`flex items-center gap-3 transition-colors ${step === 2 ? "text-neutral-900 font-semibold" : "text-neutral-500"}`}>
-          <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
-              step === 2
-                ? "bg-black text-white"
-                : "bg-neutral-200 text-neutral-600"
-            }`}>
-            2
-          </div>
-          <div className="text-left">
-            <p className="text-xs uppercase tracking-wider text-neutral-400 font-semibold">
-              Langkah 2
-            </p>
-            <p className="text-sm font-medium">Profil Rumah Ibadah</p>
-          </div>
-        </div>
-      </div>
-      
-      {/* Form Data Takmir dan Rumah Ibadah */}
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <fieldset disabled={isSubmitting} className="contents">
-        {/* Form Data Takmir */}
-        {step === 1 && (
-          <div className="space-y-4 animate-fadeIn">
-            <div className="flex items-center justify-center gap-2 pb-2 text-neutral-800">
-              <UserCheck className="w-5 h-5 text-black" />
-              <h4 className="font-semibold text-base">Identitas &amp; Akun Takmir</h4>
-            </div>
-            {/* Nama Lengkap Takmir */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-neutral-800 mb-1">
-                Nama Lengkap Takmir <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                name="full_name"
-                value={formData.full_name}
-                onChange={handleChange}
-                placeholder="contoh: H. Ahmad Fauzi"
-                className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
-                required
-              />
-              <p className="text-xs text-neutral-500 mt-1">
-                Menandai penanggung jawab utama atas proposal dan penarikan kas material nanti.
-              </p>
-            </div>
+              {error && <ErrorText>{error}</ErrorText>}
 
-            {/* Nomor WhatsApp / HP */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-neutral-800 mb-1">
-                Nomor WhatsApp / HP Aktif <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="tel"
-                name="phone_number"
-                value={formData.phone_number}
-                onChange={handleChange}
-                placeholder="contoh: 081234567890"
-                className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
-                required
-              />
-            </div>
-
-            {/* Alamat Email */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-neutral-800 mb-1">
-                Alamat Email <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="contoh: ahmad.fauzi@gmail.com"
-                className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
-                required
-              />
-              <p className="text-xs text-neutral-500 mt-1">
-                Username untuk login ke sistem dasbor.
-              </p>
-            </div>
-
-            {/* Kata Sandi (Password) */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-neutral-800 mb-1">
-                Kata Sandi (Password) <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Masukkan kata sandi aman"
-                className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
-                required
-              />
-            </div>
-
-            {/* Tombol Lanjut ke Step 2 */}
-            <div className="pt-3">
               <button
                 type="button"
                 onClick={() => setStep(2)}
                 disabled={!isStep1Valid}
-                className={`w-full py-3 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-all ${
-                  isStep1Valid
-                    ? "bg-black text-white hover:bg-neutral-800 cursor-pointer shadow-sm"
-                    : "bg-neutral-200 text-neutral-400 cursor-not-allowed"
-                }`}
+                className={`${primaryClass} w-full`}
               >
-                <span>Lanjut</span>
-                <ArrowRight className="w-4 h-4" />
+                Lanjut ke data masjid
               </button>
-            </div>
-          </div>
-        )}
+            </>
+          )}
 
-        {/* Form Profil Rumah Ibadah */}
-        {step === 2 && (
-          <div className="space-y-4 animate-fadeIn">
-            <div className="flex items-center justify-center gap-2 pb-2 text-neutral-800">
-              <Building2 className="w-5 h-5 text-neutral-700" />
-              <h4 className="font-semibold text-base">Profil &amp; Rekening Rumah Ibadah</h4>
-            </div>
-
-            {/* Nama Rumah Ibadah */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-neutral-800 mb-1">
-                Nama Rumah Ibadah <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                name="mosque_name"
-                value={formData.mosque_name}
-                onChange={handleChange}
-                placeholder="contoh: Masjid Jami' Baiturrahman"
-                className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
-                required
-              />
-              <p className="text-xs text-neutral-500 mt-1">
-                Nama masjid yang akan tampil pada kartu kampanye publik.
-              </p>
-            </div>
-
-            {/* Kabupaten / Kota */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-neutral-800 mb-1">
-                Kabupaten / Kota <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                name="city"
-                value={formData.city}
-                onChange={handleChange}
-                placeholder="contoh: Kab. Sleman, D.I. Yogyakarta"
-                className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
-                required
-              />
-              <p className="text-xs text-neutral-500 mt-1">
-                Penanda geografis yang muncul di bagian atas kartu kampanye.
-              </p>
-            </div>
-
-            {/* Alamat Lengkap */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-neutral-800 mb-1">
-                Alamat Lengkap <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                name="address"
-                rows={3}
-                value={formData.address}
-                onChange={handleChange}
-                placeholder="contoh: Jl. Kaliurang KM 12, RT 02/RW 05, Candi Karang"
-                className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black resize-none"
-                required
-              />
-              <p className="text-xs text-neutral-500 mt-1">
-                Detail lokasi untuk akurasi data.
-              </p>
-            </div>
-
-            {/* Informasi Rekening */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-neutral-800 mb-1">
-                Informasi Rekening <span className="text-red-500">*</span>
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <select
-                  name="bank_name"
-                  value={formData.bank_name}
-                  onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-black"
-                  required
-                >
-                  <option value="">-- Pilih Bank --</option>
-                  <option value="BSI">BSI (Bank Syariah Indonesia)</option>
-                  <option value="Mandiri">Bank Mandiri</option>
-                  <option value="BRI">Bank BRI</option>
-                  <option value="BCA">Bank BCA</option>
-                </select>
+          {step === 2 && (
+            <>
+              <Field label="Nama masjid" hint="Tampil di halaman kampanye.">
                 <input
                   type="text"
-                  name="bank_account_number"
-                  value={formData.bank_account_number}
+                  name="mosque_name"
+                  value={formData.mosque_name}
                   onChange={handleChange}
-                  placeholder="Nomor Rekening (contoh: 7123456789)"
-                  className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
+                  placeholder="Masjid Jami' Baiturrahman"
+                  className={inputClass}
                   required
                 />
+              </Field>
+              <Field label="Kabupaten atau kota" hint="Tampil di kartu kampanye.">
+                <input
+                  type="text"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleChange}
+                  placeholder="Kab. Sleman"
+                  className={inputClass}
+                  required
+                />
+              </Field>
+              <Field label="Alamat lengkap">
+                <textarea
+                  name="address"
+                  rows={3}
+                  value={formData.address}
+                  onChange={handleChange}
+                  placeholder="Jl. Kaliurang KM 12, RT 02/RW 05, Candi Karang"
+                  className={`${inputClass} resize-none`}
+                  required
+                />
+              </Field>
+              <div role="group" aria-labelledby="rekening-label">
+                <span id="rekening-label" className="block font-medium text-neutral-900">
+                  Rekening masjid
+                </span>
+                <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_1.4fr]">
+                  <select
+                    name="bank_name"
+                    value={formData.bank_name}
+                    onChange={handleChange}
+                    aria-label="Bank"
+                    className={inputClass}
+                    required
+                  >
+                    <option value="">Pilih bank</option>
+                    <option value="BSI">BSI (Bank Syariah Indonesia)</option>
+                    <option value="Mandiri">Bank Mandiri</option>
+                    <option value="BRI">Bank BRI</option>
+                    <option value="BCA">Bank BCA</option>
+                  </select>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    name="bank_account_number"
+                    value={formData.bank_account_number}
+                    onChange={handleChange}
+                    placeholder="Nomor rekening"
+                    aria-label="Nomor rekening"
+                    className={inputClass}
+                    required
+                  />
+                </div>
+                <span className="mt-2 block text-sm text-neutral-600">Tujuan pencairan dana renovasi.</span>
               </div>
-              <p className="text-xs text-neutral-500 mt-1">
-                Tujuan pencairan donasi saat target renovasi tercapai.
-              </p>
-            </div>
 
-            {/* Tombol Aksi Step 2 */}
-            <div className="flex items-center gap-3 pt-3">
-              {/* Kembali ke Step 1 */}
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="flex-1 py-3 px-4 rounded-lg font-semibold text-sm border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Kembali</span>
-              </button>
+              {error && <ErrorText>{error}</ErrorText>}
 
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={isSubmitting || !isStep2Valid}
-                aria-busy={isSubmitting}
-                className={`flex-2 py-3 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-all ${isSubmitting || !isStep2Valid
-                    ? "bg-neutral-200 text-neutral-400 cursor-not-allowed"
-                    : "bg-black text-white hover:bg-neutral-800 cursor-pointer shadow-sm"
-                  }`}
-              >
-                {isSubmitting ? "Memproses..." : "Kirim"}
-              </button>
-            </div>
-          </div>
-        )}
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="flex-1 rounded border border-neutral-300 px-4 py-3.5 font-semibold text-neutral-800 hover:bg-neutral-50"
+                >
+                  Kembali
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !isStep2Valid}
+                  aria-busy={isSubmitting}
+                  className={`${primaryClass} flex-2`}
+                >
+                  {isSubmitting ? "Mendaftarkan" : "Daftarkan masjid"}
+                </button>
+              </div>
+            </>
+          )}
         </fieldset>
       </form>
     </div>
+  );
+}
+
+const inputClass =
+  "w-full rounded border border-neutral-300 bg-white px-4 py-3 text-neutral-900 placeholder:text-neutral-400 focus:border-hijau focus:outline-2 focus:outline-hijau/30";
+const primaryClass =
+  "rounded bg-hijau px-4 py-3.5 font-semibold text-white hover:bg-papan-tepi disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600";
+
+/** Label di atas isian; hint (opsional) di bawahnya. */
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="block font-medium text-neutral-900">{label}</span>
+      <span className="mt-2 block">{children}</span>
+      {hint && <span className="mt-2 block text-sm text-neutral-600">{hint}</span>}
+    </label>
+  );
+}
+
+function ErrorText({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="alert" className="rounded border border-red-300 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+      {children}
+    </p>
   );
 }
