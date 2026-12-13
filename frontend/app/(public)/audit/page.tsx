@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api";
 import { getCampaignLedger, type Campaign } from "@/lib/data";
-import { coverPhoto, isInflow, ledgerSummary, ledgerTitle } from "@/lib/campaign-ui";
+import { isInflow, ledgerSummary, ledgerTitle } from "@/lib/campaign-ui";
 import AuditPortal, { type DirectoryItem, type TrackedTx } from "./audit-portal";
 
 /** Portal audit publik: direktori buku kas semua kampanye publik + pelacakan hash transaksi. */
@@ -25,14 +25,11 @@ export default async function AuditPage() {
       title: c.title,
       mosqueName: c.mosque?.mosque_name ?? "Masjid",
       location,
-      pRusak: c.p_rusak_mean ?? null,
       isValid,
       brokenBlocks: c.ledger_integrity?.broken_blocks ?? 0,
       inflow,
       outflow,
       totalBlocks: entries.length,
-      latestHash: entries.at(-1)?.current_hash ?? null,
-      imageSrc: coverPhoto(c),
     });
     for (const e of entries) {
       transactions.push({
