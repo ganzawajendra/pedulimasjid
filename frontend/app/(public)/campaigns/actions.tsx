@@ -22,3 +22,14 @@ export async function getActiveCampaign(): Promise<Campaign[]> {
     return [];
   }
 }
+
+/** Kampanye aktif dan yang penggalangannya sudah selesai, agar buku kasnya tetap bisa diikuti. */
+export async function getPublicCampaigns(): Promise<Campaign[]> {
+  try {
+    const data = await apiFetch<Campaign[]>("/campaigns?limit=100&include_ended=true");
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("[getPublicCampaigns] Gagal mengambil kampanye:", error);
+    return [];
+  }
+}

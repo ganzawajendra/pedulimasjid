@@ -1,8 +1,8 @@
-import { getActiveCampaign } from "./actions";
+import { getPublicCampaigns } from "./actions";
 import CampaignView from "./campaign-view";
 
 export default async function CampaignPage() {
-  const activeCampaigns = await getActiveCampaign();
+  const campaigns = await getPublicCampaigns();
 
-  return <CampaignView activeCampaign={activeCampaigns} />;
+  return <CampaignView campaigns={campaigns} />;
 }

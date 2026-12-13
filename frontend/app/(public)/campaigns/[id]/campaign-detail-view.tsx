@@ -47,6 +47,8 @@ export default function CampaignDetailView({
   const fmtDate = (value: string | number) =>
     new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(value));
   const mosque = campaign.mosque;
+  // Takmir bisa mengakhiri lebih awal, jadi status (bukan tanggal) yang menentukan donasi masih dibuka.
+  const ended = campaign.status !== "active";
   // Notifikasi hanya muncul bila blok itu memang donasi di buku kas kampanye ini.
   const donated = ledger.find((tx) => tx.ledger_id === donatedLedgerId && isInflow(tx));
   const closeNotice = () => router.replace(`/campaigns/${id}`, { scroll: false });
@@ -119,14 +121,27 @@ export default function CampaignDetailView({
                 <div className="h-full bg-hijau" style={{ width: `${percentage}%` }} />
               </div>
               <p className="mt-3 text-sm text-neutral-600">
-                {donations} donasi, {daysLeft > 0 ? `${daysLeft} hari lagi` : "kampanye sudah berakhir"}
+                {donations} donasi, {ended ? "penggalangan selesai" : daysLeft > 0 ? `${daysLeft} hari lagi` : "berakhir hari ini"}
               </p>
-              <Link
-                href={`/campaigns/${id}/donate`}
-                className="mt-6 block rounded bg-hijau px-4 py-3 text-center font-semibold text-white hover:bg-papan-tepi"
-              >
-                Donasi sekarang
-              </Link>
+              {ended ? (
+                <div className="mt-6 rounded bg-neutral-100 p-4">
+                  <p className="font-semibold text-neutral-900">Donasi sudah ditutup</p>
+                  <p className="mt-1 text-sm text-neutral-700">
+                    Pencairan dananya tetap dicatat di{" "}
+                    <Link href={`/audit/${id}`} className="font-semibold text-hijau underline underline-offset-4">
+                      buku kas
+                    </Link>
+                    .
+                  </p>
+                </div>
+              ) : (
+                <Link
+                  href={`/campaigns/${id}/donate`}
+                  className="mt-6 block rounded bg-hijau px-4 py-3 text-center font-semibold text-white hover:bg-papan-tepi"
+                >
+                  Donasi sekarang
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={share}

@@ -7,13 +7,15 @@ import { coverPhoto, formatPercent } from "@/lib/campaign-ui";
 import { Campaign } from "@/lib/data";
 import { jakarta } from "@/lib/fonts";
 
-export default function CampaignView({ activeCampaign }: { activeCampaign: Campaign[] }) {
+export default function CampaignView({ campaigns }: { campaigns: Campaign[] }) {
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
-  const shown = activeCampaign.filter((c) =>
+  const shown = campaigns.filter((c) =>
     [c.title, c.mosque?.mosque_name, c.mosque?.city].some((text) => text?.toLowerCase().includes(q)),
   );
+  const active = shown.filter((c) => c.status === "active");
+  const ended = shown.filter((c) => c.status === "funded");
 
   return (
     <div className={`${jakarta.className} min-h-screen`}>
@@ -39,32 +41,56 @@ export default function CampaignView({ activeCampaign }: { activeCampaign: Campa
 
       <section className="px-4 sm:px-6 py-12 sm:py-16">
         <div className="mx-auto max-w-6xl">
-          {activeCampaign.length === 0 ? (
-            <p className="text-neutral-600">Belum ada kampanye yang berjalan.</p>
-          ) : shown.length === 0 ? (
+          {campaigns.length === 0 ? (
+            <p className="text-neutral-600">Belum ada kampanye.</p>
+          ) : active.length + ended.length === 0 ? (
             <p className="text-neutral-600">Tidak ada kampanye yang cocok dengan &ldquo;{query}&rdquo;.</p>
           ) : (
             <>
-              <p className="text-neutral-600">{shown.length} kampanye berjalan</p>
-              <div className="mt-6 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                {shown.map((c) => (
-                  <CampaignCard
-                    key={c.proposal_id}
-                    id={c.proposal_id}
-                    title={c.title}
-                    location={c.mosque?.city || "Lokasi tidak tersedia"}
-                    badgeText={c.p_rusak_mean != null ? `AI: rusak ${formatPercent(c.p_rusak_mean, 0)}` : undefined}
-                    collectedAmount={c.collected_amount}
-                    targetAmount={c.target_amount}
-                    imageSrc={coverPhoto(c)}
-                    redFlag={c.ledger_integrity?.is_valid === false}
-                  />
-                ))}
-              </div>
+              <h2 className="text-xl font-bold text-neutral-900">Sedang menggalang dana</h2>
+              {active.length === 0 ? (
+                <p className="mt-2 text-neutral-600">
+                  {q ? "Tidak ada kampanye berjalan yang cocok." : "Belum ada kampanye yang berjalan."}
+                </p>
+              ) : (
+                <CardGrid campaigns={active} />
+              )}
+
+              {ended.length > 0 && (
+                <div className="mt-16">
+                  <h2 className="text-xl font-bold text-neutral-900">Penggalangan selesai</h2>
+                  <p className="mt-2 max-w-2xl text-neutral-700">
+                    Donasi sudah ditutup. Pencairan dananya tetap dicatat di buku kas, jadi Anda bisa mengikuti ke
+                    mana uangnya dipakai.
+                  </p>
+                  <CardGrid campaigns={ended} ended />
+                </div>
+              )}
             </>
           )}
         </div>
       </section>
+    </div>
+  );
+}
+
+function CardGrid({ campaigns, ended = false }: { campaigns: Campaign[]; ended?: boolean }) {
+  return (
+    <div className="mt-6 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      {campaigns.map((c) => (
+        <CampaignCard
+          key={c.proposal_id}
+          id={c.proposal_id}
+          title={c.title}
+          location={c.mosque?.city || "Lokasi tidak tersedia"}
+          badgeText={c.p_rusak_mean != null ? `AI: rusak ${formatPercent(c.p_rusak_mean, 0)}` : undefined}
+          collectedAmount={c.collected_amount}
+          targetAmount={c.target_amount}
+          imageSrc={coverPhoto(c)}
+          redFlag={c.ledger_integrity?.is_valid === false}
+          ended={ended}
+        />
+      ))}
     </div>
   );
 }

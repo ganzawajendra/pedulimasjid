@@ -7,7 +7,7 @@ import AuditPortal, { type DirectoryItem, type TrackedTx } from "./audit-portal"
 export default async function AuditPage() {
   let campaigns: Campaign[] = [];
   try {
-    campaigns = await apiFetch<Campaign[]>("/campaigns?limit=100", { auth: false });
+    campaigns = await apiFetch<Campaign[]>("/campaigns?limit=100&include_ended=true", { auth: false });
   } catch (err) {
     console.warn("[AuditPage] gagal memuat kampanye:", err);
   }
@@ -30,6 +30,7 @@ export default async function AuditPage() {
       inflow,
       outflow,
       totalBlocks: entries.length,
+      ended: c.status === "funded",
     });
     for (const e of entries) {
       transactions.push({
