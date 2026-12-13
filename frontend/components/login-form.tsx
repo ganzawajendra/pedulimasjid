@@ -21,10 +21,9 @@ export default function LoginForm() {
       }}
       className="space-y-5"
     >
-      {/* Email */}
-      <div className="mb-6">
-        <label htmlFor="email" className="block text-xs font-semibold text-neutral-800 mb-1">
-          Email <span className="text-red-500">*</span>
+      <div>
+        <label htmlFor="email" className="block font-medium text-neutral-900">
+          Email
         </label>
         <input
           id="email"
@@ -34,17 +33,16 @@ export default function LoginForm() {
           autoComplete="email"
           autoFocus
           defaultValue={lastEmailRef.current}
-          placeholder="contoh: ahmad.fauzi@gmail.com"
-          className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
+          placeholder="nama@email.com"
+          className="mt-2 w-full rounded border border-neutral-300 bg-white px-4 py-3 text-neutral-900 placeholder:text-neutral-400 focus:border-hijau focus:outline-2 focus:outline-hijau/30"
         />
       </div>
 
-      {/* Password */}
-      <div className="mb-6">
-        <label htmlFor="password" className="block text-xs font-semibold text-neutral-800 mb-1">
-          Kata Sandi <span className="text-red-500">*</span>
+      <div>
+        <label htmlFor="password" className="block font-medium text-neutral-900">
+          Kata sandi
         </label>
-        <div className="relative">
+        <div className="relative mt-2">
           <input
             id="password"
             name="password"
@@ -53,47 +51,39 @@ export default function LoginForm() {
             minLength={8}
             autoComplete="current-password"
             placeholder="Masukkan kata sandi"
-            className="w-full px-3.5 py-2.5 pr-10 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
+            className="w-full rounded border border-neutral-300 bg-white px-4 py-3 text-neutral-900 placeholder:text-neutral-400 focus:border-hijau focus:outline-2 focus:outline-hijau/30 pr-12"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 cursor-pointer"
-            aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 hover:text-neutral-900"
+            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
       </div>
 
-      {/* Error */}
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-600">
+        <p role="alert" className="rounded border border-red-300 bg-red-50 px-3 py-2.5 text-sm text-red-800">
           {state.error}
         </p>
       )}
 
-      {/* Submit */}
-      <div className="pt-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className={`w-full py-3 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-all ${
-            pending
-              ? "bg-neutral-200 text-neutral-400 cursor-not-allowed"
-              : "bg-black text-white hover:bg-neutral-800 cursor-pointer shadow-sm"
-          }`}
-        >
-          {pending ? "Memproses..." : "Masuk"}
-        </button>
-      </div>
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded bg-hijau px-4 py-3.5 font-semibold text-white hover:bg-papan-tepi disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600"
+      >
+        {pending ? "Memeriksa akun" : "Masuk"}
+      </button>
 
-      {/* Links */}
-      <div className="flex flex-col items-center gap-2 pt-2 text-sm">
-        <Link href="/#daftar-takmir" className="text-neutral-700 hover:underline font-medium">
-          Belum punya akun? Daftar sebagai Takmir
+      <p className="text-neutral-700">
+        Belum punya akun?{" "}
+        <Link href="/#daftar-takmir" className="font-semibold text-hijau underline underline-offset-4">
+          Daftarkan masjid
         </Link>
-      </div>
+      </p>
     </form>
   );
 }
