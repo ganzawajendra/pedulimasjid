@@ -73,11 +73,12 @@ def _one(item, ledger: TransactionService) -> ProposalResponse:
 def list_active_campaigns(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
+    include_ended: bool = Query(False, description="Sertakan kampanye yang penggalangannya sudah selesai"),
     service: CampaignService = Depends(get_campaign_service),
     ledger: TransactionService = Depends(get_transaction_service),
 ):
-    """Daftar kampanye aktif (publik)."""
-    return _out(service.list_public_active(skip, limit), ledger)
+    """Daftar kampanye aktif (publik). Dengan include_ended, kampanye selesai ikut tampil agar buku kasnya bisa diaudit."""
+    return _out(service.list_public_active(skip, limit, include_ended), ledger)
 
 
 @router.get("/mine", response_model=List[ProposalResponse])

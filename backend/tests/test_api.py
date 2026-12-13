@@ -106,6 +106,21 @@ def test_expired_campaign_closed(client, takmir, mosque_id):
     assert client.get(f"/api/v1/campaigns/mine/{c['proposal_id']}", headers=takmir).json()["status"] == "funded"
 
 
+def test_list_include_ended(client, takmir, mosque_id, fake_clf):
+    ended = new_campaign(client, takmir, mosque_id)
+    client.patch(f"/api/v1/campaigns/{ended['proposal_id']}/end", headers=takmir)
+    active = new_campaign(client, takmir, mosque_id)
+    fake_clf.p_mosque = 0.1
+    new_campaign(client, takmir, mosque_id)  # ditolak, tidak boleh ikut
+
+    ids = lambda q: sorted(c["proposal_id"] for c in client.get(f"/api/v1/campaigns{q}").json())
+    assert ids("") == [active["proposal_id"]]
+    assert ids("?include_ended=true") == sorted([active["proposal_id"], ended["proposal_id"]])
+    # kampanye selesai tetap menolak donasi
+    r = client.post("/api/v1/transaction/donate", json=donation(ended["proposal_id"]))
+    assert r.status_code == 409 and err(r) == "CAMPAIGN_NOT_ACTIVE"
+
+
 def test_end_campaign(client, takmir, other_takmir, mosque_id):
     c = new_campaign(client, takmir, mosque_id)
     url = f"/api/v1/campaigns/{c['proposal_id']}/end"

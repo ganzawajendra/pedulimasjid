@@ -45,10 +45,15 @@ class CampaignRepository:
             .first()
         )
 
-    def list_active(self, today: date, skip: int, limit: int) -> List[Proposal]:
+    def list_active(self, today: date, skip: int, limit: int, include_ended: bool = False) -> List[Proposal]:
+        """Kampanye aktif; include_ended ikut menyertakan yang sudah selesai (funded)."""
+        q = _with_relations(self.db.query(Proposal))
+        if include_ended:
+            q = q.filter(Proposal.status.in_((ProposalStatus.ACTIVE, ProposalStatus.FUNDED)))
+        else:
+            q = q.filter(Proposal.status == ProposalStatus.ACTIVE, Proposal.end_date >= today)
         return (
-            _with_relations(self.db.query(Proposal))
-            .filter(Proposal.status == ProposalStatus.ACTIVE, Proposal.end_date >= today)
+            q
             .order_by(Proposal.created_at.desc(), Proposal.proposal_id.desc())
             .offset(skip)
             .limit(limit)

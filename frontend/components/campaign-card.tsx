@@ -13,6 +13,8 @@ export interface CampaignCardProps {
   targetAmount: number;
   /** Verifikasi hash chain kampanye ini gagal (data mutasi kas diubah). */
   redFlag?: boolean;
+  /** Penggalangan selesai: donasi ditutup, buku kas tetap bisa dibuka. */
+  ended?: boolean;
 }
 
 export default function CampaignCard({
@@ -24,6 +26,7 @@ export default function CampaignCard({
   collectedAmount,
   targetAmount,
   redFlag = false,
+  ended = false,
 }: CampaignCardProps) {
   const percentage = targetAmount > 0 ? Math.min(100, Math.round((collectedAmount / targetAmount) * 100)) : 0;
 
@@ -71,14 +74,17 @@ export default function CampaignCard({
             <span className="font-semibold text-neutral-900">{formatRupiah(collectedAmount)}</span> dari{" "}
             {formatRupiah(targetAmount)}
           </p>
+          {ended && <p className="mt-1 text-sm text-neutral-600">Penggalangan selesai, donasi ditutup.</p>}
 
           <div className="mt-4 flex gap-2">
-            <Link
-              href={`/campaigns/${id}/donate`}
-              className="flex-1 rounded bg-hijau px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-papan-tepi"
-            >
-              Donasi
-            </Link>
+            {!ended && (
+              <Link
+                href={`/campaigns/${id}/donate`}
+                className="flex-1 rounded bg-hijau px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-papan-tepi"
+              >
+                Donasi
+              </Link>
+            )}
             <Link
               href={`/audit/${id}`}
               className="flex-1 rounded border border-neutral-300 px-3 py-2.5 text-center text-sm font-semibold text-neutral-800 hover:bg-neutral-50"

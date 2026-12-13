@@ -53,10 +53,10 @@ class CampaignService:
         self.storage = storage
 
     # ------------------------------------------------------------------ queries
-    def list_public_active(self, skip: int, limit: int) -> List[Proposal]:
+    def list_public_active(self, skip: int, limit: int, include_ended: bool = False) -> List[Proposal]:
         today = today_wib()
         self.campaigns.close_expired(today)
-        return self.campaigns.list_active(today, skip, limit)
+        return self.campaigns.list_active(today, skip, limit, include_ended)
 
     def get_public(self, proposal_id: int) -> Proposal:
         self.campaigns.close_expired(today_wib())

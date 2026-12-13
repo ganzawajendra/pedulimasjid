@@ -20,6 +20,8 @@ export type DirectoryItem = {
   inflow: number;
   outflow: number;
   totalBlocks: number;
+  /** Penggalangan sudah selesai; buku kas tetap berjalan untuk pencairan. */
+  ended: boolean;
 };
 
 /** Satu blok transaksi yang dapat dilacak dari hash-nya. */
@@ -243,6 +245,7 @@ export default function AuditPortal({
                     </Link>
                     <p className="text-sm text-neutral-500">
                       {c.mosqueName}, {c.location}. {c.totalBlocks} catatan
+                      {c.ended && ". Penggalangan selesai"}
                     </p>
                   </div>
                   <p className="text-sm text-neutral-600 tabular-nums md:text-right">
