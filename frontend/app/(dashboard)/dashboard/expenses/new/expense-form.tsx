@@ -3,29 +3,18 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Receipt,
-  Camera,
-  UploadCloud,
-  Lock,
-  Wallet,
-  Loader2,
-  CheckCircle2,
-  AlertTriangle,
-  Info,
-  Check,
-  Database,
-  Hash,
-  ExternalLink,
-} from "lucide-react";
+import { CheckCircle2, ImageUp } from "lucide-react";
 import type { TransactionLedger } from "@/lib/data";
 import { formatRupiah, sha256Hex } from "@/lib/campaign-ui";
+import Breadcrumb from "@/components/breadcrumb";
+import { jakarta } from "@/lib/fonts";
 import { createWithdrawalAction } from "./action";
 
 export type ExpenseCampaignOption = {
   id: number;
   title: string;
-  mosqueName: string | null;
+  /** true bila penggalangan sudah selesai; kasnya tetap bisa dicairkan. */
+  ended: boolean;
   balance: number;
 };
 
@@ -43,7 +32,10 @@ const CATEGORIES = [
 ];
 
 const inputClass =
-  "w-full px-4 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-xs sm:text-sm text-neutral-900 placeholder-neutral-400 focus:outline-hidden focus:border-neutral-900 focus:bg-white transition-colors";
+  "w-full rounded border border-neutral-300 bg-white px-4 py-3 text-neutral-900 placeholder:text-neutral-400 focus:border-hijau focus:outline-2 focus:outline-hijau/30";
+const primaryClass =
+  "rounded bg-hijau px-5 py-3 font-semibold text-white hover:bg-papan-tepi disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600";
+const secondaryClass = "rounded border border-neutral-300 bg-white px-5 py-3 font-semibold text-neutral-800 hover:bg-neutral-50";
 
 function todayISO() {
   const d = new Date();
@@ -147,19 +139,20 @@ export default function ExpenseForm({
     setIsAgreed(false);
   };
 
+  const crumbs = (
+    <Breadcrumb items={[{ href: "/dashboard", label: "Dashboard" }]} current="Catat pencairan" />
+  );
+
   if (campaigns.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto bg-white rounded p-8 border border-neutral-200 shadow-xs space-y-3 text-center">
-        <Wallet className="w-8 h-8 text-neutral-400 mx-auto" />
-        <h1 className="text-lg font-bold text-neutral-900">Belum ada kas yang bisa dicairkan</h1>
-        <p className="text-sm text-neutral-600">
-          Pencairan kas hanya tersedia untuk kampanye yang sudah lolos verifikasi AI dan menerima donasi.
+      <div className={`${jakarta.className} mx-auto max-w-3xl space-y-4`}>
+        {crumbs}
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900">Belum ada kas untuk dicairkan</h1>
+        <p className="text-neutral-700">
+          Pencairan hanya bisa dicatat untuk kampanye yang sudah lolos verifikasi foto dan menerima donasi.
         </p>
-        <Link
-          href="/dashboard/campaigns/new"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-neutral-900 text-white text-xs font-semibold"
-        >
-          Ajukan Kampanye
+        <Link href="/dashboard/campaigns/new" className={`${primaryClass} inline-block`}>
+          Ajukan renovasi
         </Link>
       </div>
     );
@@ -168,217 +161,180 @@ export default function ExpenseForm({
   if (result) {
     const { entry, localHash } = result;
     const receiptMatches = localHash !== null && localHash === entry.receipt_hash;
+    const block = `#${String(entry.ledger_id).padStart(3, "0")}`;
     return (
-      <div className="max-w-3xl mx-auto bg-white rounded p-6 sm:p-8 border border-neutral-200 shadow-xs space-y-6">
-        <div className="flex items-start gap-3">
-          <CheckCircle2 className="w-8 h-8 text-emerald-600 shrink-0" />
-          <div className="space-y-1">
-            <h1 className="text-lg sm:text-xl font-extrabold text-neutral-900">
-              Pencairan {formatRupiah(entry.amount)} terkunci di Blok #{String(entry.ledger_id).padStart(3, "0")}
-            </h1>
-            <p className="text-sm text-neutral-600">{entry.donor_message}</p>
+      <div className={`${jakarta.className} mx-auto max-w-3xl space-y-6`}>
+        {crumbs}
+        <div className="rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 aria-hidden className="mt-1 h-7 w-7 shrink-0 text-hijau" />
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900">
+                Pencairan {formatRupiah(entry.amount)} tercatat di blok {block}
+              </h1>
+              <p className="mt-2 text-neutral-700">{entry.donor_message}</p>
+            </div>
           </div>
-        </div>
 
-        <dl className="bg-neutral-950 text-white rounded-lg p-4 space-y-3 font-mono text-[11px]">
-          <HashRow label="Receipt hash (r_N, SHA-256 file nota)" value={entry.receipt_hash ?? "-"} />
-          <HashRow label="Previous hash (H_N-1)" value={entry.previous_hash} />
-          <HashRow label="Current hash (H_N)" value={entry.current_hash} />
-        </dl>
+          <dl className="mt-6 space-y-3 rounded bg-neutral-50 p-4 font-mono text-sm text-neutral-800">
+            <HashRow label="Hash file nota" value={entry.receipt_hash ?? "-"} />
+            <HashRow label="Hash blok sebelumnya" value={entry.previous_hash} />
+            <HashRow label="Hash blok ini" value={entry.current_hash} />
+          </dl>
 
-        <p
-          className={`text-xs flex items-start gap-2 ${receiptMatches ? "text-emerald-700" : "text-amber-700"}`}
-        >
-          {receiptMatches ? (
-            <Check className="w-4 h-4 shrink-0" />
-          ) : (
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-          )}
-          {receiptMatches
-            ? "Hash nota yang dihitung di browser Anda sama dengan yang dikunci server."
-            : "Hash nota tidak dapat dibandingkan di browser ini."}
-        </p>
+          <p className={`mt-4 text-sm ${receiptMatches ? "text-hijau" : "text-amber-800"}`}>
+            {receiptMatches
+              ? "Hash nota yang dihitung di browser Anda sama dengan yang disimpan server."
+              : "Hash nota tidak bisa dibandingkan di browser ini."}
+          </p>
 
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href={`/audit/${entry.proposal_id}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
-          >
-            <ExternalLink className="w-4 h-4" />
-            Lihat di Halaman Audit
-          </Link>
-          <button
-            type="button"
-            onClick={reset}
-            className="px-4 py-2.5 rounded border border-neutral-300 text-neutral-800 text-xs font-semibold hover:bg-neutral-50 cursor-pointer"
-          >
-            Catat Pencairan Lain
-          </button>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={`/audit/${entry.proposal_id}`} className={primaryClass}>
+              Lihat di buku kas
+            </Link>
+            <button type="button" onClick={reset} className={secondaryClass}>
+              Catat pencairan lain
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
+  const remaining = Math.max(0, balance - amount);
+
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* 1. HEADER & SALDO */}
-      <section className="bg-white rounded p-6 sm:p-8 border border-neutral-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-900 tracking-tight">
-            Pencairan Kas & Pelaporan Nota Belanja
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-2xl">
-            Catat setiap dana yang dicairkan beserta foto nota aslinya. Foto nota di-hash (SHA-256) dan
-            dikunci ke rantai buku kas, lalu langsung tampil di halaman audit publik.
-          </p>
-        </div>
-        <div className="bg-white border-l-2 border-black p-4 sm:p-5 flex items-center gap-4 shrink-0 shadow-xs">
-          <Wallet className="w-6 h-6 text-emerald-700" />
-          <div className="space-y-0.5">
-            <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wider block">
-              Saldo Kas Kampanye
-            </span>
-            <span className="text-lg sm:text-xl font-extrabold text-emerald-700 tracking-tight block">
-              {formatRupiah(balance)}
-            </span>
-            <p className="text-xs text-emerald-700 font-medium">Donasi masuk dikurangi pencairan</p>
-          </div>
-        </div>
-      </section>
+    <div className={`${jakarta.className} mx-auto max-w-6xl space-y-8`}>
+      <header className="space-y-3">
+        {crumbs}
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900">Catat pencairan</h1>
+        <p className="max-w-2xl text-neutral-700">
+          Setiap pencairan wajib disertai foto nota. Setelah disimpan, catatan masuk ke buku kas publik dan tidak bisa
+          diubah atau dihapus.
+        </p>
+      </header>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* KOLOM KIRI */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white rounded p-6 sm:p-7 border border-neutral-200 shadow-xs space-y-5">
-            <div className="flex items-center gap-2 text-neutral-900 font-bold text-base border-b border-neutral-100 pb-3">
-              <Receipt className="w-4 h-4 text-emerald-600" />
-              <h2>Rincian Alokasi Belanja</h2>
-            </div>
+      <form onSubmit={handleSubmit} className="grid items-start gap-8 lg:grid-cols-[1fr_0.8fr]">
+        <div className="min-w-0 space-y-8">
+          <section className="space-y-5 rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+            <h2 className="text-lg font-bold text-neutral-900">Rincian belanja</h2>
 
-            <div className="space-y-4">
-              <Field label="Kampanye" htmlFor="campaignSelect" required>
-                <select
-                  id="campaignSelect"
-                  value={campaignId ?? ""}
-                  onChange={(e) => setCampaignId(Number(e.target.value))}
-                  className={`${inputClass} cursor-pointer`}
-                >
-                  {campaigns.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title}
-                      {c.mosqueName ? ` — ${c.mosqueName}` : ""} (saldo {formatRupiah(c.balance)})
-                    </option>
-                  ))}
-                </select>
-              </Field>
+            <Field
+              label="Kampanye"
+              htmlFor="campaignSelect"
+              hint="Kampanye yang sudah selesai tetap bisa dicairkan selama kasnya masih ada."
+            >
+              <select
+                id="campaignSelect"
+                value={campaignId ?? ""}
+                onChange={(e) => setCampaignId(Number(e.target.value))}
+                className={inputClass}
+              >
+                {campaigns.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title} ({c.ended ? "selesai" : "berjalan"}, sisa {formatRupiah(c.balance)})
+                  </option>
+                ))}
+              </select>
+            </Field>
 
-              <Field label="Keperluan / Uraian Belanja" htmlFor="titleInput" required>
-                <input
-                  id="titleInput"
-                  type="text"
-                  required
-                  minLength={3}
-                  maxLength={120}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Contoh: Pembelian 40 sak semen & 2 truk pasir"
-                  className={inputClass}
-                />
-              </Field>
+            <Field label="Keperluan" htmlFor="titleInput">
+              <input
+                id="titleInput"
+                type="text"
+                required
+                minLength={3}
+                maxLength={120}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="40 sak semen dan 2 truk pasir"
+                className={inputClass}
+              />
+            </Field>
 
-              <Field label="Kategori Pengeluaran" htmlFor="categorySelect" required>
-                <select
-                  id="categorySelect"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className={`${inputClass} cursor-pointer`}
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+            <Field label="Kategori" htmlFor="categorySelect">
+              <select
+                id="categorySelect"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={inputClass}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </Field>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex justify-between items-center">
-                    <label htmlFor="amountInput" className="block text-xs font-semibold text-neutral-800">
-                      Nominal Dicairkan <span className="text-red-500">*</span>
-                    </label>
-                    {overBalance && <span className="text-[11px] font-bold text-red-600">Melebihi saldo</span>}
-                  </div>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-neutral-500">
-                      Rp
-                    </span>
-                    <input
-                      id="amountInput"
-                      type="text"
-                      inputMode="numeric"
-                      required
-                      value={amountRaw ? Number(amountRaw).toLocaleString("id-ID") : ""}
-                      onChange={(e) => setAmountRaw(e.target.value.replace(/\D/g, "").slice(0, 12))}
-                      placeholder="0"
-                      className={`${inputClass} pl-10 font-bold ${
-                        overBalance ? "border-red-400 focus:border-red-500 bg-red-50/30" : ""
-                      }`}
-                    />
-                  </div>
-                  <p className="text-[11px] text-neutral-500">
-                    Minimal Rp 10.000. Sisa saldo: <strong>{formatRupiah(Math.max(0, balance - amount))}</strong>
-                  </p>
-                </div>
-
-                <Field label="Tanggal Pembelian / Nota" htmlFor="dateInput" required>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field
+                label="Nominal"
+                htmlFor="amountInput"
+                hint={overBalance ? undefined : "Minimal Rp10.000."}
+                error={overBalance ? `Melebihi saldo ${formatRupiah(balance)}.` : undefined}
+              >
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500">Rp</span>
                   <input
-                    id="dateInput"
-                    type="date"
+                    id="amountInput"
+                    type="text"
+                    inputMode="numeric"
                     required
-                    max={todayISO()}
-                    value={purchaseDate}
-                    onChange={(e) => setPurchaseDate(e.target.value)}
-                    className={inputClass}
+                    aria-invalid={overBalance}
+                    value={amountRaw ? Number(amountRaw).toLocaleString("id-ID") : ""}
+                    onChange={(e) => setAmountRaw(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                    placeholder="0"
+                    className={`${inputClass} pl-11 font-semibold tabular-nums ${overBalance ? "border-red-500" : ""}`}
                   />
-                </Field>
-              </div>
+                </div>
+              </Field>
 
-              <Field label="Nama Toko / Penerima Dana" htmlFor="storeInput" required>
+              <Field label="Tanggal nota" htmlFor="dateInput">
                 <input
-                  id="storeInput"
-                  type="text"
+                  id="dateInput"
+                  type="date"
                   required
-                  maxLength={60}
-                  value={store}
-                  onChange={(e) => setStore(e.target.value)}
-                  placeholder="Contoh: TB. Sumber Rejeki / Mandor Pak Joko"
+                  max={todayISO()}
+                  value={purchaseDate}
+                  onChange={(e) => setPurchaseDate(e.target.value)}
                   className={inputClass}
                 />
               </Field>
-
-              <Field label="Catatan Tambahan (opsional)" htmlFor="notesTextarea">
-                <textarea
-                  id="notesTextarea"
-                  rows={2}
-                  maxLength={80}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Contoh: diskon toko 5%, pembayaran termin 1"
-                  className={`${inputClass} resize-none`}
-                />
-              </Field>
             </div>
-          </div>
 
-          {/* NOTA */}
-          <div className="bg-white rounded p-6 sm:p-7 border border-neutral-200 shadow-xs space-y-5">
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-              <div className="flex items-center gap-2 text-neutral-900 font-bold text-base">
-                <Camera className="w-4 h-4 text-emerald-600" />
-                <h2>Foto Nota / Kuitansi Asli</h2>
-              </div>
-              <span className="text-[11px] text-red-600 font-semibold">* Wajib</span>
+            <Field label="Toko atau penerima dana" htmlFor="storeInput">
+              <input
+                id="storeInput"
+                type="text"
+                required
+                maxLength={60}
+                value={store}
+                onChange={(e) => setStore(e.target.value)}
+                placeholder="TB. Sumber Rejeki"
+                className={inputClass}
+              />
+            </Field>
+
+            <Field label="Catatan (opsional)" htmlFor="notesTextarea">
+              <textarea
+                id="notesTextarea"
+                rows={2}
+                maxLength={80}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Diskon toko 5%, pembayaran termin 1"
+                className={`${inputClass} resize-none`}
+              />
+            </Field>
+          </section>
+
+          <section className="space-y-4 rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+            <div>
+              <h2 className="text-lg font-bold text-neutral-900">Foto nota</h2>
+              <p className="mt-1 text-neutral-700">
+                Nama toko, tanggal, rincian barang, dan total harus terbaca. JPG atau PNG, maksimal 10 MB.
+              </p>
             </div>
 
             <input
@@ -409,137 +365,101 @@ export default function ExpenseForm({
                 if (f) handleFile(f);
               }}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-3 ${
-                isDragging
-                  ? "border-emerald-500 bg-emerald-50/50"
-                  : "border-neutral-300 hover:border-neutral-400 bg-neutral-50/40 hover:bg-neutral-50"
+              className={`flex cursor-pointer items-center gap-4 rounded border-2 border-dashed p-5 focus:outline-2 focus:outline-hijau/40 ${
+                isDragging ? "border-hijau bg-hijau/5" : "border-neutral-300 hover:border-neutral-400"
               }`}
             >
-              <div className="w-12 h-12 rounded-2xl bg-white border border-neutral-200 shadow-xs flex items-center justify-center">
-                <UploadCloud className="w-6 h-6 text-emerald-600" />
-              </div>
-              <div className="space-y-1 max-w-sm">
-                <p className="font-bold text-xs sm:text-sm text-neutral-900">
-                  {file ? file.name : "Seret atau klik untuk mengunggah foto nota"}
-                </p>
-                <p className="text-[11px] text-neutral-500 leading-relaxed">
-                  JPG atau PNG, maks. 10 MB. Pastikan nama toko, tanggal, rincian barang, dan total terlihat jelas.
-                </p>
-              </div>
-              {file && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
-                  <Check className="w-3.5 h-3.5" />
-                  Nota siap dikunci (klik untuk mengganti)
+              {previewUrl ? (
+                <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded bg-neutral-100">
+                  <Image src={previewUrl} alt="" fill unoptimized className="object-cover" />
                 </span>
+              ) : (
+                <ImageUp aria-hidden className="h-8 w-8 shrink-0 text-hijau" />
               )}
+              <span className="min-w-0">
+                <span className="block truncate font-semibold text-neutral-900">
+                  {file ? file.name : "Pilih atau seret foto nota"}
+                </span>
+                <span className="block text-sm text-neutral-600">
+                  {file ? "Klik untuk mengganti foto." : "Dari galeri atau kamera ponsel."}
+                </span>
+              </span>
             </div>
-            {fileError && <p className="text-xs text-red-600">{fileError}</p>}
+            {fileError && (
+              <p role="alert" className="text-sm text-red-700">
+                {fileError}
+              </p>
+            )}
 
             {file && (
-              <div className="bg-neutral-950 text-white p-4 rounded-lg border border-neutral-800 space-y-2">
-                <div className="flex items-center gap-1.5 text-emerald-400 font-semibold text-xs">
-                  <Hash className="w-4 h-4" />
-                  <span>SHA-256 file nota (r_N), dihitung di browser Anda</span>
-                </div>
-                <div className="font-mono text-[11px] text-emerald-400 break-all bg-neutral-900 p-2.5 rounded-xl border border-neutral-800 select-all">
-                  {fileHash ?? "Menghitung..."}
-                </div>
-                <p className="text-[10px] text-neutral-400 leading-relaxed">
-                  Server menghitung ulang nilai ini dari file yang diterima. Bila foto nota diganti di kemudian
-                  hari, hash-nya berubah dan verifikasi audit menandai blok ini.
+              <div className="rounded bg-neutral-50 p-4">
+                <p className="text-sm font-medium text-neutral-800">Hash SHA-256 foto nota, dihitung di browser Anda</p>
+                <p className="mt-1 select-all break-all font-mono text-sm text-neutral-900">{fileHash ?? "Menghitung"}</p>
+                <p className="mt-2 text-sm text-neutral-600">
+                  Server menghitung ulang hash ini dari file yang diterima. Jika foto nota diganti di kemudian hari,
+                  hash berubah dan buku kas menandai blok ini.
                 </p>
               </div>
             )}
-          </div>
+          </section>
         </div>
 
-        {/* KOLOM KANAN */}
-        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-          <div className="bg-neutral-900 text-white rounded p-6 border border-neutral-700 shadow-sm space-y-5">
-            <div className="flex items-center gap-2 border-b border-neutral-800 pb-3">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <Database className="w-4 h-4" />
+        <aside className="space-y-6 lg:sticky lg:top-24">
+          <section
+            aria-label="Saldo kampanye"
+            className="rounded-md border-[6px] border-papan-tepi bg-papan p-6 text-kapur shadow-[0_18px_40px_-24px_rgba(26,51,41,0.9)]"
+          >
+            <h2 className="text-lg font-bold">Kas {selected?.title ?? "kampanye"}</h2>
+            <dl className="mt-5 space-y-3 tabular-nums">
+              <div className="flex items-baseline gap-3">
+                <dt className="text-kapur/85">Saldo sekarang</dt>
+                <span aria-hidden className="flex-1 translate-y-[-4px] border-b border-dotted border-kapur/35" />
+                <dd className="font-semibold">{formatRupiah(balance)}</dd>
               </div>
-              <div>
-                <h3 className="font-bold text-sm text-white">Pratinjau Blok Kas Keluar</h3>
-                <p className="text-[10px] text-neutral-400">Nomor blok dan hash ditetapkan server saat disimpan</p>
+              <div className="flex items-baseline gap-3">
+                <dt className="text-kapur/85">Dicairkan sekarang</dt>
+                <span aria-hidden className="flex-1 translate-y-[-4px] border-b border-dotted border-kapur/35" />
+                <dd className={`font-semibold ${overBalance ? "text-red-300" : ""}`}>
+                  {amount > 0 ? `−${formatRupiah(amount)}` : formatRupiah(0)}
+                </dd>
               </div>
-            </div>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-kapur/30 pt-4">
+                <dt className="font-semibold">Sisa setelah ini</dt>
+                <dd className="text-2xl font-extrabold text-kapur-kuning">{formatRupiah(remaining)}</dd>
+              </div>
+            </dl>
+          </section>
 
-            {previewUrl ? (
-              <div className="relative aspect-4/3 w-full rounded-lg overflow-hidden border border-neutral-700 bg-neutral-950">
-                <Image src={previewUrl} alt="Pratinjau foto nota" fill unoptimized className="object-contain p-2" />
-              </div>
-            ) : (
-              <div className="p-8 text-center bg-neutral-950 rounded-2xl border border-neutral-800 text-neutral-500 text-xs">
-                Unggah foto nota untuk melihat pratinjau
-              </div>
-            )}
-
-            <div className="bg-neutral-950 p-3.5 rounded-lg border border-neutral-800 space-y-1.5 text-xs">
-              <span className="text-[11px] text-neutral-400 block font-medium">Rumus penguncian blok:</span>
-              <code className="text-[10px] font-mono text-emerald-400 block leading-relaxed break-all">
-                H_N = SHA-256(&quot;v2|i_N|t_N|p_N|EXPENSE|a_N|r_N|H_N-1&quot;)
-              </code>
-              <p className="text-[10px] text-neutral-500">
-                i = nomor blok, t = waktu UTC, p = id kampanye, a = nominal, r = hash file nota.
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded p-6 border border-neutral-200 shadow-xs space-y-5">
-            <label className="flex items-start gap-3 cursor-pointer select-none group">
+          <section className="space-y-5 rounded-md border border-neutral-200 bg-white p-6">
+            <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
                 required
                 checked={isAgreed}
                 onChange={(e) => setIsAgreed(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-neutral-300 accent-neutral-900 cursor-pointer"
+                className="mt-1 h-4 w-4 shrink-0 accent-hijau"
               />
-              <span className="text-xs text-neutral-700 leading-relaxed group-hover:text-neutral-900">
-                Saya menyatakan transaksi belanja ini benar, nota yang diunggah asli dari penyedia barang/jasa, dan
-                siap dipertanggungjawabkan kepada para donatur secara terbuka.
+              <span className="text-neutral-800">
+                Belanja ini benar, nota yang diunggah asli dari penjual, dan saya siap mempertanggungjawabkannya kepada
+                donatur.
               </span>
             </label>
 
             {error && (
-              <p className="text-xs text-red-600 flex items-start gap-1.5" role="alert">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+              <p role="alert" className="rounded border border-red-300 bg-red-50 px-3 py-2.5 text-sm text-red-800">
                 {error}
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className={`w-full py-3.5 px-5 rounded font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
-                canSubmit
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-md"
-                  : "bg-neutral-200 text-neutral-400 border border-neutral-300 cursor-not-allowed"
-              }`}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Mengunci blok ke rantai hash...</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="w-4 h-4" />
-                  <span>Kunci Transaksi &amp; Simpan Kas Keluar</span>
-                </>
-              )}
+            <button type="submit" disabled={!canSubmit} aria-busy={submitting} className={`${primaryClass} w-full`}>
+              {submitting ? "Menyimpan ke buku kas" : "Simpan pencairan"}
             </button>
 
-            <p className="text-[11px] text-neutral-500 leading-relaxed flex items-start gap-1.5 pt-1 border-t border-neutral-100">
-              <Info className="w-3.5 h-3.5 text-neutral-400 shrink-0 mt-0.5" />
-              <span>
-                Blok yang sudah dikunci tidak dapat diubah atau dihapus. Setiap pencairan langsung terlihat publik
-                di halaman audit kampanye.
-              </span>
+            <p className="text-sm text-neutral-600">
+              Blok baru dihitung dari nomor blok, waktu, kampanye, nominal, hash nota, dan hash blok sebelumnya.
             </p>
-          </div>
-        </div>
+          </section>
+        </aside>
       </form>
     </div>
   );
@@ -548,29 +468,36 @@ export default function ExpenseForm({
 function Field({
   label,
   htmlFor,
-  required,
+  hint,
+  error,
   children,
 }: {
   label: string;
   htmlFor: string;
-  required?: boolean;
+  hint?: string;
+  error?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-xs font-semibold text-neutral-800">
-        {label} {required && <span className="text-red-500">*</span>}
+    <div>
+      <label htmlFor={htmlFor} className="block font-medium text-neutral-900">
+        {label}
       </label>
-      {children}
+      <div className="mt-2">{children}</div>
+      {error ? (
+        <p className="mt-2 text-sm text-red-700">{error}</p>
+      ) : (
+        hint && <p className="mt-2 text-sm text-neutral-600">{hint}</p>
+      )}
     </div>
   );
 }
 
 function HashRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="space-y-1">
-      <dt className="text-neutral-400 font-sans">{label}</dt>
-      <dd className="text-emerald-400 break-all">{value}</dd>
+    <div>
+      <dt className="font-sans text-neutral-600">{label}</dt>
+      <dd className="break-all">{value}</dd>
     </div>
   );
 }

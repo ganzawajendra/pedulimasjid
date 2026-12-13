@@ -17,7 +17,7 @@ export default async function ExpensesNewPage({
     .map((c) => ({
       id: c.proposal_id,
       title: c.title,
-      mosqueName: c.mosque?.mosque_name ?? null,
+      ended: c.status === "funded",
       balance: balances.get(c.proposal_id) ?? 0,
     }));
 
