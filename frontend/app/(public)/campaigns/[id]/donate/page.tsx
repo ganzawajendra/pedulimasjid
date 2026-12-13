@@ -6,5 +6,5 @@ export default async function DonatePage({ params }: { params: Promise<{ id: str
     const resolvedParams = await params;
     const campaign = await getCampaignsById(resolvedParams.id);
     if (!campaign) return notFound()
-    return <DonateView params={resolvedParams} campaign={campaign}/>
+    return <DonateView campaign={campaign}/>
 }
