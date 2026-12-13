@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
 import type { CampaignPhoto } from "@/lib/data";
 import { FALLBACK_PHOTO, formatPercent, isBackendPhoto } from "@/lib/campaign-ui";
 
@@ -21,7 +20,7 @@ export default function CampaignGallery({ photos }: { photos: CampaignPhoto[] })
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-video w-full rounded overflow-hidden border border-neutral-200 bg-neutral-900 shadow-sm">
+      <div className="relative aspect-video w-full rounded-md overflow-hidden bg-neutral-100">
         <Image
           src={src}
           alt={
@@ -36,14 +35,11 @@ export default function CampaignGallery({ photos }: { photos: CampaignPhoto[] })
           className="object-cover object-center"
         />
         {active && (
-          <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/20">
-            <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
-            <span>
-              {active.kind === "damage"
-                ? `Foto kerusakan · P(Rusak) ${formatPercent(active.p_rusak)}`
-                : "Foto bangunan masjid"}
-            </span>
-          </div>
+          <span className="absolute top-3 left-3 rounded bg-white/95 px-2.5 py-1 text-sm font-semibold text-hijau">
+            {active.kind === "damage"
+              ? `Foto kerusakan, AI: rusak ${formatPercent(active.p_rusak)}`
+              : "Foto bangunan masjid"}
+          </span>
         )}
       </div>
 
@@ -58,7 +54,7 @@ export default function CampaignGallery({ photos }: { photos: CampaignPhoto[] })
               aria-pressed={photo === active}
               className={`relative w-24 h-16 shrink-0 rounded overflow-hidden border-2 transition-colors cursor-pointer ${
                 photo === active
-                  ? "border-neutral-900"
+                  ? "border-hijau"
                   : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
