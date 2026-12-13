@@ -398,7 +398,7 @@ export default function AuditView({
           <div className="space-y-6">
             <section>
               <h3 className="font-bold text-neutral-900">Data yang tersimpan</h3>
-              <pre className="mt-2 overflow-x-auto rounded bg-neutral-50 p-4 font-mono text-sm leading-relaxed text-neutral-800">
+              <pre className="mt-2 whitespace-pre-wrap break-all rounded bg-neutral-50 p-4 font-mono text-sm leading-relaxed text-neutral-800">
                 {JSON.stringify(
                   {
                     block_id: selectedBlock.ledger_id,
