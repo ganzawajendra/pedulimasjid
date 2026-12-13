@@ -10,6 +10,16 @@
   --color-foreground: var(--foreground);
 }
 
+/* Papan laporan kas masjid: dipakai di home dan dashboard takmir. */
+@theme {
+  --color-papan: #24463a;
+  --color-papan-tepi: #1a3329;
+  --color-kapur: #edefe9;
+  --color-kapur-kuning: #e9c46a;
+  --color-hijau: #1f5c45;
+  --color-kertas: #f6f7f4;
+}
+
 /* @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

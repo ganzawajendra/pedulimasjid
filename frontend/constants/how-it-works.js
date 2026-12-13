@@ -1,23 +1,20 @@
 export const HOW_IT_WORKS = [
     {
-        step: "Langkah 1",
         number: 1,
-        title: "Pengajuan & Analisis Visual Otomatis",
+        title: "Takmir mengunggah foto",
         description:
-          "Pengurus takmir mengunggah foto kondisi fisik bangunan masjid yang membutuhkan renovasi. Model CNN secara otomatis menganalisis pola kerusakan dan menentukan kelayakan pembukaan kampanye.",
+          "Satu foto bangunan masjid dan 3–5 foto kerusakan. Dua model AI memastikan fotonya memang masjid dan kerusakannya nyata sebelum kampanye dibuka.",
     },
     {
-        step: "Langkah 2",
         number: 2,
-        title: "Penghimpunan Donasi Aman",
+        title: "Donasi langsung tercatat",
         description:
-          "Donatur menyalurkan dana untuk kampanye yang telah tervalidasi. Setiap donasi masuk dicatat langsung sebagai blok transaksi baru di dalam sistem ledger.",
+          "Setiap donasi masuk ke buku kas kampanye dan dikunci dengan hash SHA-256, bersambung dengan catatan sebelumnya.",
     },
     {
-        step: "Langkah 3",
         number: 3,
-        title: "Pencairan Dana & Audit Kriptografis",
+        title: "Pencairan wajib bernota",
         description:
-          "Setiap penarikan kas untuk belanja material semen atau atap wajib menyertakan foto nota fisik. Berkas nota dan transaksi diikat ke dalam rantai hash (SHA-256) yang dapat diverifikasi mandiri oleh siapa pun.",
+          "Dana dicairkan dengan foto nota belanja. Jika ada catatan yang diubah di luar aplikasi, kampanye otomatis ditandai merah.",
     },
 ]
