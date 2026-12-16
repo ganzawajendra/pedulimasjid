@@ -1,159 +1,132 @@
-"use client";
-
 import Link from "next/link";
-import { Building2, PlusCircle, ShieldCheck, BadgeCheck, ChevronRight, User } from "lucide-react";
-import { Me, Mosque, Campaign } from "@/lib/data";
-import HistoryCampaignCardMosqueMinePage from "@/components/history-campaign-card"
+import Breadcrumb from "@/components/breadcrumb";
+import type { Campaign, CampaignStatus, Me, Mosque } from "@/lib/data";
+import { formatRupiah } from "@/lib/campaign-ui";
+import { jakarta } from "@/lib/fonts";
 
-export default function MosqueMineView({ user, mosque, campaigns, allCampaigns }: { user: Me; mosque: Mosque | null, campaigns: Campaign[], allCampaigns: Campaign[] }) {
+const STATUS_TEXT: Record<CampaignStatus, { label: string; className: string }> = {
+  active: { label: "Berjalan", className: "text-hijau" },
+  funded: { label: "Selesai", className: "text-neutral-700" },
+  rejected: { label: "Ditolak", className: "text-red-700" },
+  pending: { label: "Menunggu pemeriksaan", className: "text-amber-800" },
+};
+
+const fmtDate = (value: string) =>
+  new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(value));
+
+export default function MosqueMineView({ user, mosque, campaigns }: { user: Me; mosque: Mosque | null; campaigns: Campaign[] }) {
+  const crumbs = <Breadcrumb items={[{ href: "/dashboard", label: "Dashboard" }]} current="Masjid & kampanye" />;
+
   if (!mosque) {
     return (
-      <div className="max-w-4xl mx-auto p-8 text-center border border-dashed border-neutral-300 rounded-2xl bg-white my-8 space-y-3">
-        <Building2 className="w-12 h-12 mx-auto text-neutral-400" />
-        <h2 className="text-base font-bold text-neutral-800">Belum Ada Data Masjid</h2>
-        <p className="text-xs text-neutral-500 max-w-md mx-auto">
-          Akun Anda belum mendaftarkan profil masjid. Silakan daftarkan masjid terlebih dahulu sebelum membuat pengajuan kampanye.
-        </p>
+      <div className={`${jakarta.className} mx-auto max-w-3xl space-y-4`}>
+        {crumbs}
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900">Belum ada masjid terdaftar</h1>
+        <p className="text-neutral-700">Daftarkan masjid terlebih dahulu sebelum mengajukan renovasi.</p>
         <Link
           href="/dashboard/mosques/create"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition-colors"
+          className="inline-block rounded bg-hijau px-5 py-3 font-semibold text-white hover:bg-papan-tepi"
         >
-          <PlusCircle className="w-4 h-4" />
-          Daftarkan Masjid
+          Daftarkan masjid
         </Link>
       </div>
     );
   }
 
-  const totalCampaigns = allCampaigns.length
-  const formattedDate = mosque.created_at
-    ? new Date(mosque.created_at).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "-";
+  const sorted = [...campaigns].sort((a, b) => b.proposal_id - a.proposal_id);
+  const details = [
+    { label: "Alamat", value: mosque.address },
+    { label: "Kota", value: mosque.city },
+    { label: "Nomor rekening", value: mosque.bank_account_number },
+    { label: "Terdaftar sejak", value: mosque.created_at ? fmtDate(mosque.created_at) : "-" },
+  ];
+  const contacts = [
+    { label: "Nama", value: user.full_name },
+    { label: "Email", value: user.email },
+    { label: "Nomor HP", value: user.phone_number || "-" },
+  ];
 
   return (
-    
-    <div className="space-y-8 max-w-7xl mx-auto">
-      <nav className="flex items-center gap-2 text-xs text-neutral-500">
-            <Link href="/dashboard" className="hover:text-neutral-900 transition-colors">
-              Dashboard
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/dashboard/mosques/me" className="hover:text-neutral-900 transition-colors">
-              Masjid Saya
-            </Link>
-          </nav>
-      {/* Header */}
-      <div className="bg-white rounded p-6 sm:p-8 border border-neutral-200 shadow-xs space-y-2">
-        <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">Profil Masjid</h1>
-        <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-          Informasi lengkap tempat ibadah yang dikelola oleh akun takmir saat ini.
-        </p>
+    <div className={`${jakarta.className} mx-auto max-w-6xl space-y-8`}>
+      <header className="space-y-3">
+        {crumbs}
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900">{mosque.mosque_name}</h1>
+        <p className="text-neutral-700">Data masjid dan semua kampanye yang pernah diajukan, termasuk yang ditolak.</p>
+      </header>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_0.8fr]">
+        <section className="rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+          <h2 className="text-lg font-bold text-neutral-900">Data masjid</h2>
+          <DetailList rows={details} />
+        </section>
+
+        <section className="rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+          <h2 className="text-lg font-bold text-neutral-900">Pengurus</h2>
+          <DetailList rows={contacts} />
+          <p className="mt-4 text-sm text-neutral-600">Kontak ini tampil di halaman kampanye agar donatur bisa menghubungi Anda.</p>
+        </section>
       </div>
 
-      {/* Content Kiri dan Kanan 50% */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Detail Masjid Konten Kiri */}
-        <div className="lg:col-span-8 bg-white rounded p-6 border border-neutral-200 shadow-xs space-y-6">
-          <div>
-            <div className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-neutral-700" />
-              <h2 className="text-xl font-semibold text-neutral-900">
-                      Detail Masjid
-                    </h2>
-                  </div>
-                  <hr className="border-neutral-300 my-3"/>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <span className="text-xs font-semibold tracking-wider uppercase text-neutral-500">Nama Masjid</span>
-                      <p className="text-sm font-medium">{mosque?.mosque_name}</p>
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold tracking-wider uppercase text-neutral-500">Bank</span>
-                      <p className="text-sm font-medium">BCA ({mosque?.bank_account_number})</p>
-                    </div>
-                    <div className="col-span-2">
-                      <span className="text-xs font-semibold tracking-wider uppercase text-neutral-500">Alamat Masjid</span>
-                      <p className="text-sm font-medium">{mosque?.address}</p>
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold tracking-wider uppercase text-neutral-500">Tanggal Pembuatan Akun</span>
-                      <p className="text-sm font-medium">{formattedDate}</p>
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold tracking-wider uppercase text-neutral-500">Total Kampanye</span>
-                      <p className="text-sm font-medium">{totalCampaigns}</p>
-                    </div>
-                  </div>
-                  <div>
-
-                  </div>
-                </div>
-              </div>
-
-              {/* Detail Masjid Konten Kanan */}
-              <div className="lg:col-span-4 bg-white rounded p-5 border border-neutral-200 shadow-xs space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-neutral-900 text-white flex items-center justify-center shrink-0 font-bold text-base">
-                  <User className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <h4 className="font-semibold text-sm text-neutral-900 truncate">
-                      {user?.full_name}
-                    </h4>
-                    <BadgeCheck className="w-4 h-4 text-blue-600 shrink-0" />
-                  </div>
-                  <p className="text-xs text-neutral-500">
-                    Pengurus {mosque?.mosque_name}
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-neutral-50 rounded-xl p-3 border border-neutral-200/80 space-y-1.5 text-xs text-neutral-600">
-                <div className="flex justify-between">
-                  <span className="text-neutral-500">Nomor HP:</span>
-                  <span className="font-mono font-medium text-neutral-800">
-                    {user?.phone_number}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-neutral-500">Status:</span>
-                  <span className="text-green-700 font-medium uppercase">{user?.role}</span>
-                </div>
-              </div>
-              </div>
-      </div>
-
-      {/* Riwayat Campaign */}
-      <div className="lg:col-span-8 bg-white rounded p-6 border border-neutral-200 shadow-xs space-y-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-neutral-700" />
-            <h2 className="text-xl font-semibold text-neutral-900">
-              Riwayat Kampanye
-            </h2>
-          </div>
-          <hr className="border-neutral-300 my-3"/>
-          <div className="grid grid-col-2">
-            {allCampaigns.map((campaign) => (
-              <HistoryCampaignCardMosqueMinePage 
-                key={campaign.proposal_id}
-                proposal_id={campaign.proposal_id}
-                title={campaign.title}
-                description={campaign.description}
-                target_amount={campaign.target_amount}
-                collected_amount={campaign.collected_amount}
-                status={campaign.status}
-              />
-            ))}
-          </div>
+      <section className="rounded-md border border-neutral-200 bg-white">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 px-5 pt-5 pb-3 sm:px-6">
+          <h2 className="text-lg font-bold text-neutral-900">Riwayat kampanye</h2>
+          <span className="text-sm text-neutral-600">{campaigns.length} kampanye</span>
         </div>
-      </div>
+        {sorted.length === 0 ? (
+          <div className="px-5 pb-6 sm:px-6">
+            <p className="text-neutral-600">Belum ada kampanye yang diajukan.</p>
+            <Link href="/dashboard/campaigns/new" className="mt-3 inline-block font-semibold text-hijau underline underline-offset-4">
+              Ajukan renovasi
+            </Link>
+          </div>
+        ) : (
+          <ul className="divide-y divide-neutral-200 border-t border-neutral-200">
+            {sorted.map((c) => {
+              const status = STATUS_TEXT[c.status];
+              const pct = c.target_amount > 0 ? Math.min(100, Math.round((c.collected_amount / c.target_amount) * 100)) : 0;
+              return (
+                <li key={c.proposal_id}>
+                  <Link
+                    href={`/dashboard/campaigns/mine/${c.proposal_id}`}
+                    className="grid gap-x-6 gap-y-1 px-5 py-4 hover:bg-neutral-50 sm:grid-cols-[1fr_auto] sm:px-6"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-neutral-900">{c.title}</span>
+                      <span className="block text-sm text-neutral-600">
+                        <span className={`font-semibold ${status.className}`}>{status.label}</span>
+                        {c.created_at && `, diajukan ${fmtDate(c.created_at)}`}
+                      </span>
+                    </span>
+                    <span className="text-sm tabular-nums text-neutral-700 sm:text-right">
+                      {c.status === "rejected" ? (
+                        "Tidak tayang"
+                      ) : (
+                        <>
+                          <span className="font-semibold text-neutral-900">{formatRupiah(c.collected_amount)}</span> dari{" "}
+                          {formatRupiah(c.target_amount)} ({pct}%)
+                        </>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </div>
+  );
+}
 
+function DetailList({ rows }: { rows: { label: string; value: string }[] }) {
+  return (
+    <dl className="mt-5 space-y-4">
+      {rows.map((r) => (
+        <div key={r.label}>
+          <dt className="text-sm text-neutral-600">{r.label}</dt>
+          <dd className="mt-0.5 break-words font-medium text-neutral-900">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
