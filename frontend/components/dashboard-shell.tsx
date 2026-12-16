@@ -1,231 +1,141 @@
-"use client"
+"use client";
+
 import { useState } from "react";
-import { usePathname } from "next/navigation";
-import { logoutAction } from "@/app/(auth)/actions";
-import {
-  LayoutDashboard,
-  FilePlus2,
-  Receipt,
-  Link2,
-  ShieldCheck,
-  LogOut,
-  Building2,
-  MapPin,
-  Menu,
-  X,
-  CheckCircle2,
-  ChevronRight,
-  ExternalLink,
-} from "lucide-react";
-import Link from "next/link";
 import Image from "next/image";
-import { Me, Mosque } from "@/lib/data";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BookOpenCheck, Building2, FilePlus2, LayoutDashboard, LogOut, Menu, Receipt, X } from "lucide-react";
+import { logoutAction } from "@/app/(auth)/actions";
+import { jakarta } from "@/lib/fonts";
 
 type Props = {
-    full_name: string,
-    mosque_name: string,
-    mosque_city: string,
-    children: React.ReactNode,
+  full_name: string;
+  mosque_name: string;
+  mosque_city: string;
+  /** Buku kas kampanye berjalan / terakhir milik takmir; portal audit bila belum ada. */
+  ledger_href: string;
+  children: React.ReactNode;
+};
+
+type NavItem = { name: string; href: string; icon: typeof LayoutDashboard; match: (path: string) => boolean };
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0].toUpperCase())
+    .join("");
 }
 
-const NAVIGATION_ITEMS = [
-  {
-    name: "Ringkasan Dasbor",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    exact: true,
-  },
-  {
-    name: "Ajukan Usulan Renovasi",
-    href: "/dashboard/campaigns/new",
-    icon: FilePlus2,
-    exact: false,
-  },
-  {
-    name: "Pencairan & Nota Belanja",
-    href: "/dashboard/expenses/new",
-    aliasHrefs: ["/dashboard/disbursement", "/dashboard/expenses"],
-    icon: Receipt,
-    exact: false,
-  },
-  {
-    name: "Audit Ledger Masjid",
-    href: "/audit/1",
-    aliasHrefs: ["/dashboard/ledger"],
-    icon: Link2,
-    exact: false,
-  },
-];
+export default function DashboardShell({ full_name, mosque_name, mosque_city, ledger_href, children }: Props) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-export default function DashboardShell({full_name, mosque_name, mosque_city, children}: Props) {
-    const pathname = usePathname();
-    const [open, setOpen] = useState(false);
-    const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-    
-      const isNavActive = (item: (typeof NAVIGATION_ITEMS)[0]) => {
-        if (item.exact) {
-          return pathname === item.href;
-        }
-        if (pathname.startsWith(item.href)) {
-          return true;
-        }
-        if (item.aliasHrefs && item.aliasHrefs.some((alias) => pathname.startsWith(alias))) {
-          return true;
-        }
-        return false;
-      };
-    
-    return(
-        <div className="min-h-screen bg-neutral-100 flex">
-      {/* ================================================================= */}
-      {/* 1. SIDEBAR KIRI (FIXED NAVIGATION SIDEBAR)                       */}
-      {/* ================================================================= */}
-      {/* Backdrop Overlay untuk Layar Mobile */}
-      {mobileSidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
-          onClick={() => setMobileSidebarOpen(false)}
-        />
+  const nav: NavItem[] = [
+    { name: "Ringkasan", href: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" },
+    { name: "Ajukan renovasi", href: "/dashboard/campaigns/new", icon: FilePlus2, match: (p) => p.startsWith("/dashboard/campaigns/new") },
+    { name: "Catat pencairan", href: "/dashboard/expenses/new", icon: Receipt, match: (p) => p.startsWith("/dashboard/expenses") },
+    {
+      name: "Masjid & kampanye",
+      href: "/dashboard/mosques/me",
+      icon: Building2,
+      match: (p) => p.startsWith("/dashboard/mosques") || p.startsWith("/dashboard/campaigns/mine"),
+    },
+    { name: "Buku kas", href: ledger_href, icon: BookOpenCheck, match: (p) => p.startsWith("/audit") },
+  ];
+
+  return (
+    <div className={`${jakarta.className} flex min-h-screen bg-kertas`}>
+      {menuOpen && (
+        <div aria-hidden className="fixed inset-0 z-40 bg-papan-tepi/60 lg:hidden" onClick={() => setMenuOpen(false)} />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-neutral-200 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 ${
-          mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-papan text-kapur transition-transform duration-200 lg:translate-x-0 ${
+          menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Bagian Atas: Branding & Menu Navigasi */}
-        <div className="flex flex-col">
-          {/* A. BRANDING HEADER */}
-          <div className="h-16 px-6 border-b border-neutral-100 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <Image
-                src="/logo-black.png"
-                width={105}
-                height={55}
-                alt="Logo Peduli Masjid"
-                className="w-[105px] h-auto object-contain"
-                priority
-              />
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.5 rounded-md tracking-wide uppercase">
-                Takmir
-              </span>
-            </Link>
-
-            {/* Tombol Tutup Mobile Sidebar */}
-            <button
-              type="button"
-              onClick={() => setMobileSidebarOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* B. MENU NAVIGASI UTAMA */}
-          <div className="px-3 py-6 space-y-1">
-            <div className="px-3 pb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-              Menu Pengurus
-            </div>
-
-            <nav className="space-y-1">
-              {NAVIGATION_ITEMS.map((item) => {
-                const active = isNavActive(item);
-                const IconComponent = item.icon;
-
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    onClick={() => setMobileSidebarOpen(false)}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                      active
-                        ? "bg-neutral-900 text-white shadow-xs"
-                        : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
-                    }`}
-                  >
-                    <IconComponent
-                      className={`w-4 h-4 shrink-0 ${
-                        active ? "text-white" : "text-neutral-500"
-                      }`}
-                    />
-                    <span>{item.name}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
+        <div className="flex h-16 items-center justify-between border-b border-kapur/15 px-6">
+          <Link href="/" aria-label="Beranda PeduliMasjid">
+            <Image src="/logo-white.png" width={96} height={54} alt="PeduliMasjid" className="h-auto w-24" priority />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Tutup menu"
+            className="rounded p-1.5 text-kapur/80 hover:bg-kapur/10 hover:text-kapur lg:hidden"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
 
-        {/* C. FOOTER SIDEBAR (PROFIL STATUS & AKSI KELUAR) */}
-        <div className="p-4 border-t border-neutral-100 space-y-3">
+        <nav aria-label="Menu takmir" className="flex-1 space-y-1 px-3 py-6">
+          {nav.map((item) => {
+            const active = item.match(pathname);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-3 rounded px-3 py-2.5 font-medium ${
+                  active ? "bg-kapur text-papan-tepi" : "text-kapur/85 hover:bg-kapur/10 hover:text-kapur"
+                }`}
+              >
+                <Icon aria-hidden className="h-4 w-4 shrink-0" />
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
 
-          {/* Tombol Keluar Sesi */}
+        <div className="border-t border-kapur/15 p-3">
           <button
             type="button"
             onClick={logoutAction}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+            className="flex w-full items-center gap-3 rounded px-3 py-2.5 font-medium text-kapur/85 hover:bg-kapur/10 hover:text-kapur"
           >
-            <LogOut className="w-4 h-4 shrink-0" />
-            <span>Keluar</span>
+            <LogOut aria-hidden className="h-4 w-4 shrink-0" />
+            Keluar
           </button>
         </div>
       </aside>
 
-      {/* ================================================================= */}
-      {/* 2. AREA KERJA (OFFSET PL-64) & STICKY TOPBAR                     */}
-      {/* ================================================================= */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
-        {/* 3. KOMPONEN HEADER ATAS (STICKY TOPBAR) */}
-        <header className="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-md border-b border-neutral-200 px-4 sm:px-6 md:px-8 flex items-center justify-between">
-          {/* Sisi Kiri: Tombol Hamburger & Entitas Masjid */}
-          <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 sm:px-6 md:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              onClick={() => setMobileSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-neutral-600 hover:bg-neutral-100 transition-colors"
-              title="Buka Menu"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Buka menu"
+              className="rounded p-2 text-neutral-700 hover:bg-neutral-100 lg:hidden"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="h-5 w-5" />
             </button>
-
-            <div className="space-y-0.5">
-              <h2 className="font-bold text-sm sm:text-base text-neutral-900 leading-tight truncate max-w-xs sm:max-w-md">
-                {mosque_name}
-              </h2>
-              <div className="flex items-center gap-1 text-xs text-neutral-500">
-                <MapPin className="size-4 text-neutral-400 shrink-0" />
-                <span className="truncate">{mosque_city}</span>
-              </div>
+            <div className="min-w-0">
+              <p className="truncate font-bold leading-tight text-neutral-900">{mosque_name}</p>
+              <p className="truncate text-sm text-neutral-600">{mosque_city}</p>
             </div>
           </div>
 
-          {/* Sisi Kanan: Status Pengurus & Avatar */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Badge Status */}
-            <div className="hidden sm:inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold px-2.5 py-1 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Takmir Aktif</span>
-            </div>
-
-            {/* Avatar Inisial & Profil */}
-            <div className="flex items-center gap-2.5 pl-2 sm:border-l sm:border-neutral-200">
-              <div className="w-9 h-9 rounded-full bg-neutral-900 text-white font-bold text-xs flex items-center justify-center shadow-xs ring-2 ring-neutral-200">
-                {full_name.split(' ').map((n: string) => n[0]).join('')}
-              </div>
-              <div className="hidden md:block text-left leading-tight">
-                <span className="font-bold text-xs text-neutral-900 block">
-                  {full_name}
-                </span>
-              </div>
-            </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="hidden text-right leading-tight sm:block">
+              <span className="block font-semibold text-neutral-900">{full_name}</span>
+              <span className="block text-sm text-neutral-600">Takmir</span>
+            </span>
+            <span
+              aria-hidden
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-hijau text-sm font-bold text-white"
+            >
+              {initials(full_name)}
+            </span>
           </div>
         </header>
 
-        {/* 4. AREA KONTEN DINAMIS ({children}) */}
-        <main className="flex-1 p-4 sm:p-6 md:p-8 min-w-0">
-          {children}
-        </main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">{children}</main>
       </div>
     </div>
-    )
+  );
 }
