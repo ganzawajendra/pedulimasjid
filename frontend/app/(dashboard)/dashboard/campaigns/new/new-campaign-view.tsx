@@ -3,23 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  Building2,
-  Check,
-  CheckCircle2,
-  Cpu,
-  ExternalLink,
-  FileText,
-  ImagePlus,
-  Info,
-  Loader2,
-  UploadCloud,
-  X,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle2, ImageUp, Loader2, X } from "lucide-react";
 import { createCampaignAction, type CreateCampaignResult } from "./action";
 import type { Campaign } from "@/lib/data";
+import Breadcrumb from "@/components/breadcrumb";
+import { jakarta } from "@/lib/fonts";
 
 // Aturan foto (sama dengan backend)
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -74,7 +62,6 @@ export default function NewCampaignView({ activeCampaign, mosques }: NewCampaign
   });
   const [contextPhoto, setContextPhoto] = useState<Photo | null>(null);
   const [damagePhotos, setDamagePhotos] = useState<Photo[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<CreateCampaignResult | null>(null);
@@ -157,7 +144,7 @@ export default function NewCampaignView({ activeCampaign, mosques }: NewCampaign
     if (!form.end_date) e.end_date = "Tanggal berakhir wajib diisi.";
     else if (form.end_date < minDate) e.end_date = "Tanggal berakhir tidak boleh sebelum hari ini.";
     if (!form.mosque_id) e.mosque_id = "Pilih masjid.";
-    if (!contextPhoto) e.context_photo = "Foto konteks (bangunan masjid dari luar) wajib diunggah.";
+    if (!contextPhoto) e.context_photo = "Foto bangunan masjid wajib diunggah.";
     if (damagePhotos.length < MIN_DAMAGE || damagePhotos.length > MAX_DAMAGE)
       e.damage_photos = `Unggah ${MIN_DAMAGE} sampai ${MAX_DAMAGE} foto close-up kerusakan.`;
     return e;
@@ -209,158 +196,136 @@ export default function NewCampaignView({ activeCampaign, mosques }: NewCampaign
   };
 
   // ======================================================= tampilan khusus
+  const crumbs = <Breadcrumb items={[{ href: "/dashboard", label: "Dashboard" }]} current="Ajukan renovasi" />;
+
   if (campaign && campaign.status === "active") {
-    return <SuccessView campaign={campaign} />;
+    return <SuccessView campaign={campaign} crumbs={crumbs} />;
   }
 
   if (activeCampaign) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-6 bg-white rounded border border-neutral-200 text-center space-y-4 shadow-sm">
-        <div className="size-14 flex items-center justify-center mx-auto text-xl font-bold">⚠️</div>
-        <h2 className="text-base font-bold text-neutral-900">Masjid Anda Masih Memiliki Kampanye Aktif</h2>
-        <p className="text-xs text-neutral-600 leading-relaxed">
-          Sesuai ketentuan platform, setiap masjid hanya diperbolehkan mengoperasikan 1 kampanye aktif dalam satu waktu demi transparansi mutasi kas.
+      <Notice crumbs={crumbs} title="Masjid Anda masih punya kampanye berjalan">
+        <p className="text-neutral-700">
+          Setiap masjid hanya boleh menjalankan satu kampanye dalam satu waktu, supaya buku kasnya tidak tercampur.
+          Kampanye berikutnya bisa diajukan setelah <strong>{activeCampaign.title}</strong> selesai.
         </p>
-        <div className="p-3 bg-neutral-50 rounded-xl border border-neutral-200 text-left">
-          <p className="text-xs uppercase font-semibold text-neutral-400">Kampanye Berjalan:</p>
-          <p className="font-semibold text-sm text-neutral-800">{activeCampaign.title}</p>
-        </div>
-        <Link
-          href={`/dashboard/campaigns/mine/${activeCampaign.proposal_id}`}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-neutral-900 text-white rounded text-xs font-semibold cursor-pointer"
-        >
-          <span>Kelola Kampanye Aktif</span>
-          <ExternalLink className="w-3.5 h-3.5" />
+        <Link href={`/dashboard/campaigns/mine/${activeCampaign.proposal_id}`} className={`${primaryClass} inline-block`}>
+          Kelola kampanye berjalan
         </Link>
-      </div>
+      </Notice>
     );
   }
 
   if (mosques.length === 0) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-6 bg-white rounded border border-neutral-200 text-center space-y-3 shadow-sm">
-        <Building2 className="w-8 h-8 mx-auto text-neutral-400" />
-        <h2 className="text-base font-bold text-neutral-900">Belum Ada Masjid Terdaftar</h2>
-        <p className="text-xs text-neutral-600">Daftarkan masjid terlebih dahulu sebelum mengajukan kampanye.</p>
-        <Link
-          href="/dashboard/mosques/create"
-          className="inline-block px-4 py-2.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700"
-        >
-          Daftarkan Masjid
+      <Notice crumbs={crumbs} title="Belum ada masjid terdaftar">
+        <p className="text-neutral-700">Daftarkan masjid terlebih dahulu sebelum mengajukan renovasi.</p>
+        <Link href="/dashboard/mosques/create" className={`${primaryClass} inline-block`}>
+          Daftarkan masjid
         </Link>
-      </div>
+      </Notice>
     );
   }
 
-  const inputCls = (key: FieldKey) =>
-    `w-full px-4 py-2.5 bg-neutral-50 border rounded-xl text-xs sm:text-sm text-neutral-900 placeholder-neutral-400 focus:outline-hidden focus:bg-white transition-colors ${
-      errors[key] ? "border-red-400 focus:border-red-500" : "border-neutral-300 focus:border-neutral-900"
-    }`;
-
+  const inputCls = (key: FieldKey) => `${inputClass} ${errors[key] ? "border-red-500" : ""}`;
   const rejected = campaign && campaign.status === "rejected" ? campaign : null;
 
   // ============================================================ form utama
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      <section className="bg-white rounded p-6 sm:p-8 border border-neutral-200 shadow-xs space-y-2">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-900 tracking-tight">
-          Pengajuan Usulan Renovasi &amp; Verifikasi AI
-        </h1>
-        <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-          Lengkapi rincian kebutuhan perbaikan, lalu unggah 1 foto bangunan masjid dan 3–5 foto close-up kerusakan.
-          Setelah dikirim, sistem memeriksa foto secara otomatis: Model A memastikan foto konteks adalah masjid,
-          lalu Model B mendeteksi kerusakan. Kampanye langsung aktif bila keduanya lolos.
+    <div className={`${jakarta.className} mx-auto max-w-6xl space-y-8`}>
+      <header className="space-y-3">
+        {crumbs}
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900">Ajukan renovasi</h1>
+        <p className="max-w-2xl text-neutral-700">
+          Isi rincian kebutuhan, lalu unggah satu foto bangunan masjid dan 3–5 foto close-up kerusakan. Foto diperiksa
+          otomatis saat dikirim, dan kampanye langsung tampil di halaman publik bila lolos.
         </p>
-      </section>
+      </header>
 
-      <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* ============================== KOLOM KIRI ============================== */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Informasi umum */}
-          <div className="bg-white rounded p-6 sm:p-7 border border-neutral-200 shadow-xs space-y-5">
-            <div className="flex items-center gap-2 text-neutral-900 font-bold text-base border-b border-neutral-100 pb-3">
-              <FileText className="w-4 h-4 text-emerald-600" />
-              <h2>Informasi Umum Usulan</h2>
-            </div>
+      <form onSubmit={handleSubmit} noValidate className="grid items-start gap-8 lg:grid-cols-[1fr_0.8fr]">
+        <div className="min-w-0 space-y-8">
+          <section className="space-y-5 rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+            <h2 className="text-lg font-bold text-neutral-900">Rincian usulan</h2>
 
-            <div className="space-y-4">
-              {mosques.length > 1 && (
-                <Field label="Masjid" htmlFor="mosqueSelect" error={errors.mosque_id}>
-                  <select id="mosqueSelect" name="mosque_id" value={form.mosque_id} onChange={handleChange} className={inputCls("mosque_id")}>
-                    {mosques.map((m) => (
-                      <option key={m.mosque_id} value={m.mosque_id}>
-                        {m.mosque_name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              )}
-
-              <Field label="Judul Pengajuan Renovasi" htmlFor="titleInput" error={errors.title}>
-                <input
-                  id="titleInput"
-                  name="title"
-                  type="text"
-                  maxLength={200}
-                  value={form.title}
-                  onChange={handleChange}
-                  placeholder="Contoh: Renovasi Dinding Retak Struktur & Plafon Ruang Utama"
-                  className={inputCls("title")}
-                />
+            {mosques.length > 1 && (
+              <Field label="Masjid" htmlFor="mosqueSelect" error={errors.mosque_id}>
+                <select id="mosqueSelect" name="mosque_id" value={form.mosque_id} onChange={handleChange} className={inputCls("mosque_id")}>
+                  {mosques.map((m) => (
+                    <option key={m.mosque_id} value={m.mosque_id}>
+                      {m.mosque_name}
+                    </option>
+                  ))}
+                </select>
               </Field>
+            )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Target Kebutuhan Dana" htmlFor="amountInput" error={errors.target_amount}>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-neutral-500">Rp</span>
-                    <input
-                      id="amountInput"
-                      name="target_amount"
-                      type="text"
-                      inputMode="numeric"
-                      value={form.target_amount ? form.target_amount.toLocaleString("id-ID") : ""}
-                      onChange={handleAmountChange}
-                      placeholder="0"
-                      className={`${inputCls("target_amount")} pl-10 font-bold`}
-                    />
-                  </div>
-                </Field>
+            <Field label="Judul" htmlFor="titleInput" error={errors.title}>
+              <input
+                id="titleInput"
+                name="title"
+                type="text"
+                maxLength={200}
+                value={form.title}
+                onChange={handleChange}
+                placeholder="Perbaikan dinding retak dan plafon ruang utama"
+                className={inputCls("title")}
+              />
+            </Field>
 
-                <Field label="Tanggal Berakhir Kampanye" htmlFor="endDate" error={errors.end_date}>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="Target dana" htmlFor="amountInput" error={errors.target_amount}>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500">Rp</span>
                   <input
-                    id="endDate"
-                    name="end_date"
-                    type="date"
-                    min={minDate}
-                    value={form.end_date}
-                    onChange={handleChange}
-                    className={inputCls("end_date")}
+                    id="amountInput"
+                    name="target_amount"
+                    type="text"
+                    inputMode="numeric"
+                    value={form.target_amount ? form.target_amount.toLocaleString("id-ID") : ""}
+                    onChange={handleAmountChange}
+                    placeholder="0"
+                    className={`${inputCls("target_amount")} pl-11 font-semibold tabular-nums`}
                   />
-                </Field>
-              </div>
+                </div>
+              </Field>
 
-              <Field label="Deskripsi & Rincian Kebutuhan" htmlFor="descTextarea" error={errors.description}>
-                <textarea
-                  id="descTextarea"
-                  name="description"
-                  rows={6}
-                  maxLength={5000}
-                  value={form.description}
+              <Field label="Penggalangan berakhir" htmlFor="endDate" error={errors.end_date}>
+                <input
+                  id="endDate"
+                  name="end_date"
+                  type="date"
+                  min={minDate}
+                  value={form.end_date}
                   onChange={handleChange}
-                  placeholder="Jelaskan latar belakang kerusakan fasilitas, kendala jamaah saat beribadah, serta rincian alokasi kebutuhan material secara ringkas..."
-                  className={`${inputCls("description")} resize-none leading-relaxed`}
+                  className={inputCls("end_date")}
                 />
               </Field>
             </div>
-          </div>
 
-          {/* Foto konteks */}
-          <div className="bg-white rounded p-6 sm:p-7 border border-neutral-200 shadow-xs space-y-4">
-            <SectionTitle
-              icon={<Building2 className="w-4 h-4 text-emerald-600" />}
-              title="1. Foto Konteks Bangunan Masjid"
-              hint="1 foto lebar bangunan masjid dari luar, terlihat utuh. Diperiksa oleh Model A."
-            />
+            <Field
+              label="Deskripsi"
+              htmlFor="descTextarea"
+              error={errors.description}
+              hint="Ceritakan kerusakannya, dampaknya bagi jamaah, dan kebutuhan material secara ringkas."
+            >
+              <textarea
+                id="descTextarea"
+                name="description"
+                rows={6}
+                maxLength={5000}
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Dinding sisi barat retak sejak gempa tahun lalu dan plafon bocor saat hujan…"
+                className={`${inputCls("description")} resize-none`}
+              />
+            </Field>
+          </section>
+
+          <section className="space-y-4 rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+            <div>
+              <h2 className="text-lg font-bold text-neutral-900">Foto bangunan masjid</h2>
+              <p className="mt-1 text-neutral-700">Satu foto bangunan dari luar dan terlihat utuh. Diperiksa oleh Model A.</p>
+            </div>
             <input
               ref={contextInputRef}
               type="file"
@@ -372,36 +337,39 @@ export default function NewCampaignView({ activeCampaign, mosques }: NewCampaign
               }}
             />
             {contextPhoto ? (
-              <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
-                <Image src={contextPhoto.url} alt="Foto konteks masjid" fill unoptimized className="object-cover" />
-                <div className="absolute bottom-2 right-2 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => contextInputRef.current?.click()}
-                    className="text-[11px] font-semibold bg-white/90 hover:bg-white text-neutral-900 px-3 py-1.5 rounded-lg shadow cursor-pointer"
-                  >
-                    Ganti Foto
-                  </button>
-                </div>
+              <div className="relative aspect-video w-full overflow-hidden rounded bg-neutral-100">
+                <Image src={contextPhoto.url} alt="Foto bangunan masjid" fill unoptimized className="object-cover" />
+                <button
+                  type="button"
+                  onClick={() => contextInputRef.current?.click()}
+                  className="absolute bottom-3 right-3 rounded bg-white px-3 py-2 text-sm font-semibold text-neutral-900 shadow hover:bg-neutral-50"
+                >
+                  Ganti foto
+                </button>
               </div>
             ) : (
               <DropZone
                 onClick={() => contextInputRef.current?.click()}
                 onFiles={(files) => selectContext(files[0])}
                 hasError={Boolean(errors.context_photo)}
-                text="Klik atau seret foto bangunan masjid"
+                text="Pilih atau seret foto bangunan masjid"
               />
             )}
             <ErrorText message={errors.context_photo} />
-          </div>
+          </section>
 
-          {/* Foto kerusakan */}
-          <div className="bg-white rounded p-6 sm:p-7 border border-neutral-200 shadow-xs space-y-4">
-            <SectionTitle
-              icon={<ImagePlus className="w-4 h-4 text-emerald-600" />}
-              title={`2. Foto Close-up Kerusakan (${damagePhotos.length}/${MAX_DAMAGE})`}
-              hint="3–5 foto dari jarak dekat (± 0,5–1 meter), area rusak berada di tengah foto. Diperiksa oleh Model B."
-            />
+          <section className="space-y-4 rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-lg font-bold text-neutral-900">Foto close-up kerusakan</h2>
+                <span className="text-sm tabular-nums text-neutral-600">
+                  {damagePhotos.length} dari {MIN_DAMAGE}–{MAX_DAMAGE}
+                </span>
+              </div>
+              <p className="mt-1 text-neutral-700">
+                Ambil dari jarak 0,5–1 meter dengan bagian yang rusak di tengah foto. Diperiksa oleh Model B.
+              </p>
+            </div>
             <input
               ref={damageInputRef}
               type="file"
@@ -414,141 +382,111 @@ export default function NewCampaignView({ activeCampaign, mosques }: NewCampaign
               }}
             />
             {damagePhotos.length > 0 && (
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+              <ul className="grid grid-cols-3 gap-3">
                 {damagePhotos.map((p, i) => {
                   const score = scores[p.id];
                   return (
-                    <div key={p.id} className="relative aspect-square rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100">
+                    <li key={p.id} className="relative aspect-square overflow-hidden rounded bg-neutral-100">
                       <Image src={p.url} alt={`Foto kerusakan ${i + 1}`} fill unoptimized className="object-cover" />
                       <button
                         type="button"
                         onClick={() => removeDamage(p.id)}
                         aria-label={`Hapus foto ${i + 1}`}
-                        className="absolute top-1 right-1 size-6 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center cursor-pointer"
+                        className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-papan-tepi/85 text-kapur hover:bg-papan-tepi"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X aria-hidden className="h-4 w-4" />
                       </button>
                       {score !== undefined && (
-                        <span className="absolute bottom-1 left-1 text-[10px] font-mono bg-black/75 text-white px-1.5 py-0.5 rounded">
-                          P(Rusak) {pct(score)}
+                        <span className="absolute inset-x-0 bottom-0 bg-papan-tepi/85 px-1.5 py-1 text-center text-xs tabular-nums text-kapur">
+                          Rusak {pct(score)}
                         </span>
                       )}
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             )}
             {damagePhotos.length < MAX_DAMAGE && (
               <DropZone
                 onClick={() => damageInputRef.current?.click()}
                 onFiles={addDamage}
                 hasError={Boolean(errors.damage_photos)}
-                isDragging={isDragging}
-                setIsDragging={setIsDragging}
-                text={damagePhotos.length ? "Tambah foto close-up lain" : "Klik atau seret 3–5 foto close-up kerusakan"}
+                text={damagePhotos.length ? "Tambah foto close-up" : "Pilih atau seret 3–5 foto close-up"}
               />
             )}
             <ErrorText message={errors.damage_photos} />
-          </div>
+          </section>
         </div>
 
-        {/* ============================== KOLOM KANAN ============================= */}
-        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-          <div className="bg-neutral-900 text-white rounded p-6 border border-neutral-700 shadow-sm space-y-5">
-            <div className="flex items-center gap-2 border-b border-neutral-800 pb-3">
-              <div className="w-7 h-7 rounded-lg bg-white/10 text-emerald-400 flex items-center justify-center">
-                <Cpu className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-white">Panel Verifikasi Computer Vision</h3>
-                <p className="text-[10px] text-neutral-400">Keputusan otomatis oleh dua model MobileNetV2</p>
-              </div>
-            </div>
-
+        <aside className="space-y-6 lg:sticky lg:top-24">
+          <section
+            aria-label="Pemeriksaan foto"
+            aria-live="polite"
+            className="rounded-md border-[6px] border-papan-tepi bg-papan p-6 text-kapur shadow-[0_18px_40px_-24px_rgba(26,51,41,0.9)]"
+          >
             {isSubmitting ? (
-              <div className="py-10 px-4 text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-950/80 border border-emerald-500/40 flex items-center justify-center mx-auto text-emerald-400">
-                  <Loader2 className="w-8 h-8 animate-spin" />
-                </div>
-                <div className="space-y-1">
-                  <p className="font-bold text-xs text-emerald-300">Mengunggah dan menganalisis foto…</p>
-                  <p className="text-[11px] text-neutral-400">Model A memeriksa foto konteks, lalu Model B memeriksa foto kerusakan. Biasanya beberapa detik.</p>
-                </div>
-              </div>
+              <CheckingBoard />
             ) : rejected ? (
-              <RejectedPanel campaign={rejected} />
+              <RejectedBoard campaign={rejected} />
             ) : (
-              <ChecklistPanel hasContext={Boolean(contextPhoto)} damageCount={damagePhotos.length} />
+              <ChecklistBoard hasContext={Boolean(contextPhoto)} damageCount={damagePhotos.length} />
             )}
-          </div>
+          </section>
 
-          <div className="bg-white rounded p-6 border border-neutral-200 shadow-xs space-y-4">
+          <section className="space-y-5 rounded-md border border-neutral-200 bg-white p-6">
             {errors.form && !rejected && (
-              <div role="alert" className="flex items-start gap-2 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{errors.form}</span>
-              </div>
+              <p role="alert" className="rounded border border-red-300 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+                {errors.form}
+              </p>
             )}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-3.5 px-5 rounded font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer active:scale-99 shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Menganalisis Foto…</span>
-                </>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>{rejected ? "Ajukan Ulang dengan Foto Baru" : "Ajukan & Verifikasi Kampanye"}</span>
-                </>
-              )}
+            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className={`${primaryClass} w-full`}>
+              {isSubmitting ? "Memeriksa foto" : rejected ? "Ajukan ulang dengan foto baru" : "Kirim pengajuan"}
             </button>
-            <p className="text-[11px] text-neutral-500 leading-relaxed flex items-start gap-1.5 pt-1 border-t border-neutral-100">
-              <Info className="w-3.5 h-3.5 text-neutral-400 shrink-0 mt-0.5" />
-              <span>
-                Status kampanye ditentukan otomatis oleh model tanpa verifikasi manual. Pengajuan yang ditolak tetap tercatat beserta alasannya di daftar kampanye Anda.
-              </span>
+            <p className="text-sm text-neutral-600">
+              Keputusan diambil otomatis oleh kedua model. Pengajuan yang ditolak tetap tercatat beserta alasannya di daftar
+              kampanye Anda.
             </p>
-          </div>
-        </div>
+          </section>
+        </aside>
       </form>
     </div>
   );
 }
 
 // =============================================================== komponen kecil
-function Field({ label, htmlFor, error, children }: { label: string; htmlFor: string; error?: string; children: React.ReactNode }) {
+const inputClass =
+  "w-full rounded border border-neutral-300 bg-white px-4 py-3 text-neutral-900 placeholder:text-neutral-400 focus:border-hijau focus:outline-2 focus:outline-hijau/30";
+const primaryClass =
+  "rounded bg-hijau px-5 py-3 font-semibold text-white hover:bg-papan-tepi disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600";
+const secondaryClass = "rounded border border-neutral-300 bg-white px-5 py-3 font-semibold text-neutral-800 hover:bg-neutral-50";
+
+function Field({
+  label,
+  htmlFor,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  hint?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-xs font-semibold text-neutral-800">
-        {label} <span className="text-red-500">*</span>
+    <div>
+      <label htmlFor={htmlFor} className="block font-medium text-neutral-900">
+        {label}
       </label>
-      {children}
-      <ErrorText message={error} />
+      <div className="mt-2">{children}</div>
+      {error ? <ErrorText message={error} /> : hint && <p className="mt-2 text-sm text-neutral-600">{hint}</p>}
     </div>
   );
 }
 
 function ErrorText({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="text-[11px] text-red-600">{message}</p>;
-}
-
-function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; title: string; hint: string }) {
-  return (
-    <div className="border-b border-neutral-100 pb-3 space-y-1">
-      <div className="flex items-center gap-2 text-neutral-900 font-bold text-base">
-        {icon}
-        <h2>
-          {title} <span className="text-red-500">*</span>
-        </h2>
-      </div>
-      <p className="text-[11px] text-neutral-500 leading-relaxed">{hint}</p>
-    </div>
-  );
+  return <p className="mt-2 text-sm text-red-700">{message}</p>;
 }
 
 function DropZone({
@@ -556,19 +494,13 @@ function DropZone({
   onFiles,
   text,
   hasError,
-  isDragging: draggingProp,
-  setIsDragging: setDraggingProp,
 }: {
   onClick: () => void;
   onFiles: (files: FileList) => void;
   text: string;
   hasError?: boolean;
-  isDragging?: boolean;
-  setIsDragging?: (v: boolean) => void;
 }) {
-  const [localDragging, setLocalDragging] = useState(false);
-  const dragging = draggingProp ?? localDragging;
-  const setDragging = setDraggingProp ?? setLocalDragging;
+  const [dragging, setDragging] = useState(false);
   return (
     <div
       role="button"
@@ -585,118 +517,133 @@ function DropZone({
         setDragging(false);
         if (e.dataTransfer.files?.length) onFiles(e.dataTransfer.files);
       }}
-      className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-2 ${
+      className={`flex cursor-pointer items-center gap-4 rounded border-2 border-dashed p-5 focus:outline-2 focus:outline-hijau/40 ${
         dragging
-          ? "border-emerald-500 bg-emerald-50/50"
+          ? "border-hijau bg-hijau/5"
           : hasError
-          ? "border-red-300 bg-red-50/40"
-          : "border-neutral-300 hover:border-neutral-400 bg-neutral-50/30 hover:bg-neutral-50"
+          ? "border-red-400 bg-red-50/50"
+          : "border-neutral-300 hover:border-neutral-400"
       }`}
     >
-      <div className="w-11 h-11 rounded-2xl bg-white border border-neutral-200 shadow-xs flex items-center justify-center">
-        <UploadCloud className="w-5 h-5 text-emerald-600" />
-      </div>
-      <p className="font-bold text-xs sm:text-sm text-neutral-900">{text}</p>
-      <p className="text-[11px] text-neutral-500">
-        Format: <strong>JPG, JPEG, PNG</strong> · maks. 10 MB per foto
-      </p>
+      <ImageUp aria-hidden className="h-8 w-8 shrink-0 text-hijau" />
+      <span>
+        <span className="block font-semibold text-neutral-900">{text}</span>
+        <span className="block text-sm text-neutral-600">JPG atau PNG, maksimal 10 MB per foto.</span>
+      </span>
     </div>
   );
 }
 
-function ChecklistPanel({ hasContext, damageCount }: { hasContext: boolean; damageCount: number }) {
-  const damageOk = damageCount >= MIN_DAMAGE && damageCount <= MAX_DAMAGE;
-  const steps = [
-    { ok: hasContext, title: "Foto konteks", desc: "Model A: apakah foto menunjukkan bangunan masjid?" },
-    { ok: damageOk, title: `Foto kerusakan (${damageCount}/${MIN_DAMAGE}–${MAX_DAMAGE})`, desc: "Model B: rata-rata peluang rusak dari semua foto close-up." },
-  ];
+/** Baris papan dengan garis titik-titik, sama seperti papan kas di halaman lain. */
+function BoardRow({ label, value, tone }: { label: string; value: string; tone?: "ok" | "bad" }) {
   return (
-    <div className="space-y-4">
-      <p className="text-[11px] text-neutral-400 leading-relaxed">
-        Model B hanya dijalankan bila Model A mengenali foto konteks sebagai masjid. Kampanye aktif bila kedua model lolos.
-      </p>
-      <ul className="space-y-3">
-        {steps.map((s) => (
-          <li key={s.title} className="flex items-start gap-3 bg-neutral-950 p-3 rounded-xl border border-neutral-800">
-            {s.ok ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-            ) : (
-              <div className="w-4 h-4 rounded-full border-2 border-neutral-600 shrink-0 mt-0.5" />
-            )}
-            <div>
-              <p className="text-xs font-semibold text-neutral-200">{s.title}</p>
-              <p className="text-[11px] text-neutral-500">{s.desc}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div className="flex items-baseline gap-3">
+      <dt className="text-kapur/85">{label}</dt>
+      <span aria-hidden className="flex-1 translate-y-[-4px] border-b border-dotted border-kapur/35" />
+      <dd className={`font-semibold tabular-nums ${tone === "ok" ? "text-kapur-kuning" : tone === "bad" ? "text-red-300" : ""}`}>
+        {value}
+      </dd>
     </div>
   );
 }
 
-function RejectedPanel({ campaign }: { campaign: Campaign }) {
+function ChecklistBoard({ hasContext, damageCount }: { hasContext: boolean; damageCount: number }) {
+  const damageOk = damageCount >= MIN_DAMAGE && damageCount <= MAX_DAMAGE;
+  return (
+    <>
+      <h2 className="text-lg font-bold">Pemeriksaan foto</h2>
+      <p className="mt-2 text-kapur/85">
+        Model A memastikan foto bangunan adalah masjid. Bila lolos, Model B menilai rata-rata peluang rusak dari foto
+        close-up.
+      </p>
+      <dl className="mt-5 space-y-3">
+        <BoardRow label="Foto bangunan" value={hasContext ? "siap" : "belum ada"} tone={hasContext ? "ok" : undefined} />
+        <BoardRow
+          label="Foto kerusakan"
+          value={damageOk ? `${damageCount} siap` : `${damageCount} dari ${MIN_DAMAGE}–${MAX_DAMAGE}`}
+          tone={damageOk ? "ok" : undefined}
+        />
+      </dl>
+    </>
+  );
+}
+
+function CheckingBoard() {
+  return (
+    <>
+      <h2 className="flex items-center gap-2 text-lg font-bold">
+        <Loader2 aria-hidden className="h-5 w-5 animate-spin text-kapur-kuning" />
+        Memeriksa foto
+      </h2>
+      <p className="mt-2 text-kapur/85">
+        Model A memeriksa foto bangunan, lalu Model B memeriksa foto kerusakan. Biasanya hanya beberapa detik.
+      </p>
+    </>
+  );
+}
+
+function RejectedBoard({ campaign }: { campaign: Campaign }) {
   const byA = campaign.rejected_by === "model_a";
   return (
-    <div className="space-y-4">
-      <div className="flex items-start gap-2.5 bg-red-950/60 border border-red-800/70 rounded-xl p-3.5">
-        <XCircle className="w-5 h-5 text-red-400 shrink-0" />
-        <div className="space-y-1">
-          <p className="text-xs font-bold text-red-200">
-            Pengajuan ditolak {byA ? "pada pemeriksaan foto konteks (Model A)" : "pada pemeriksaan kerusakan (Model B)"}
-          </p>
-          <p className="text-[11px] text-red-100/90 leading-relaxed">{campaign.rejection_reason}</p>
-        </div>
-      </div>
-      <dl className="grid grid-cols-2 gap-3 text-xs">
-        <div className="bg-neutral-950 p-3 rounded-xl border border-neutral-800">
-          <dt className="text-[11px] text-neutral-400">Skor masjid (Model A)</dt>
-          <dd className="font-mono font-bold text-sm">{pct(campaign.p_masjid)}</dd>
-        </div>
-        <div className="bg-neutral-950 p-3 rounded-xl border border-neutral-800">
-          <dt className="text-[11px] text-neutral-400">Rata-rata P(Rusak) (Model B)</dt>
-          <dd className="font-mono font-bold text-sm">{byA ? "tidak dijalankan" : pct(campaign.p_rusak_mean)}</dd>
-        </div>
+    <>
+      <h2 className="text-lg font-bold">Ditolak di {byA ? "Model A" : "Model B"}</h2>
+      <p className="mt-2 text-kapur/85">{campaign.rejection_reason}</p>
+      <dl className="mt-5 space-y-3">
+        <BoardRow label="Skor masjid" value={pct(campaign.p_masjid)} tone={byA ? "bad" : "ok"} />
+        <BoardRow label="Rata-rata rusak" value={byA ? "tidak dijalankan" : pct(campaign.p_rusak_mean)} tone={byA ? undefined : "bad"} />
       </dl>
-      <p className="text-[11px] text-neutral-400 leading-relaxed">
+      <p className="mt-5 border-t border-kapur/30 pt-4 text-sm text-kapur/85">
         {byA
-          ? "Ganti foto konteks dengan foto bangunan masjid secara utuh dari jarak lebih jauh, lalu ajukan ulang."
-          : "Ganti foto close-up sesuai petunjuk di atas, lalu ajukan ulang. Skor per foto ditampilkan pada pratinjau."}{" "}
-        Pengajuan ini tercatat sebagai kampanye ditolak (#{campaign.proposal_id}).
+          ? "Ganti foto bangunan dengan foto masjid yang utuh dari jarak lebih jauh, lalu ajukan ulang."
+          : "Ganti foto close-up sesuai petunjuk; skor tiap foto tampil di pratinjau."}{" "}
+        Pengajuan ini tercatat sebagai kampanye #{campaign.proposal_id}.
       </p>
+    </>
+  );
+}
+
+function Notice({ crumbs, title, children }: { crumbs: React.ReactNode; title: string; children: React.ReactNode }) {
+  return (
+    <div className={`${jakarta.className} mx-auto max-w-3xl space-y-4`}>
+      {crumbs}
+      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900">{title}</h1>
+      {children}
     </div>
   );
 }
 
-function SuccessView({ campaign }: { campaign: Campaign }) {
+function SuccessView({ campaign, crumbs }: { campaign: Campaign; crumbs: React.ReactNode }) {
   return (
-    <div className="max-w-xl mx-auto my-12 p-6 sm:p-8 bg-white rounded border border-neutral-200 text-center space-y-5 shadow-sm">
-      <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-      <div className="space-y-1">
-        <h2 className="text-lg font-bold text-neutral-900">Kampanye Aktif</h2>
-        <p className="text-xs text-neutral-600">
-          Foto lolos verifikasi Model A dan Model B. Kampanye <strong>{campaign.title}</strong> kini tampil di halaman publik.
-        </p>
-      </div>
-      <dl className="grid grid-cols-2 gap-3 text-left">
-        <div className="p-3 bg-neutral-50 rounded-xl border border-neutral-200">
-          <dt className="text-[11px] text-neutral-500">Skor masjid (Model A)</dt>
-          <dd className="font-mono font-bold text-sm text-neutral-900">{pct(campaign.p_masjid)}</dd>
+    <div className={`${jakarta.className} mx-auto max-w-3xl space-y-6`}>
+      {crumbs}
+      <div className="rounded-md border border-neutral-200 bg-white p-6 sm:p-8">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 aria-hidden className="mt-1 h-7 w-7 shrink-0 text-hijau" />
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900">{campaign.title} sudah tayang</h1>
+            <p className="mt-2 text-neutral-700">
+              Foto lolos pemeriksaan Model A dan Model B, dan kampanye kini tampil di halaman publik.
+            </p>
+          </div>
         </div>
-        <div className="p-3 bg-neutral-50 rounded-xl border border-neutral-200">
-          <dt className="text-[11px] text-neutral-500">Rata-rata P(Rusak) (Model B)</dt>
-          <dd className="font-mono font-bold text-sm text-neutral-900">{pct(campaign.p_rusak_mean)}</dd>
+        <dl className="mt-6 space-y-2 rounded bg-neutral-50 p-4 text-neutral-800">
+          <div className="flex justify-between gap-3">
+            <dt>Skor masjid (Model A)</dt>
+            <dd className="font-semibold tabular-nums">{pct(campaign.p_masjid)}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt>Rata-rata rusak (Model B)</dt>
+            <dd className="font-semibold tabular-nums">{pct(campaign.p_rusak_mean)}</dd>
+          </div>
+        </dl>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href={`/dashboard/campaigns/mine/${campaign.proposal_id}`} className={primaryClass}>
+            Lihat kampanye
+          </Link>
+          <Link href="/dashboard" className={secondaryClass}>
+            Ke dashboard
+          </Link>
         </div>
-      </dl>
-      <div className="flex flex-col sm:flex-row gap-2 justify-center">
-        <Link
-          href={`/dashboard/campaigns/mine/${campaign.proposal_id}`}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-neutral-900 text-white rounded text-xs font-semibold"
-        >
-          Lihat Kampanye <ExternalLink className="w-3.5 h-3.5" />
-        </Link>
-        <Link href="/dashboard" className="inline-flex items-center justify-center px-4 py-2.5 border border-neutral-300 rounded text-xs font-semibold text-neutral-800">
-          Ke Dashboard
-        </Link>
       </div>
     </div>
   );
