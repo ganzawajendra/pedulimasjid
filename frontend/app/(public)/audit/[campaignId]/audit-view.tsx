@@ -89,7 +89,7 @@ export default function AuditView({
     setSelectedBlock(e);
     setCopiedHash(false);
     setLocalCheck(null);
-    if (e.hash_version !== 2) return setLocalCheck({ kind: "legacy" });
+    if (e.hash_version !== 2 && e.hash_version !== 3) return setLocalCheck({ kind: "legacy" });
     const payload = blockPayload(e);
     const hash = payload ? await sha256Hex(payload) : null;
     if (!payload || !hash) return setLocalCheck({ kind: "unsupported" });
@@ -165,7 +165,7 @@ export default function AuditView({
               </p>
               <p className="mt-5 max-w-lg leading-relaxed text-neutral-700">
                 Setiap catatan menyimpan hash catatan sebelumnya di kampanye ini. Saat halaman dibuka, semua hash
-                dihitung ulang. Bila nominal, waktu, atau nota diubah, hasilnya tidak cocok dan catatan itu ditandai.
+                dihitung ulang. Bila nominal, waktu, nama donatur, uraian, atau nota diubah, hasilnya tidak cocok dan catatan itu ditandai.
               </p>
               {verification && !verification.is_valid && (
                 <div className="mt-6 max-w-lg">
@@ -407,6 +407,7 @@ export default function AuditView({
                     transaction_type: selectedBlock.transaction_type,
                     amount: selectedBlock.amount,
                     donor_name: selectedBlock.donor_name,
+                    donor_message: selectedBlock.donor_message,
                     payment_method: selectedBlock.payment_method,
                     receipt_hash: selectedBlock.receipt_hash,
                     previous_hash: selectedBlock.previous_hash,
@@ -422,7 +423,9 @@ export default function AuditView({
               <h3 className="font-bold text-neutral-900">Dihitung ulang di browser Anda</h3>
               <p className="mt-1 break-all font-mono text-sm text-neutral-600">
                 current_hash =
-                SHA-256(&quot;v2|block_id|waktu_utc|proposal_id|transaction_type|amount|receipt_hash|previous_hash&quot;)
+                {selectedBlock.hash_version === 2
+                  ? "SHA-256(\"v2|block_id|waktu_utc|proposal_id|transaction_type|amount|receipt_hash|previous_hash\")"
+                  : "SHA-256(\"v3|block_id|waktu_utc|proposal_id|transaction_type|amount|donor_name|payment_method|donor_message|receipt_hash|previous_hash\")"}
               </p>
               <div className="mt-3">
                 <LocalCheckView check={localCheck} />

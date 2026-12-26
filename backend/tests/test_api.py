@@ -1,5 +1,5 @@
 """Auth, mosque, query kampanye (termasuk bug yang diperbaiki), dan donasi."""
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from app.core.clock import today_wib
 from app.core.database import SessionLocal
@@ -232,11 +232,47 @@ def test_ledger_hash_recomputable_and_valid(client, takmir, mosque_id):
     payload = block_payload(
         index=row["ledger_id"], timestamp=stored.timestamp, proposal_id=row["proposal_id"],
         transaction_type=row["transaction_type"], amount=row["amount"],
+        donor_name=row["donor_name"], payment_method=row["payment_method"], message=row["donor_message"],
         receipt_hash=row["receipt_hash"], previous_hash=row["previous_hash"],
     )
     db.close()
-    assert row["hash_version"] == 2 and sha256_hex(payload) == row["current_hash"]
+    assert row["hash_version"] == 3 and sha256_hex(payload) == row["current_hash"]
     assert res["blocks"][1]["payload"] == payload
+
+
+def test_name_payment_and_message_are_hashed(client, takmir, mosque_id):
+    pid = new_campaign(client, takmir, mosque_id)["proposal_id"]
+    for _ in range(3):
+        client.post("/api/v1/transaction/donate", json=donation(pid, donor_message="Semoga berkah"))
+
+    tamper(2, donor_name="Nama Palsu")
+    assert statuses(verify(client, pid)) == {1: "VALID", 2: "HASH_MISMATCH", 3: "VALID"}
+    tamper(2, donor_name="Budi")
+    tamper(3, donor_message="Uraian palsu")
+    assert statuses(verify(client, pid)) == {1: "VALID", 2: "VALID", 3: "HASH_MISMATCH"}
+    tamper(3, donor_message="Semoga berkah")
+    tamper(1, payment_method="Transfer")
+    assert statuses(verify(client, pid)) == {1: "HASH_MISMATCH", 2: "VALID", 3: "VALID"}
+
+
+def test_pipe_in_text_cannot_shift_fields():
+    common = dict(index=1, timestamp=datetime(2026, 12, 19, 8, 0), proposal_id=1, transaction_type="DONATION",
+                  amount=10_000, receipt_hash="NO_RECEIPT", previous_hash="0" * 64)
+    a = block_payload(donor_name="Budi|Ahmad", message="Semoga", **common)
+    b = block_payload(donor_name="Budi", message="Ahmad|Semoga", **common)
+    assert a != b
+
+
+def test_version_2_blocks_still_verify(client, takmir, mosque_id):
+    pid = new_campaign(client, takmir, mosque_id)["proposal_id"]
+    ledger_id = client.post("/api/v1/transaction/donate", json=donation(pid)).json()["ledger_id"]
+
+    def as_v2(row):
+        row.hash_version = 2
+        return rehash_row(row)
+    tamper(ledger_id, current_hash=as_v2)
+    res = verify(client, pid)
+    assert res["is_valid"] and res["blocks"][0]["payload"].startswith("v2|")
 
 
 def test_ledger_verify_detects_tampering(client, takmir, mosque_id):
@@ -253,8 +289,10 @@ def test_ledger_verify_detects_tampering(client, takmir, mosque_id):
     # 2) Nominal diubah DAN hash dihitung ulang: ketahuan dari blok sesudahnya
     def rehash(row):
         return sha256_hex(block_payload(
+            version=row.hash_version,
             index=row.ledger_id, timestamp=row.timestamp, proposal_id=row.proposal_id,
             transaction_type=row.transaction_type, amount=row.amount,
+            donor_name=row.donor_name, payment_method=row.payment_method, message=row.donor_message,
             receipt_hash=row.receipt_hash, previous_hash=row.previous_hash,
         ))
     tamper(2, current_hash=rehash)
@@ -372,8 +410,10 @@ def test_verify_detects_receipt_tampering(client, takmir, mosque_id):
 # ------------------------------------------------- rantai per kampanye + red flag
 def rehash_row(row):
     return sha256_hex(block_payload(
+        version=row.hash_version,
         index=row.ledger_id, timestamp=row.timestamp, proposal_id=row.proposal_id,
         transaction_type=row.transaction_type, amount=row.amount,
+        donor_name=row.donor_name, payment_method=row.payment_method, message=row.donor_message,
         receipt_hash=row.receipt_hash, previous_hash=row.previous_hash,
     ))
 
@@ -435,3 +475,26 @@ def test_one_active_campaign_per_mosque(client, takmir, mosque_id, fake_clf):
     active = client.get("/api/v1/campaigns/mine", headers=takmir).json()[0]
     assert client.patch(f"/api/v1/campaigns/{active['proposal_id']}/end", headers=takmir).status_code == 200
     assert submit().status_code == 201
+
+
+def test_concurrent_transactions_cannot_fork_chain(client, takmir, mosque_id, monkeypatch):
+    """Dua transaksi yang membaca blok terakhir yang sama: yang kalah ditolak 409, rantai tetap utuh."""
+    from app.modules.transaction.repository import LedgerRepository
+
+    pid = new_campaign(client, takmir, mosque_id)["proposal_id"]
+    for _ in range(2):
+        client.post("/api/v1/transaction/donate", json=donation(pid))
+
+    # Tiru transaksi yang membaca nomor blok terakhir SEBELUM blok #2 tersimpan
+    real_last = LedgerRepository.last
+    monkeypatch.setattr(LedgerRepository, "last", lambda self: self.db.get(TransactionLedger, real_last(self).ledger_id - 1))
+    r = client.post("/api/v1/transaction/donate", json=donation(pid))
+    assert r.status_code == 409 and err(r) == "LEDGER_CONFLICT"
+    monkeypatch.undo()
+
+    res = verify(client, pid)
+    assert res["is_valid"] and res["total_blocks"] == 2
+    db = SessionLocal()
+    assert db.get(Proposal, pid).collected_amount == 2 * 50_000  # donasi yang ditolak tidak dihitung
+    db.close()
+    assert client.post("/api/v1/transaction/donate", json=donation(pid)).status_code == 201

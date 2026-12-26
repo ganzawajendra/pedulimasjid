@@ -143,8 +143,10 @@ def verify_all(env: Env) -> Dict[int, Dict[int, str]]:
 
 def rehash(row: TransactionLedger) -> str:
     return sha256_hex(block_payload(
+        version=row.hash_version,
         index=row.ledger_id, timestamp=row.timestamp, proposal_id=row.proposal_id,
         transaction_type=row.transaction_type, amount=row.amount,
+        donor_name=row.donor_name, payment_method=row.payment_method, message=row.donor_message,
         receipt_hash=row.receipt_hash or "NO_RECEIPT", previous_hash=row.previous_hash,
     ))
 
@@ -228,18 +230,20 @@ SCENARIOS: List[Scenario] = [
     Scenario("S10", "Ubah current_hash", "kolom current_hash", "middle",
              _set(current_hash=lambda r, g: sha256_hex(str(g.random()))), True),
     Scenario("S11", "Hapus blok di tengah rantai", "baris transaksi", "middle", apply_delete_block, True),
+    Scenario("S12", "Ubah nama donatur", "kolom donor_name", "middle",
+             _set(donor_name=lambda r, g: f"Nama Palsu {g.randint(1, 9999)}"), True),
+    Scenario("S13", "Ubah uraian / pesan transaksi", "kolom donor_message", "middle",
+             _set(donor_message=lambda r, g: f"Uraian palsu {g.randint(1, 9999)}"), True),
+    Scenario("S14", "Ubah metode pembayaran", "kolom payment_method", "middle",
+             _set(payment_method=lambda r, g: f"Transfer palsu {g.randint(1, 9999)}"), True),
 ]
 
 LIMITATIONS: List[Scenario] = [
-    Scenario("L01", "Ubah nama donatur", "kolom donor_name", "middle", _set(donor_name="Nama Palsu"), False,
-             "Kolom ini tidak termasuk komponen rumus hash (5)."),
-    Scenario("L02", "Ubah pesan / uraian transaksi", "kolom donor_message", "middle",
-             _set(donor_message="Uraian palsu"), False, "Kolom ini tidak termasuk komponen rumus hash (5)."),
-    Scenario("L03", "Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya", "amount + current_hash", "last",
+    Scenario("L01", "Ubah nominal blok terakhir kampanye lalu hitung ulang hash-nya", "amount + current_hash", "last",
              apply_amount_and_rehash, False, "Belum ada blok sesudahnya di kampanye itu yang menyimpan hash lama."),
-    Scenario("L04", "Hapus blok terakhir kampanye", "baris transaksi", "last", apply_delete_block, False,
+    Scenario("L02", "Hapus blok terakhir kampanye", "baris transaksi", "last", apply_delete_block, False,
              "Tidak ada blok sesudahnya di kampanye itu yang kehilangan pendahulu."),
-    Scenario("L05", "Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu", "seluruh rantai sesudahnya",
+    Scenario("L03", "Ubah nominal lalu hitung ulang hash seluruh blok sesudahnya di kampanye itu", "seluruh rantai sesudahnya",
              "middle", apply_rewrite_rest_of_chain, False,
              "Rantai disusun ulang secara konsisten; butuh salinan hash di luar database (anchoring)."),
 ]
@@ -337,7 +341,7 @@ def main(argv=None) -> int:
         "transaksi berselang-seling; manipulasi dilakukan langsung pada database/berkas, lalu verifikasi "
         "rantai dijalankan untuk setiap kampanye.",
         "",
-        "Rumus blok: `H_N = SHA-256(\"v2|i_N|t_N|p_N|k_N|a_N|r_N|H_N-1\")`, dengan H_N-1 = hash blok "
+        "Rumus blok: `H_N = SHA-256(\"v3|i_N|t_N|p_N|k_N|a_N|n_N|m_N|u_N|r_N|H_N-1\")` (n_N = nama donatur, m_N = metode pembayaran, u_N = uraian/pesan; karakter \\\\ dan | di dalamnya di-escape), dengan H_N-1 = hash blok "
         "sebelumnya **pada kampanye yang sama** (rantai per kampanye). Verifikasi menghitung ulang H_N, "
         "mencocokkan previous_hash dengan blok sebelum dan sesudahnya di kampanye itu, serta menghitung ulang "
         "SHA-256 file nota (r_N). Kampanye dengan blok yang tidak cocok diberi **red flag**.",

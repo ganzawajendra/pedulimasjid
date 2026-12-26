@@ -1,7 +1,8 @@
 {
   "model": "model_a1.keras",
-  "threshold": 0.8897128701210022,
-  "target_precision": 0.95,
+  "versi": "v5",
+  "threshold": 0.6322877407073975,
+  "pilih_ambang": "precision>=0.90",
   "img_size": [
     224,
     224
