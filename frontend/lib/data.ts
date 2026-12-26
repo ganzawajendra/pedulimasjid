@@ -81,7 +81,7 @@ export type PublicLedgerEntry = {
   current_hash: string;
   /** Waktu UTC tanpa zona dari backend; pakai parseApiDate(). */
   timestamp: string;
-  /** null = blok lama (hash tidak dapat dihitung ulang); 2 = lihat blockPayload() */
+  /** null = blok lama (hash tidak dapat dihitung ulang); 2/3 = lihat blockPayload() */
   hash_version: number | null;
 };
 

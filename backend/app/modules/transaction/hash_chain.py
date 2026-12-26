@@ -8,12 +8,14 @@ Versi payload:
 - None (blok lama): waktu yang di-hash tidak disimpan, jadi hash blok tidak dapat
   dihitung ulang. Tautan previous_hash tetap dapat diperiksa.
 - 2: hash dihitung dari kolom yang tersimpan, sehingga siapa pun dapat menghitung ulang.
+- 3: seperti versi 2, ditambah nama donatur, metode pembayaran, dan uraian/pesan transaksi.
 """
 import hashlib
 from datetime import datetime, timezone
 
 GENESIS_HASH = "0" * 64
-HASH_VERSION = 2
+HASH_VERSION = 3
+RECOMPUTABLE_VERSIONS = (2, 3)
 
 
 def utc_now() -> datetime:
@@ -28,6 +30,11 @@ def canonical_timestamp(ts: datetime) -> str:
     return ts.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def escape_text(value: str | None) -> str:
+    """Teks bebas di payload: '\\' dan '|' di-escape agar batas antarkolom tidak bisa digeser."""
+    return (value or "").replace("\\", "\\\\").replace("|", "\\|")
+
+
 def block_payload(
     *,
     index: int,
@@ -37,20 +44,24 @@ def block_payload(
     amount: int,
     receipt_hash: str,
     previous_hash: str,
+    donor_name: str | None = None,
+    payment_method: str | None = None,
+    message: str | None = None,
+    version: int = HASH_VERSION,
 ) -> str:
-    """Teks yang di-hash untuk blok versi 2 (dipisah '|', urutan tetap)."""
-    return "|".join(
-        [
-            f"v{HASH_VERSION}",
-            str(index),
-            canonical_timestamp(timestamp),
-            str(proposal_id),
-            transaction_type,
-            str(amount),
-            receipt_hash,
-            previous_hash,
-        ]
-    )
+    """Teks yang di-hash (dipisah '|', urutan tetap). Versi 3 menambah nama, metode bayar, dan uraian."""
+    parts = [
+        f"v{version}",
+        str(index),
+        canonical_timestamp(timestamp),
+        str(proposal_id),
+        transaction_type,
+        str(amount),
+    ]
+    if version >= 3:
+        parts += [escape_text(donor_name), escape_text(payment_method), escape_text(message)]
+    parts += [receipt_hash, previous_hash]
+    return "|".join(parts)
 
 
 def sha256_hex(text: str) -> str:

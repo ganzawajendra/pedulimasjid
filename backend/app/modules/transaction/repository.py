@@ -1,8 +1,10 @@
 from typing import Iterable, List, Optional, Sequence
 
 from sqlalchemy import case, func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import ConflictError
 from app.modules.campaign.models import Proposal, ProposalStatus
 from app.modules.mosque.models import Mosque
 from app.modules.transaction.models import TransactionLedger
@@ -83,6 +85,15 @@ class LedgerRepository:
 
     def add_and_commit(self, entry: TransactionLedger) -> TransactionLedger:
         self.db.add(entry)
-        self.db.commit()
+        try:
+            self.db.commit()
+        except IntegrityError:
+            # Transaksi lain sudah memakai ledger_id yang sama: blok ini tidak disimpan,
+            # jadi rantai tidak bercabang. Pengguna cukup mengulang permintaannya.
+            self.db.rollback()
+            raise ConflictError(
+                "Ada transaksi lain yang dicatat pada saat yang sama. Silakan coba lagi.",
+                code="LEDGER_CONFLICT",
+            )
         self.db.refresh(entry)
         return entry

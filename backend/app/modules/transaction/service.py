@@ -9,6 +9,7 @@ from app.modules.campaign.photo_storage import PhotoStorage, RawPhoto, validate_
 from app.modules.transaction.hash_chain import (
     GENESIS_HASH,
     HASH_VERSION,
+    RECOMPUTABLE_VERSIONS,
     block_payload,
     hash_file_bytes,
     sha256_hex,
@@ -174,13 +175,15 @@ class TransactionService:
 
     def _seal(self, entry: TransactionLedger) -> None:
         """Isi indeks, waktu, previous_hash, dan current_hash (rumus H_N) untuk blok baru."""
+        # ledger_id (i_N) tetap nomor urut global dan diisi eksplisit = indeks yang di-hash.
+        # Dua transaksi yang membaca blok terakhir yang sama bentrok di primary key, dan yang
+        # kalah ditolak (LEDGER_CONFLICT). Nomor ini dibaca SEBELUM blok terakhir kampanye:
+        # blok yang tersimpan di antara kedua pembacaan pasti memakai nomor yang sama.
+        last = self.ledger.last()
+        entry.ledger_id = (last.ledger_id + 1) if last else 1
         # Rantai per kampanye: H_N-1 = hash blok terakhir pada kampanye yang sama.
         prev = self.ledger.last_for_proposal(entry.proposal_id)
         entry.previous_hash = prev.current_hash if prev else GENESIS_HASH
-        # ledger_id (i_N) tetap nomor urut global dan diisi eksplisit = indeks yang di-hash.
-        # Dua transaksi yang membaca blok terakhir yang sama bentrok di primary key.
-        last = self.ledger.last()
-        entry.ledger_id = (last.ledger_id + 1) if last else 1
         entry.timestamp = utc_now()
         entry.hash_version = HASH_VERSION
         entry.current_hash = sha256_hex(
@@ -190,6 +193,9 @@ class TransactionService:
                 proposal_id=entry.proposal_id,
                 transaction_type=entry.transaction_type,
                 amount=entry.amount,
+                donor_name=entry.donor_name,
+                payment_method=entry.payment_method,
+                message=entry.donor_message,
                 receipt_hash=entry.receipt_hash or NO_RECEIPT,
                 previous_hash=entry.previous_hash,
             )
@@ -230,13 +236,17 @@ def _verify_block(
     )
 
     payload = recomputed = None
-    if e.hash_version == HASH_VERSION:
+    if e.hash_version in RECOMPUTABLE_VERSIONS:
         payload = block_payload(
+            version=e.hash_version,
             index=e.ledger_id,
             timestamp=e.timestamp,
             proposal_id=e.proposal_id,
             transaction_type=e.transaction_type,
             amount=e.amount,
+            donor_name=e.donor_name,
+            payment_method=e.payment_method,
+            message=e.donor_message,
             receipt_hash=e.receipt_hash or NO_RECEIPT,
             previous_hash=e.previous_hash,
         )

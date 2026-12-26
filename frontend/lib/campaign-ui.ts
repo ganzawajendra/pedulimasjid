@@ -99,18 +99,25 @@ export function canonicalTimestamp(value: string): string | null {
   return `${m[1]}T${m[2]}.${(m[3] ?? "").padEnd(6, "0")}Z`;
 }
 
-/** Teks payload blok versi 2, disusun dari data publik (sama dengan hash_chain.block_payload). */
+/** Teks bebas di payload: "\\" dan "|" di-escape (sama dengan hash_chain.escape_text). */
+function escapeText(value: string | null): string {
+  return (value ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+}
+
+/** Teks payload blok versi 2/3, disusun dari data publik (sama dengan hash_chain.block_payload). */
 export function blockPayload(e: PublicLedgerEntry): string | null {
-  if (e.hash_version !== 2) return null;
+  if (e.hash_version !== 2 && e.hash_version !== 3) return null;
   const ts = canonicalTimestamp(e.timestamp);
   if (!ts) return null;
+  const textFields = e.hash_version >= 3 ? [escapeText(e.donor_name), escapeText(e.payment_method), escapeText(e.donor_message)] : [];
   return [
-    "v2",
+    `v${e.hash_version}`,
     e.ledger_id,
     ts,
     e.proposal_id,
     e.transaction_type,
     e.amount,
+    ...textFields,
     e.receipt_hash ?? "NO_RECEIPT",
     e.previous_hash,
   ].join("|");

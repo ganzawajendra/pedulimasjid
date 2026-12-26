@@ -33,7 +33,7 @@ export default function RedFlagBanner({
           <p className="text-xs leading-relaxed text-red-800">
             Verifikasi hash chain menemukan {integrity?.broken_blocks} blok mutasi kas yang tidak cocok
             {first ? `, mulai blok #${String(first).padStart(3, "0")}` : ""}. Artinya data mutasi kas (nominal,
-            waktu, nota, atau urutan transaksi) telah diubah di luar aplikasi. Pertimbangkan hal ini sebelum
+            waktu, nama donatur, uraian, nota, atau urutan transaksi) telah diubah di luar aplikasi. Pertimbangkan hal ini sebelum
             berdonasi.
           </p>
         )}
