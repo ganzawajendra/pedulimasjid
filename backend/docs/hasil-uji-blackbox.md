@@ -48,14 +48,27 @@ Ringkasan: 31 skenario diuji, seluruhnya valid. 5 skenario (BB-06, BB-07, BB-10,
 
 | Parameter | Cara pengukuran | Hasil |
 |---|---|---|
-| Waktu prediksi model | Inferensi langsung, 10 kali, 1 foto konteks + 4 foto kerusakan | Model A rata-rata 94 ms; Model B (4 foto) rata-rata 258 ms; total rata-rata 352 ms. Pemuatan model saat server dinyalakan 7,7 detik (sekali). |
+| Waktu prediksi model | `python -m scripts.ukur_waktu_inferensi --runs 30` (19 Des 2026): 30 pengajuan dari foto 16 kampanye, 1 foto konteks + rata-rata 3,9 foto kerusakan | Model A rata-rata 235 ms; Model B rata-rata 426 ms (median 333 ms); total rata-rata 661 ms (median 560 ms, persentil 95 648 ms). Pemuatan model saat server dinyalakan 16,3 detik (sekali). Rincian di `hasil-uji-waktu-inferensi.md`. |
 | Waktu pengajuan kampanye | Dari klik "Ajukan" sampai hasil tampil di web | 1,2–2,2 detik (termasuk unggah foto) |
 | Waktu verifikasi rantai | Permintaan `GET /campaigns/{id}/ledger/verify`, 5 kali | Rata-rata 217 ms (3 blok, termasuk hash file nota) |
-| Integritas data | Uji manipulasi (lihat `hasil-uji-manipulasi.md`) | S01–S11 terdeteksi 330/330, salah tuduh 0/480 |
-| Responsivitas | Viewport 375×812 (ponsel) | Halaman kampanye, detail, donasi, audit, dashboard, dan form pencairan tampil tanpa geser ke samping (setelah perbaikan) |
+| Integritas data | Uji manipulasi (lihat `hasil-uji-manipulasi.md`), rumus hash versi 3 | S01–S14 terdeteksi 420/420, salah tuduh 0/510 |
+| Responsivitas | Viewport 375×812 (ponsel) | Halaman kampanye, detail, donasi, audit, dashboard, dan form pencairan tampil tanpa geser ke samping (setelah perbaikan) Diulang 19 Des 2026: beranda, daftar kampanye, detail, donasi, audit, login, dan dashboard takmir tanpa geser ke samping (lebar dokumen 375 px). |
 | Kompatibilitas browser | Chromium | Berjalan. Mozilla Firefox dan Microsoft Edge belum diuji. |
 
-## C. Cacat yang ditemukan dan diperbaiki
+## C. Uji tambahan setelah revisi pembimbing (19 Desember 2026)
+
+Otorisasi diuji langsung ke API lokal dengan akun takmir kedua yang tidak memiliki kampanye #3. Transaksi bersamaan diuji dengan uji otomatis `test_concurrent_transactions_cannot_fork_chain`.
+
+| Kode | Kebutuhan | Skenario uji | Hasil yang diharapkan | Hasil pengujian | Status |
+|---|---|---|---|---|---|
+| BB-32 | F-01 | Mencatat pencairan tanpa login | Ditolak | 401 `NOT_AUTHENTICATED` "Silakan login terlebih dahulu." | Valid |
+| BB-33 | F-06 | Takmir lain mencatat pencairan pada kampanye yang bukan miliknya | Ditolak, kampanye tidak terlihat | 404 `CAMPAIGN_NOT_FOUND` | Valid |
+| BB-34 | F-02 | Takmir lain membuka detail kampanye takmir lain di dashboard | Ditolak | 404 `CAMPAIGN_NOT_FOUND` | Valid |
+| BB-35 | F-01 | Memakai token palsu | Ditolak | 401 `INVALID_TOKEN` "Token tidak valid atau kedaluwarsa." | Valid |
+| BB-36 | F-07 | Dua transaksi membaca blok terakhir yang sama secara bersamaan | Transaksi kedua ditolak, rantai tidak bercabang | 409 `LEDGER_CONFLICT`; rantai tetap valid; dana terkumpul tidak bertambah; transaksi ulang berhasil | Valid |
+| BB-37 | F-07 | Donasi ke kampanye #11 dengan pesan berisi karakter `\|` dan `\\`, lalu inspeksi blok di halaman audit | Hash versi 3 dihitung ulang di browser dan cocok | Blok #013: payload v3 memuat nama, metode pembayaran, dan pesan yang di-escape; "Cocok dengan hash tersimpan" | Valid |
+
+## D. Cacat yang ditemukan dan diperbaiki
 
 | No | Temuan | Dampak | Perbaikan |
 |---|---|---|---|
@@ -64,3 +77,5 @@ Ringkasan: 31 skenario diuji, seluruhnya valid. 5 skenario (BB-06, BB-07, BB-10,
 | 3 | Halaman donasi menampilkan teks tetap "Rusak Berat / AI 94%" | Skor AI yang tampil tidak berasal dari model | Diganti rata-rata P(Rusak) kampanye |
 | 4 | Portal `/audit` memakai data contoh, selalu "100% Rantai Valid", dan pencarian hash mengarang hasil "VALID" untuk input apa pun | Donatur dapat tertipu oleh status integritas palsu | Portal memakai data kampanye dan buku kas asli; pencarian hanya menemukan blok yang benar-benar ada |
 | 5 | Navbar publik dan dashboard takmir melebar di ponsel | Logo tersembunyi dan halaman bisa digeser ke samping | Tata letak responsif diperbaiki |
+| 6 | Nama donatur, metode pembayaran, dan uraian transaksi tidak termasuk rumus hash | Ketiganya dapat diubah di database tanpa terdeteksi | Rumus hash versi 3 memasukkan nama donatur, metode pembayaran, dan uraian; blok versi 2 tetap diverifikasi dengan rumus lamanya |
+| 7 | Dua transaksi bersamaan yang bentrok nomor blok menghasilkan error 500 | Pengguna melihat galat server tanpa penjelasan | Bentrok dikembalikan sebagai 409 `LEDGER_CONFLICT` dengan pesan untuk mengulang |
