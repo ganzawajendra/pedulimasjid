@@ -1,5 +1,7 @@
 # PeduliMasjid
 
+[![CI](https://github.com/ganzawajendra/pedulimasjid/actions/workflows/ci.yml/badge.svg)](https://github.com/ganzawajendra/pedulimasjid/actions/workflows/ci.yml)
+
 A donation platform for mosque repairs where donors can check the evidence themselves.
 
 Two CNN models screen every campaign photo before a campaign goes public, and every donation and withdrawal is stored in a SHA-256 hash chain that anyone can verify from a public audit page.
