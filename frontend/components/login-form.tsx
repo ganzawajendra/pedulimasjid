@@ -1,22 +1,20 @@
 "use client";
 
-import { useActionState, useState, useRef } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { loginAction } from "@/app/(auth)/actions";
 
 export default function LoginForm() {
   const [state, formAction, pending] = useActionState(loginAction, null);
   const [showPassword, setShowPassword] = useState(false);
-  const searchParams = useSearchParams();
   // Simpan email terakhir agar tidak hilang setelah React 19 mereset form
-  const lastEmailRef = useRef("");
+  const [lastEmail, setLastEmail] = useState("");
 
   return (
     <form
       action={(formData) => {
-        lastEmailRef.current = String(formData.get("email") ?? "");
+        setLastEmail(String(formData.get("email") ?? ""));
         formAction(formData);
       }}
       className="space-y-5"
@@ -32,7 +30,7 @@ export default function LoginForm() {
           required
           autoComplete="email"
           autoFocus
-          defaultValue={lastEmailRef.current}
+          defaultValue={lastEmail}
           placeholder="nama@email.com"
           className="mt-2 w-full rounded border border-neutral-300 bg-white px-4 py-3 text-neutral-900 placeholder:text-neutral-400 focus:border-hijau focus:outline-2 focus:outline-hijau/30"
         />
