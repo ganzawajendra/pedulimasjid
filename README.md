@@ -239,4 +239,6 @@ frontend/
 
 This project accompanies the manuscript *Penerapan dan Pengujian Convolutional Neural Network serta Cryptographic Hash Chain pada Platform Web Donasi Masjid* by Ganza Wajendra Ekasakti and Fatah Yasin Al Irsyadi.
 
+The code described in the manuscript is tagged [`v1.0-skripsi`](https://github.com/ganzawajendra/pedulimasjid/releases/tag/v1.0-skripsi). Later commits on `main` are further development outside the thesis.
+
 Developed by **Ganza Wajendra Ekasakti**: [Portfolio](https://ganzawajendra.vercel.app) · [LinkedIn](https://www.linkedin.com/in/ganzawajendra/) · [GitHub](https://github.com/ganzawajendra)
