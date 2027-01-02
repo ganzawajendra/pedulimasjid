@@ -7,6 +7,8 @@ const API_URL = process.env.API_URL || "http://localhost:8000";
 const UPLOAD_LIMIT = "70mb";
 
 const nextConfig: NextConfig = {
+  // Self-contained server for the Docker image (see frontend/Dockerfile).
+  output: "standalone",
   experimental: {
     // Default 1 MB: terlalu kecil untuk upload foto lewat Server Action.
     serverActions: { bodySizeLimit: UPLOAD_LIMIT },

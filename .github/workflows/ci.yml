@@ -65,3 +65,29 @@ jobs:
         run: npm run build
         env:
           API_URL: http://localhost:8000
+
+  docker:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build and start
+        run: |
+          echo "SECRET_KEY=$(openssl rand -hex 32)" > .env
+          docker compose up --build --detach --wait --wait-timeout 300
+
+      # Home page renders, and the backend answers through the frontend's network.
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error --output /dev/null http://localhost:3000/
+          curl --fail --silent --show-error --output /dev/null http://localhost:3000/login
+          curl --fail --silent --show-error --output /dev/null http://localhost:8000/openapi.json
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v
