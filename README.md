@@ -147,6 +147,31 @@ This is a research prototype. It has not been load-tested or evaluated with real
 
 ## Getting started
 
+You can run PeduliMasjid with Docker, or set up the backend and frontend by hand.
+
+### With Docker
+
+Requirements: Docker Desktop, or Docker Engine with the Compose plugin.
+
+```bash
+git clone https://github.com/ganzawajendra/pedulimasjid.git
+cd pedulimasjid
+cp .env.example .env
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Paste the printed value into `.env` as `SECRET_KEY`, then start both services:
+
+```bash
+docker compose up --build
+```
+
+The first build downloads TensorFlow and takes several minutes. The frontend starts once the backend has loaded both models. Then open `http://localhost:3000` and register a *takmir* account. Use `localhost`, not `127.0.0.1`, because the production login cookie is marked secure and browsers accept it over plain HTTP only on `localhost`.
+
+The database and uploaded photos are kept in the `backend-data` volume, so they survive `docker compose down`. Run `docker compose down -v` to start again with an empty database.
+
+### By hand
+
 Requirements: Python 3.12, Node.js 20.9 or later, and two terminals.
 
 ### 1. Backend
@@ -231,10 +256,13 @@ backend/
   scripts/        tamper and timing experiments
   tests/          pytest suite
   docs/           test reports
+  Dockerfile
 frontend/
   app/            public pages, authentication, dashboard
   components/     shared UI
   lib/            API client, types, session
+  Dockerfile
+docker-compose.yml  runs the backend and frontend together
 ```
 
 ## Authors
